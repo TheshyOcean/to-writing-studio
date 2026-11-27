@@ -65,7 +65,7 @@
         close();
       }
     });
-    var first = wrap.querySelector('input,textarea');
+    var first = opts.focus === false ? null : wrap.querySelector('input,textarea');
     if (first) setTimeout(function () { first.focus(); }, 120);
     return { el: wrap, close: close };
   }
@@ -488,6 +488,7 @@
     });
 
     var f = m.el.querySelector('.tws-modal-b');
+    var operationId;
     var bar = document.createElement('div');
     bar.className = 'tws-ai-bar';
     bar.innerHTML = '<button class="tws-btn primary" id="psRun">开始润色</button>' +
@@ -498,25 +499,27 @@
 
     bar.querySelector('#psRun').addEventListener('click', function () {
       this.disabled = true;
-      result = ''; review = null;
+      result = ''; review = null; operationId = window.TWSWriting.id();
       out.textContent = '';
       out.classList.add('streaming');
       T.ai.polish(target, cur, function (txt) {
-        out.textContent = txt;
+        out.textContent = window.TWSWriting.plain(txt);
         out.scrollTop = out.scrollHeight;
       }).then(function (full) {
-        result = full || out.textContent;
+        var parsed = window.TWSWriting.complete('draft', full);
+        result = parsed.kind === 'candidate' ? parsed.text : '';
+        out.textContent = parsed.text;
         out.classList.remove('streaming');
         if (result && T.revision) review = T.revision.mount(out, target, result);
         var meta = m.el.querySelector('#psMeta');
         if (meta) {
           var longer = result.length > target.length * 1.6;
-          meta.textContent = '原文 ' + target.length + ' 字 → 润色后 ' + result.length + ' 字' +
+          meta.textContent = (result ? '原文 ' + target.length + ' 字 → 润色后 ' + result.length + ' 字' : '回复没有清楚划分正文。请再生成一版。') +
             (longer ? ' · 明显变长了，替换前请先看一眼' : '');
           meta.classList.toggle('warn', longer);
         }
-        bar.querySelector('#psReplace').disabled = false;
-        bar.querySelector('#psAppend').disabled = false;
+        bar.querySelector('#psReplace').disabled = !result;
+        bar.querySelector('#psAppend').disabled = !result;
         bar.querySelector('#psRun').disabled = false;
       }).catch(function (e) {
         out.textContent = '润色失败：' + e.message;
@@ -525,37 +528,25 @@
       });
     });
 
-    bar.querySelector('#psReplace').addEventListener('click', function () {
-      if (!result) return;
+    function applyPolish(append) {
       var t = $('twsContent');
-      if (!t || T.currentChapter() !== c.id || D.D.activeProject !== originalProject || t.value !== originalContent) { toast('正文已变化，请重新选择后再试'); return; }
-      result = review ? review.getText() : result;
-      D.saveChapterContent(c.id, t.value, 'AI 润色前');
-      if (hasSel) {
-        t.value = t.value.slice(0, ss) + result + t.value.slice(se);
-      } else {
-        t.value = result;
+      if (!result || !t || T.currentChapter() !== c.id || D.D.activeProject !== originalProject || t.value !== originalContent) {
+        toast('正文已变化，请重新选择后再试'); return;
       }
-      t.dispatchEvent(new Event('input', { bubbles: true }));
-      flushSave();
-      renderTree();
-      m.close();
-      toast('已替换（旧版本已存进历史）');
-    });
-
-    bar.querySelector('#psAppend').addEventListener('click', function () {
-      if (!result) return;
-      var t = $('twsContent');
-      if (!t || T.currentChapter() !== c.id || D.D.activeProject !== originalProject || t.value !== originalContent) { toast('正文已变化，请重新选择后再试'); return; }
-      result = review ? review.getText() : result;
-      D.saveChapterContent(c.id, t.value, 'AI 润色前');
-      t.value = (t.value ? t.value + '\n\n' : '') + result;
-      t.dispatchEvent(new Event('input', { bubbles: true }));
-      flushSave();
-      renderTree();
-      m.close();
-      toast('已追加到末尾');
-    });
+      var chosen = review ? review.getText() : result;
+      var at = append ? originalContent.length : (hasSel ? ss : 0);
+      var end = append ? at : (hasSel ? se : originalContent.length);
+      var added = (append && originalContent ? '\n\n' : '') + chosen;
+      var outcome = D.replaceWriting(operationId,{chapterId:c.id,projectId:originalProject},originalContent,at,end,added);
+      if (outcome !== 'ok') { toast(outcome === 'unchanged' ? '这次选择保留了原文' : '未写入，正文可能已变化或浏览器存储不可用'); return; }
+      t.value = D.getChapter(c.id).content;
+      autosize(t); renderTree(); renderGoalChip();
+      if ($('twsWords')) $('twsWords').textContent = D.getChapter(c.id).words + ' 字';
+      m.close(); t.focus(); t.setSelectionRange(at + added.length, at + added.length);
+      toast(append ? '已追加到末尾' : '已替换，原稿可在章节历史中查看');
+    }
+    bar.querySelector('#psReplace').addEventListener('click', function () { applyPolish(false); });
+    bar.querySelector('#psAppend').addEventListener('click', function () { applyPolish(true); });
   }
 
   /* ---------- AI 辅助构思 ---------- */
@@ -1171,23 +1162,108 @@
     return (S.convs || []).filter(function (c) { return c.id === S.activeId; })[0] || null;
   }
 
-  function adoptText(text) {
-    var pid = D.D.activeProject;
-    if (!pid) { promptNewProject(); return; }
-    if (!ui.chapterId || !D.getChapter(ui.chapterId)) {
-      var chs = allChapters(pid);
-      if (!chs.length) { toast('先建一章再采纳'); return; }
-      ui.chapterId = chs[0].id;
-    }
-    var c = D.getChapter(ui.chapterId);
-    var add = String(text || '').trim();
-    if (!add) return;
+  function writingId(conv, message, index) {
+    return message.writing ? message.writing.id : 'legacy:' + conv.id + ':' + index + ':' + message.c.length;
+  }
 
-    confirmBox('把这段追加到「' + c.title + '」的正文末尾？', function () {
-      D.saveChapterContent(c.id, (c.content ? c.content + '\n\n' : '') + add, 'AI 采纳前');
-      renderTree(); renderEditor(); renderGoalChip();
-      toast('已采纳到「' + c.title + '」');
-    });
+  function refreshWriting(chapterId) {
+    renderTree();
+    if (chapterId === ui.chapterId) renderEditor();
+    renderGoalChip();
+    var chat = $('chat'), top = chat && chat.scrollTop;
+    window.__ENDF__.renderChat();
+    if (chat) chat.scrollTop = top;
+  }
+
+  function reviewWriting(conv, message, index, kind) {
+    flushSave();
+    var bound = message.writing && message.writing.target;
+    if (!bound) {
+      var linked = D.D.chapters.find(function (chapter) { return chapter.convId === conv.id; });
+      if (linked) bound = { chapterId: linked.id, projectId: D.chapterProject(linked) };
+    }
+    if (bound && D.chapterProject(D.getChapter(bound.chapterId)) !== bound.projectId) {
+      toast('原章节已经移除。请先复制候选文字。');
+      return;
+    }
+    var chapters = bound ? [D.getChapter(bound.chapterId)] : allChapters(D.D.activeProject);
+    if (!chapters.length) { toast('先在当前作品建立章节'); return; }
+    var mixed = kind !== 'candidate';
+    var prior = message.writing && message.writing.replaces && D.writingEdit(message.writing.replaces);
+    if (prior && prior.undone) prior = null;
+    var options = chapters.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>'; }).join('');
+    var destination = bound
+      ? '<div class="writing-destination"><span>写入章节</span><strong>' + esc(chapters[0].title) +
+        '</strong><input type="hidden" data-writing-chapter value="' + esc(chapters[0].id) + '"></div>'
+      : '<label>写入章节 <select data-writing-chapter><option value="">请选择章节</option>' + options + '</select></label>';
+    var box = modal('预览入稿',
+      '<div class="writing-review">' + destination +
+      '<p class="tws-p" data-writing-status role="status"></p>' +
+      '<p class="writing-anchor" data-writing-anchor></p>' +
+      (mixed ? '<p class="tws-p">请选择要入稿的正文片段。选中的文字会出现在下方预览。</p><textarea aria-label="选择原文片段" data-writing-source readonly></textarea>' : '') +
+      '<label>实际写入的正文<textarea aria-label="入稿预览" data-writing-preview' + (mixed ? ' readonly' : '') + '></textarea></label></div>',
+      { okText: prior ? '替换上次入稿' : '追加到章末', onOk: apply, focus: false });
+    var wrap = box.el, chooser = wrap.querySelector('[data-writing-chapter]'), preview = wrap.querySelector('[data-writing-preview]');
+    wrap.classList.add('writing-preview-sheet');
+    var panel = wrap.querySelector('.tws-modal'), heading = wrap.querySelector('.tws-modal-h b');
+    heading.id = 'writing-preview-title';
+    heading.tabIndex = -1;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', heading.id);
+    heading.focus({preventScroll:true});
+    var status = wrap.querySelector('[data-writing-status]'), anchor = wrap.querySelector('[data-writing-anchor]');
+    var expected = null, target = null;
+    var source = wrap.querySelector('[data-writing-source]');
+    if (source) {
+      source.value = message.c;
+      function readSelection() { preview.value = source.value.slice(source.selectionStart, source.selectionEnd); }
+      source.addEventListener('select', readSelection);
+      source.addEventListener('pointerup', readSelection);
+      source.addEventListener('keyup', readSelection);
+    } else preview.value = message.c;
+
+    function loadTarget() {
+      flushSave();
+      var chapter = D.getChapter(chooser.value);
+      target = chapter ? {chapterId:chapter.id,projectId:D.chapterProject(chapter)} : null;
+      expected = chapter ? chapter.content || '' : null;
+      var generated = message.writing && message.writing.target;
+      status.textContent = generated && chapter && generated.updated !== chapter.updated
+        ? '原章生成后已修改。已显示当前章末尾，请核对后再写入。' : '';
+      anchor.textContent = chapter && expected ? '章末 · ' + expected.slice(-100) : '';
+    }
+    chooser.addEventListener('change', loadTarget);
+    loadTarget();
+
+    function apply() {
+      if (!target || !preview.value.trim()) {
+        status.textContent = !target ? '请先明确选择目标章节。' : '请选择或填写要写入的正文。';
+        return false;
+      }
+      flushSave();
+      var id = writingId(conv, message, index), result;
+      if (prior) {
+        if (target.chapterId !== prior.chapterId ||
+            expected.slice(prior.at, prior.at + prior.added.length) !== prior.added ||
+            expected.slice(prior.at - prior.before.length, prior.at) !== prior.before) {
+          status.textContent = '上一版的位置或正文已变化。请复制需要的文字，回书稿核对后修改。';
+          return false;
+        }
+        var separator = prior.added.match(/^\s*/)[0];
+        result = D.replaceWriting(id, target, expected, prior.at, prior.at + prior.added.length, separator + preview.value.trim());
+      } else result = D.appendWriting(id, target, expected, preview.value);
+      if (result === 'ok' || result === 'already' || result === 'unchanged') {
+        refreshWriting(target.chapterId);
+        toast(result === 'ok' ? '正文已写入「' + D.getChapter(target.chapterId).title + '」' : '此处已经是这版正文');
+        return true;
+      }
+      if (result === 'conflict') {
+        loadTarget();
+        status.textContent = '正文或书库已变化。请核对最新章末再试。';
+      } else status.textContent = result === 'storage' ? '书稿保存失败，候选仍在。请检查浏览器可用空间。' : '该章节已不可用。';
+      return false;
+    }
   }
 
   /* ---------- 对话快照（防止「重生成」把旧内容吃掉） ---------- */
@@ -1250,16 +1326,30 @@
       if (!act) return;
       var i = el.getAttribute('data-i');
 
-      if (!act.querySelector('.tws-adopt')) {
+      var conv = curConv();
+      var m = conv && conv.msgs && conv.msgs[+i];
+      var kind = window.TWSWriting.kindOf(m);
+      if (['pending','error','empty','stopped','demo'].indexOf(kind) >= 0) return;
+      if (['candidate','review','legacy'].indexOf(kind) >= 0 && !act.querySelector('.tws-adopt, .writing-undo')) {
+        var id = writingId(conv, m, i), edit = D.writingEdit(id);
         var btn = document.createElement('button');
-        btn.className = 'tws-adopt';
-        btn.textContent = '采纳到本章';
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var conv = curConv();
-          var m = conv && conv.msgs && conv.msgs[+i];
-          adoptText(m ? m.c : (el.querySelector('.ans') || {}).textContent);
-        });
+        btn.type = 'button';
+        if (edit && !edit.undone) {
+          btn.className = 'writing-undo';
+          btn.textContent = '撤销这次入稿';
+          btn.addEventListener('click', function () {
+            flushSave();
+            if (D.undoWriting(id) === 'ok') { refreshWriting(edit.chapterId); toast('已撤下这次写入的正文'); }
+            else toast('这一段无法安全撤回，请在章节历史中查看原稿。');
+          });
+        } else {
+          btn.className = 'tws-adopt';
+          btn.textContent = kind === 'candidate' ? '预览入稿' : '选段入稿';
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (curConv() === conv && conv.msgs[+i] === m) reviewWriting(conv, m, i, kind);
+          });
+        }
         act.insertBefore(btn, act.firstChild);
       }
 
@@ -1282,8 +1372,8 @@
      AI 写入书稿：状态摘要 + 确认卡 + 执行
      ============================================================ */
   /* 给提示词用的当前书稿状态 */
-  function bookState() {
-    var pid = D.D.activeProject;
+  function bookState(projectId) {
+    var pid = projectId || D.D.activeProject;
     var p = pid && D.getProject(pid);
     if (!p) return '当前还没有作品。';
     var vols = D.listVolumes(pid);
@@ -1400,6 +1490,9 @@
     if (!chat) return;
     chat.querySelectorAll('.msg.ai').forEach(function (el) {
       if (el.querySelector('.tws-opcard')) return;
+      var conv = curConv(), message = conv && conv.msgs[Number(el.dataset.i)];
+      var kind = window.TWSWriting.kindOf(message);
+      if (kind !== 'discussion' && kind !== 'legacy') return;
       var ans = el.querySelector('.ans');
       if (!ans) return;
       var pre = null;
@@ -1500,7 +1593,7 @@
 
   /* 移动端：功能菜单里的入口由 mobile.html 处理，这里只补 toast 用的全局函数 */
   window.TWS_soon = function () { toast('此功能暂未上线敬请期待'); };
-  T.lorePrompt = function () { return D.lorePrompt(); };
+  T.lorePrompt = function (projectId) { return D.lorePrompt(projectId); };
   T.snapConv = snapConv;
   T.bookState = bookState;
   T.runOps = runOps;

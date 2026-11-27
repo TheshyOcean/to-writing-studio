@@ -1,22 +1,12 @@
 /* ============================================================
    To Writing Studio · 写作流（自动采纳 + 长篇记忆）
    ------------------------------------------------------------
-   ① 自动采纳：AI 写完一段正文，直接追加到这场对话对应的章节里，
-      不用每次点「采纳到本章」。闲聊、提问、列提纲不会进正文；
-      每次写入都留版本快照，消息下方可以一键撤销；
-      「重生成」会把上一版换掉，而不是再叠一份。
-   ② 长篇记忆：每章写完后让模型写一段摘要（存在章节的 sum 字段里），
-      续写时把前面各章的摘要拼进提示词，AI 就记得前面发生过什么。
-
-   两者都靠 studio.js 同样的办法感知「AI 写完了一段」：
-   最后一条消息是 AI 的、不在流式输出、也不是打开页面前就有的旧回复。
+   长篇记忆与旧版自动入稿记录的撤销。
    ============================================================ */
 (function () {
   'use strict';
   var T = window.TWS = window.TWS || {};
-  var ADOPT_KEY = 'tws_autoadopt';   // '1' 开 / 其它 关（默认关）
   var MEM_KEY = 'tws_memory';        // '0' 关 / 其它 开（默认开）
-  var HINT_KEY = 'tws_adopt_hint';
 
   var MIN_PROSE = 200;               // 少于这么多字的回复不算一段正文
   var MIN_SUM_WORDS = 300;           // 少于这么多字的章节不写摘要
@@ -67,10 +57,8 @@
   }
 
   /* ============================================================
-     ① 自动采纳
+     ① 旧版自动采纳的记录与撤销
      ============================================================ */
-  function adoptOn() { return lsGet(ADOPT_KEY) === '1'; }
-
   var HEAD_META = /^(好的|好嘞|好呀|好啊|当然|没问题|可以的?|明白了?|收到|嗯|行|以下是|下面是|这是|这里是|我来|我为你|我帮你|我给你|那我|让我|根据你|按照你|按你|接着上文|承接上文|续写如下|正文如下|为你|已为你|帮你)/;
   var TAIL_META = /^(希望|如果你|如果需要|如需|需要我|要不要|接下来|你觉得|你想|你希望|想让我|告诉我|以上|上面|这一段|这段|本段|（注|\(注|注：|注:|PS|P\.S|说明：|备注：|——以上|怎么样)/;
   function isMeta(p, head) {
@@ -111,50 +99,9 @@
     if (n < MIN_PROSE || n / total < 0.6) return '';
     return out;
   }
-  function sig(text) { return text.length + ':' + text.slice(-24); }
-  function endsWithSig(content, s) {
-    if (!s) return false;
-    var i = s.indexOf(':'), len = +s.slice(0, i), tail = s.slice(i + 1);
-    return content.length >= len && content.slice(-tail.length) === tail ? len : 0;
-  }
-
-  /* 打开页面前就有的回复不动 */
-  var loadKeys = {};
-  function snapshot() {
-    loadKeys = {};
-    var s = S(); if (!s) return;
-    (s.convs || []).forEach(function (c) { (c.msgs || []).forEach(function (m, i) { loadKeys[c.id + ':' + i] = m.c; }); });
-  }
-
   function refreshBook(chId) {
     try { if (T.refreshViews) T.refreshViews(); } catch (e) {}
     try { if (T.currentChapter && T.currentChapter() === chId && T.renderEditor) T.renderEditor(); } catch (e) {}
-  }
-
-  function maybeAdopt() {
-    var s = S(), d = D();
-    if (!s || !d || !adoptOn() || s.gen) return;
-    var conv = curConv(); if (!conv || !conv.msgs || !conv.msgs.length) return;
-    var i = conv.msgs.length - 1, m = conv.msgs[i];
-    if (!m || m.r !== 'ai' || m.stream || !m.c || m.ad) return;
-    if (loadKeys[conv.id + ':' + i] === m.c) return;
-    var prose = extractProse(m.c);
-    if (!prose) { m.ad = { st: 'skip' }; return; }
-    var ch = chapterOfConv(conv);
-    if (!ch) { m.ad = { st: 'skip' }; return; }
-    try { if (T.flushSave) T.flushSave(); } catch (e) {}
-    ch = d.getChapter(ch.id);
-    var base = ch.content || '', replaced = false, last = conv.adLast;
-    /* 重生成：上一版就在这一章的末尾，把它换掉 */
-    if (last && last.ch === ch.id && last.i === i) {
-      var len = endsWithSig(base, last.sig);
-      if (len) { base = base.slice(0, base.length - len).replace(/\s+$/, ''); replaced = true; }
-    }
-    d.saveChapterContent(ch.id, (base ? base + '\n\n' : '') + prose, replaced ? 'AI 重生成前' : 'AI 自动采纳前');
-    m.ad = { st: 'done', ch: ch.id, n: d.countWords(prose), re: replaced ? 1 : 0 };
-    conv.adLast = { i: i, ch: ch.id, sig: sig(prose) };
-    saveChat();
-    refreshBook(ch.id);
   }
 
   function undoAdopt(conv, i) {
@@ -197,13 +144,6 @@
         box.innerHTML = '<span>已撤回，这一段没有进「' + esc(name) + '」。需要的话点上面的「采纳到本章」</span>';
       }
     });
-  }
-
-  /* 手动点了几次「采纳到本章」之后，提示一次可以开自动 */
-  function hintOnce(e) {
-    if (!e.target.closest || !e.target.closest('.tws-adopt') || adoptOn()) return;
-    var n = (+lsGet(HINT_KEY) || 0) + 1; lsSet(HINT_KEY, String(n));
-    if (n === 3) setTimeout(function () { toast('嫌每次点麻烦？「系统配置」里可以开启自动采纳'); }, 1800);
   }
 
   /* ============================================================
@@ -266,10 +206,11 @@
   }
 
   /* 拼进提示词的「前情提要」；desktop.html / mobile.html 的 buildMessages 会调用 */
-  function memPrompt() {
+  function memPrompt(chapter) {
     var d = D(); if (!d || !memOn()) return '';
-    var pid = d.D.activeProject; if (!pid) return '';
-    var chs = allChapters(pid), cur = chapterOfConv(curConv()); if (!cur) return '';
+    var cur = chapter || chapterOfConv(curConv()), pid = cur && d.chapterProject(cur);
+    if (!pid) return '';
+    var chs = allChapters(pid);
     var ci = -1; chs.forEach(function (c, i) { if (c.id === cur.id) ci = i; });
     if (ci <= 0) return '';
     var used = 0, lines = [], skipped = 0;
@@ -370,31 +311,21 @@
     return '已有 ' + n + ' / ' + chs.length + ' 章的摘要';
   }
   function refreshCfg() {
-    var a = document.getElementById('flAdopt'), m = document.getElementById('flMem'), n = document.getElementById('flMemCount');
-    if (a) a.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', (b.dataset.v === '1') === adoptOn()); });
+    var m = document.getElementById('flMem'), n = document.getElementById('flMemCount');
     if (m) m.querySelectorAll('button[data-v]').forEach(function (b) { b.classList.toggle('on', (b.dataset.v === '1') === memOn()); });
     if (n) n.textContent = memCount();
   }
   function buildCfg() {
-    if (document.getElementById('flAdopt')) return true;
+    if (document.getElementById('flMem')) return true;
     var night = document.getElementById('stNight'), sec = night && night.closest('.cfg-sec');
     if (!sec) return false;
     var box = document.createElement('div');
     box.innerHTML =
-      '<div class="st-luxrow br-cfg"><div class="k"><b>自动采纳 <span class="lat" style="font-size:15px;color:var(--mut)">Scriba</span></b>' +
-        '<span>AI 写完一段正文，直接追加到这场对话对应的章节，不用每次点「采纳到本章」。闲聊、提问和提纲不会进正文；每次写入都留版本，消息下方可以撤销，重生成会换掉上一版。</span>' +
-        '<div class="br-seg" id="flAdopt"><button type="button" data-v="1">开启</button><button type="button" data-v="0">关闭</button></div></div></div>' +
       '<div class="st-luxrow br-cfg"><div class="k"><b>长篇记忆 <span class="lat" style="font-size:15px;color:var(--mut)">Memoria</span></b>' +
         '<span>每章写完后自动写一段摘要，续写时带上前面各章的摘要，AI 就记得前面发生过什么。每章会额外用少量 Token。</span>' +
         '<div class="br-seg" id="flMem"><button type="button" data-v="1">开启</button><button type="button" data-v="0">关闭</button><button type="button" id="flMemOpen">查看摘要</button></div>' +
         '<span class="br-desc" id="flMemCount"></span></div></div>';
     while (box.firstChild) sec.appendChild(box.firstChild);
-    document.getElementById('flAdopt').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-v]'); if (!b) return;
-      lsSet(ADOPT_KEY, b.dataset.v);
-      if (b.dataset.v === '1') snapshot();     // 开启之前已经有的回复不补采纳
-      refreshCfg(); toast(b.dataset.v === '1' ? '自动采纳已开启' : '自动采纳已关闭');
-    });
     document.getElementById('flMem').addEventListener('click', function (e) {
       if (e.target.closest('#flMemOpen')) { openPanel(); return; }
       var b = e.target.closest('button[data-v]'); if (!b) return;
@@ -412,16 +343,14 @@
     if (rq) return;
     rq = requestAnimationFrame(function () {
       rq = 0;
-      try { maybeAdopt(); paint(); maybeSummarize(); } catch (e) { console.warn('[TWS flow]', e); }
+      try { paint(); maybeSummarize(); } catch (e) { console.warn('[TWS flow]', e); }
     });
   }
   function init() {
     if (!api() || !D()) { if ((init.n = (init.n || 0) + 1) < 60) setTimeout(init, 80); return; }
-    snapshot();
     (function waitCfg() { if (!buildCfg() && (waitCfg.n = (waitCfg.n || 0) + 1) < 80) setTimeout(waitCfg, 100); })();
     var chat = document.getElementById('chat');
     if (chat) new MutationObserver(tick).observe(chat, { childList: true });
-    document.addEventListener('click', function (e) { hintOnce(e); setTimeout(tick, 150); }, true);
     setInterval(tick, 4000);
     setInterval(refreshCfg, 6000);
     tick();
@@ -429,6 +358,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
   else setTimeout(init, 0);
 
-  T.flow = { extractProse: extractProse, adoptOn: adoptOn, memOn: memOn, sumState: sumState, summarize: summarize, openPanel: openPanel, _tick: tick };
+  T.flow = {  memOn: memOn, sumState: sumState, summarize: summarize, openPanel: openPanel, _tick: tick };
   T.memory = { prompt: memPrompt };
 })();

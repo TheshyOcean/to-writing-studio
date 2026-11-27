@@ -394,7 +394,7 @@
       '1. 保持原意、叙事视角、人称、时态不变，不增删情节；\n' +
       '2. 保留原有的分段；\n' +
       '3. 只输出润色后的正文，不要任何解释、不要加引号、不要复述原文。\n' +
-      '风格要求：' + st.prompt;
+      '风格要求：' + st.prompt + '\n' + window.TWSWriting.instruction('draft');
     return callLLM([
       { role: 'system', content: sys },
       { role: 'user', content: text }

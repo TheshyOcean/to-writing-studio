@@ -1,4 +1,4 @@
-# To Writing Studio 写作工作台 · Beta V3.8.14
+# To Writing Studio 写作工作台 · Beta V4.0.0
 
 > **English** · An AI-powered novel-writing workbench that helps people who have never used AI write a whole book with it.
 > Purely static — no Node, no server, no build step. Open `index.html` (or the [live demo](https://theshyocean.github.io/to-writing-studio/)) and start writing.
@@ -25,6 +25,8 @@
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.0.0 · 2026-11-27**：写作对话增加自动、写正文、讨论三种模式。正文候选和写作说明分开展示，入稿前可核对章节与文字，改写复用同一套写入校验。旧回复可选段入稿，旧版自动采纳切换为预览确认。
 
 **Beta V3.8.14 · 2026-11-27**：API 连接独立保存，编辑期间暂停发送。模型列表与生成各自显示实际请求地址、状态和排查提示。配置串保留接口与生成参数，密钥留存在当前设备。
 
@@ -180,7 +182,7 @@
 | 导出 .docx / .txt | 「书稿」右上「导出」（右键 = 直接导 .txt） |
 | 全书备份与恢复 | 「系统配置」→「全书备份 / Backup」 |
 | 全书搜索与替换 | 「书稿」右上「搜索」，或 Ctrl / ⌘ + Shift + F |
-| 自动采纳 / 长篇记忆 | 「系统配置」顶部的两个开关；「长篇记忆」里可以「查看摘要」 |
+| 正文入稿 / 长篇记忆 | 对话正文候选下「预览入稿」；「系统配置 → 长篇记忆」可查看摘要 |
 | 旁批与固定参考 | 「书稿 → 工具」；电脑宽屏可从右侧页边切换，选文菜单可添加旁批 |
 | 问自己的书 | 「书稿 → 工具 → 问自己的书」 |
 | AI 修订对照 | 选文润色／扩写／缩写／换个说法后的结果界面 |

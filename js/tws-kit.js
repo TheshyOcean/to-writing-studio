@@ -349,6 +349,7 @@
     if (!src.trim()) { U().toast('先选中一段文字'); return; }
     if (T.ai.needKey()) { U().needKeyGuide(); return; }
     var R = REWRITE[kind];
+    T.flushSave();
     var before = ta.value.slice(Math.max(0, ss - 400), ss), after = ta.value.slice(se, se + 200);
     var m = U().modal('AI ' + R.name,
       '<div class="tws-p" style="margin-bottom:10px">已选中 <b>' + src.length + '</b> 字</div>' +
@@ -356,20 +357,22 @@
       '<div class="tws-ai-bar"><button class="tws-btn sm" id="rwAgain" disabled>再来一版</button><span class="tws-spacer"></span>' +
       '<button class="tws-btn sm" id="rwAfter" disabled>插到后面</button><button class="tws-btn primary" id="rwRep" disabled>替换选中</button></div>',
       { footer: false });
-    var out = m.el.querySelector('#rwOut'), result = '', review = null, originalContent = ta.value, originalProject = D().D.activeProject;
+    var out = m.el.querySelector('#rwOut'), result = '', review = null, originalContent = ta.value, originalProject = D().D.activeProject, operationId;
     function setBtns(on) { ['rwAgain', 'rwAfter', 'rwRep'].forEach(function (id) { m.el.querySelector('#' + id).disabled = !on; }); }
     function run() {
-      setBtns(false); result = ''; review = null; out.textContent = ''; out.classList.add('streaming');
+      setBtns(false); result = ''; review = null; operationId = window.TWSWriting.id(); out.textContent = ''; out.classList.add('streaming');
       T.checker.callLLM([
-        { role: 'system', content: '你是中文小说编辑。' + R.sys + '\n保持叙事视角、人称和文风与上下文一致。只输出改写后的正文，不要解释，不要加引号，不要复述要求。' },
+        { role: 'system', content: '你是中文小说编辑。' + R.sys + '\n保持叙事视角、人称和文风与上下文一致。不复述要求。\n' + window.TWSWriting.instruction('draft') },
         { role: 'user', content: (before ? '【前文（只供参考，不要改写）】\n' + before + '\n\n' : '') +
           (after ? '【后文（只供参考，不要改写）】\n' + after + '\n\n' : '') + '【要改写的段落】\n' + src }
-      ], function (t) { out.textContent = t; out.scrollTop = out.scrollHeight; }).then(function (full) {
-        result = String(full || out.textContent).trim();
-        out.textContent = result; out.classList.remove('streaming');
+      ], function (t) { out.textContent = window.TWSWriting.plain(t); out.scrollTop = out.scrollHeight; }).then(function (full) {
+        var parsed = window.TWSWriting.complete('draft', full);
+        result = parsed.kind === 'candidate' ? parsed.text : '';
+        out.textContent = parsed.text; out.classList.remove('streaming');
         if (result && T.revision) review = T.revision.mount(out, src, result);
-        m.el.querySelector('#rwMeta').textContent = '原文 ' + src.length + ' 字 → ' + result.length + ' 字';
+        m.el.querySelector('#rwMeta').textContent = result ? '原文 ' + src.length + ' 字 → ' + result.length + ' 字' : '回复没有清楚划分正文。请再生成一版。';
         setBtns(!!result);
+        m.el.querySelector('#rwAgain').disabled = false;
       }).catch(function (e) {
         out.classList.remove('streaming');
         out.textContent = R.name + '失败：' + e.message;
@@ -379,12 +382,18 @@
     function apply(replace) {
       var t = $('twsContent'); if (!t || !result) return;
       if (T.currentChapter() !== c.id || D().D.activeProject !== originalProject || t.value !== originalContent) { U().toast('正文已经变了，请重新选中再试'); return; }
-      D().saveChapterContent(c.id, t.value, 'AI ' + R.name + '前');
       var chosen = review ? review.getText() : result;
-      t.value = replace ? t.value.slice(0, ss) + chosen + t.value.slice(se)
-        : t.value.slice(0, se) + '\n\n' + chosen + t.value.slice(se);
-      t.dispatchEvent(new Event('input', { bubbles: true }));
-      T.flushSave(); m.close();
+      var changed = D().replaceWriting(operationId, {chapterId:c.id,projectId:originalProject}, originalContent,
+        replace ? ss : se, se, (replace ? '' : '\n\n') + chosen);
+      if (changed !== 'ok') { U().toast(changed === 'unchanged' ? '这次选择保留了原文' : '未写入，正文可能已变化或浏览器存储不可用'); return; }
+      t.value = D().getChapter(c.id).content;
+      var cursor = (replace ? ss : se + 2) + chosen.length;
+      t.style.height = 'auto';
+      t.style.height = Math.max(280, t.scrollHeight) + 'px';
+      if (T.refreshViews) T.refreshViews();
+      m.close();
+      t.focus();
+      t.setSelectionRange(cursor, cursor);
       U().toast(replace ? '已替换（旧版本已存进历史）' : '已插到选中段落后面');
     }
     m.el.querySelector('#rwAgain').addEventListener('click', run);

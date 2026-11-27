@@ -15,7 +15,7 @@ if(root.dataset.shell!=='desktop') return;
 var api=window.__ENDF__;
 if(!api) return;
 var S=api.S;
-var VERSION='Beta V3.8.14';
+var VERSION='Beta V4.0.0';
 function $(id){ return document.getElementById(id); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -49,9 +49,9 @@ function luxModelLabel(){
   if(!lux) return S.model||'';
   return p.ds?LUX_DS_MODEL+' · 深思':(S.model||'')+' · 灵光';
 }
-function extraContext(){
+function extraContext(chapter){
   var d=D(); if(!d) return '';
-  var DD=d.D, pid=DD.activeProject; if(!pid) return '';
+  var pid=d.chapterProject(chapter); if(!pid) return '';
   var out=[];
   /* 全部设定（勾选的已在正常提示里，这里补上其余的） */
   var rest=d.listCards(pid).filter(function(c){ return !c.on; });
@@ -67,7 +67,7 @@ function extraContext(){
   var open=d.listThreads(pid).filter(function(t){ return t.status!=='done'; });
   if(open.length) out.push('【尚未回收的伏笔】\n'+open.map(function(t){ return '- '+t.name+(t.note?'：'+t.note:''); }).join('\n'));
   /* 当前章正文与上一章结尾 */
-  var chs=allChapters(pid), cur=DD.activeChapter, ci=-1;
+  var chs=allChapters(pid), cur=chapter.id, ci=-1;
   chs.forEach(function(c,i){ if(c.id===cur) ci=i; });
   if(ci>0&&chs[ci-1].content){ out.push('【上一章「'+chs[ci-1].title+'」结尾】\n'+String(chs[ci-1].content).slice(-1800)); }
   if(ci>=0&&chs[ci].content){ out.push('【当前章「'+chs[ci].title+'」已写正文（较长时只取最近部分）】\n'+String(chs[ci].content).slice(-8000)); }
@@ -92,7 +92,7 @@ function patchBody(body){
 }
 window.TWSLux={
   on:function(){ return lux; },
-  extra:function(){ return lux?extraContext():''; },
+  extra:function(chapter){ return lux?extraContext(chapter):''; },
   patch:patchBody
 };
 
@@ -246,11 +246,14 @@ function buildHead(){
 function curState(){
   var d=D(); var r={book:'',chapter:null,vi:0,ci:0,pid:null};
   if(!d) return r;
-  var DD=d.D, pid=DD.activeProject; r.pid=pid;
+  var DD=d.D, chatOpen=!!document.querySelector('#v-chat.active'), convo=chatOpen&&curConv();
+  var linked=convo&&DD.chapters.find(function(c){ return c.convId===convo.id; });
+  var pid=linked?d.chapterProject(linked):DD.activeProject, chapterId=chatOpen?(linked&&linked.id):DD.activeChapter;
+  r.pid=pid;
   var p=pid&&d.getProject(pid); if(!p) return r;
   r.book=p.name;
   var vols=d.listVolumes(pid);
-  vols.forEach(function(v,vi){ d.listChapters(v.id).forEach(function(c,ci){ if(c.id===DD.activeChapter){ r.chapter=c; r.vi=vi+1; r.ci=ci+1; } }); });
+  vols.forEach(function(v,vi){ d.listChapters(v.id).forEach(function(c,ci){ if(c.id===chapterId){ r.chapter=c; r.vi=vi+1; r.ci=ci+1; } }); });
   r.words=d.projectWords(pid); r.count=allChapters(pid).length;
   return r;
 }
@@ -456,7 +459,7 @@ function refreshMargin(st){
   }
   $('stTodayNote').textContent=progress;
   var limit=S.limit||128000, used=S.used||0;
-  if(lux){ var ex=extraContext(); used+=Math.round(ex.length*0.8); }
+  if(lux){ var ex=extraContext(st.chapter); used+=Math.round(ex.length*0.8); }
   var pct=Math.min(100,Math.round(used/limit*100));
   $('stCtxPct').textContent=pct+'%';
   $('stCtxTok').textContent=fmtK(used)+' / '+fmtK(limit)+(lux?' · 含灵光':'');
@@ -709,7 +712,7 @@ function maybeScan(){
   var pid=d.D.activeProject; if(!pid) return;
   var c=curConv(); if(!c||!c.msgs.length) return;
   var i=c.msgs.length-1, m=c.msgs[i];
-  if(!m||m.r!=='ai'||m.stream||m.lx||!m.c) return;
+  if(window.TWSWriting.kindOf(m)!=='legacy'||m.lx||!m.c) return;
   if(loadKeys&&loadKeys[c.id+':'+i]===m.c) return;      /* 打开页面前就有的旧回复不扫 */
   if(m.c.replace(/\s/g,'').length<120) return;
   if(/```tws/.test(m.c)) return;                          /* AI 自己已经提议整理了 */
@@ -788,7 +791,7 @@ function funTick(){
   try{ F.tick(); }catch(e){}
   var c=curConv(); if(!c||!c.msgs||!c.msgs.length||S.gen) return;
   var i=c.msgs.length-1, m=c.msgs[i];
-  if(!m||m.r!=='ai'||m.stream||!m.c) return;
+  if(window.TWSWriting.kindOf(m)!=='candidate'||!m.c) return;
   if(loadKeys&&loadKeys[c.id+':'+i]===m.c) return;
   F.onReply(m.c,c.id+':'+i+':'+m.c.length);
 }

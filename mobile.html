@@ -1782,7 +1782,7 @@ html.kb-open .chat{padding-bottom:2px;}
 </style>
 <link rel="stylesheet" href="terminal-redesign.css?v=3.5.3">
 <link rel="stylesheet" href="boot-ink.css?v=3.4.2">
-<link rel="stylesheet" href="js/tws.css?v=3.8.14">
+<link rel="stylesheet" href="js/tws.css?v=4.0.0">
 <link rel="stylesheet" href="studio.css?v=3.8.12">
 <link rel="stylesheet" href="js/tws-define.css?v=3.0.0">
 <link rel="stylesheet" href="js/tws-fun.css?v=3.7.4">
@@ -1896,9 +1896,20 @@ html.kb-open .chat{padding-bottom:2px;}
 
         <div class="composer">
           <div class="chip-row" id="skillChips"></div>
+          <div class="writing-mode">
+            <details class="writing-mode-picker" id="writingModePicker">
+              <summary id="writingModeLabel">本轮 · 自动识别</summary>
+              <div class="writing-mode-options" role="group" aria-label="本轮写作模式">
+                <button type="button" data-writing-mode="auto" aria-pressed="true">自动识别</button>
+                <button type="button" data-writing-mode="draft" aria-pressed="false">写正文</button>
+                <button type="button" data-writing-mode="discussion" aria-pressed="false">讨论</button>
+              </div>
+            </details>
+            <span id="writingScope"></span>
+          </div>
           <div class="input-wrap">
             <div class="field">
-              <textarea id="input" rows="1" placeholder="输入灵感开始写作…" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+              <textarea id="input" rows="1" placeholder="想接着写，还是想聊聊这段？" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
             </div>
             <button class="send" id="sendBtn" title="发送">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
@@ -2067,7 +2078,7 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="sb hide-sm">MODEL <b id="sbModel">deepseek-chat</b></span>
     <span class="sp"></span>
     <span class="hz"></span>
-    <span class="sb hide-sm">BUILD <b>Beta V3.8.14</b></span>
+    <span class="sb hide-sm">BUILD <b>Beta V4.0.0</b></span>
     <span class="sb">© To写作工作台</span>
   </footer>
 </div>
@@ -2158,12 +2169,13 @@ html.kb-open .chat{padding-bottom:2px;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="js/tws-api.js?v=3.8.14"></script>
+<script src="js/tws-writing.js?v=4.0.0"></script>
+<script src="js/tws-api.js?v=4.0.0"></script>
 <script src="js/tws-api-settings.js?v=3.8.14"></script>
 <script>
 (function(){
 'use strict';
-var API=window.TWSApi;
+var API=window.TWSApi, Writing=window.TWSWriting;
 
 /* ============================================================
    工具
@@ -2243,7 +2255,17 @@ function load(){
   if(!d||typeof d!=='object') return !!connection;
   try{
     if(d.theme) S.theme=d.theme;
-    if(Array.isArray(d.convs)) S.convs=d.convs;
+    if(Array.isArray(d.convs)){
+      S.convs=d.convs;
+      S.convs.forEach(function(conv){
+        (conv.msgs||[]).forEach(function(message){
+          if(!message.stream) return;
+          message.stream=false; message.c=Writing.plain(message.c)||'（已停止）';
+          if(message.writing) message.writing.kind='stopped';
+          else if(message.r==='ai') message.writing={id:Writing.id(),kind:'stopped'};
+        });
+      });
+    }
     if(d.activeId) S.activeId=d.activeId;
     if(Array.isArray(d.skills)) S.skills=d.skills;
     if(Array.isArray(d.agents)&&d.agents.length) S.agents=d.agents;
@@ -2456,6 +2478,7 @@ function splitThink(t){
 function renderChat(){
   var box=$('chat');
   var c=curConv();
+  paintWritingScope(c);
   /* 【结束不闪】重建前先记下已经在屏幕上的行号 */
   var _oldRows=[];
   if(box) box.querySelectorAll('.msg').forEach(function(el){ _oldRows.push(el.getAttribute('data-i')); });
@@ -2483,7 +2506,11 @@ function renderChat(){
   var _ag=activeAgent();
   c.msgs.forEach(function(m,idx){
     var isMe=m.r==='me';
-    var annoHere=(!isMe && S.anno && S.anno.mi===idx && !!m.c && !m.stream);
+    var kind=Writing.kindOf(m);
+    var annoHere=(!isMe && S.anno && S.anno.mi===idx && !!m.c && !m.stream && kind!=='error');
+    var badge=kind==='candidate'?'正文候选':kind==='review'?'需选段确认':kind==='discussion'?'讨论':'';
+    var notes=m.writing&&m.writing.notes;
+    var aside=notes?'<details class="writing-notes"><summary>写作说明</summary>'+md(notes)+'</details>':'';
     var body=isMe?md(m.c):(m.c?md(m.c):'');
     if(annoHere) body=renderAnnoBody(m,idx);
     var tail=(m.stream?'<span class="caret"></span>':'');
@@ -2495,12 +2522,12 @@ function renderChat(){
     html+=
       '<div class="msg '+(isMe?'me':'ai')+(_oldRows.indexOf(String(idx))<0?'':' settled')+'" data-i="'+idx+'">'+
         '<span class="mini" style="'+(isMe?'':'background:var('+((_ag&&_ag.sig)||'--sig-cyan')+')')+'">'+(isMe?'良':esc((_ag&&_ag.ico)||'AI'))+'</span>'+
-        '<div class="bub">'+think+'<div class="ans">'+body+'</div>'+tail+
+        '<div class="bub">'+think+(badge?'<div class="writing-label">'+badge+'</div>':'')+'<div class="ans">'+body+'</div>'+aside+tail+
           '<div class="msg-act">'+
             '<button data-act="copy" data-i="'+idx+'">复制</button>'+
             (isMe
               ? '<button data-act="again" data-i="'+idx+'">重发</button><button data-act="edit" data-i="'+idx+'">编辑</button>'
-              : '<button data-act="anno" data-i="'+idx+'">批注修改</button><button data-act="regen" data-i="'+idx+'">重生成</button>')+
+              : ((kind==='error'||kind==='stopped'||kind==='empty'?'':'<button data-act="anno" data-i="'+idx+'">批注修改</button>')+'<button data-act="regen" data-i="'+idx+'">重生成</button>'))+
           '</div>'+
         '</div>'+
       '</div>';
@@ -2570,7 +2597,23 @@ on('jumpBtn','click',function(){ smartScroll(true); });
 /* ============================================================
    输入
    ============================================================ */
-var ta=$('input');
+var ta=$('input'), currentWritingMode='auto';
+$$('[data-writing-mode]').forEach(function(button){
+  button.addEventListener('click',function(){
+    currentWritingMode=button.dataset.writingMode;
+    $$('[data-writing-mode]').forEach(function(option){
+      option.setAttribute('aria-pressed',String(option===button));
+    });
+    var summary=$('writingModeLabel');
+    summary.textContent='本轮 · '+button.textContent;
+    $('writingModePicker').open=false;
+    summary.focus();
+  });
+});
+document.addEventListener('click',function(event){
+  var picker=$('writingModePicker');
+  if(picker.open&&!picker.contains(event.target)) picker.open=false;
+});
 function autosize(){
   ta.style.height='auto';
   /* 键盘/输入法弹出时收窄上限，保证输入区上方还能看到聊天内容 */
@@ -2585,7 +2628,7 @@ ta.addEventListener('keydown',function(e){
 /* ============================================================
    发送 / 流式
    ============================================================ */
-var rafId=null,pending=null;
+var rafId=null,pending=null,activeReply=null;
 /* v2 流式增量渲染：只 patch 正在流式的那一条气泡。
    原先每个分片都 renderChat()（全量 markdown 解析 + 强制滚底），长对话在手机上必掉帧。 */
 var revealN=0, thinkReveal=0, revealT=0, thinkT=0;
@@ -2595,13 +2638,13 @@ function revealTick(){
 }
 function flush(){
   rafId=null;
-  var c=curConv();
-  if(!c) return;
-  var idx=c.msgs.length-1;
-  var last=c.msgs[idx];
-  if(!last||!last.stream) return;
+  if(!activeReply) return;
+  var c=activeReply.conv, last=activeReply.message;
+  var idx=c.msgs.indexOf(last);
+  if(idx<0||!last.stream) return;
   if(pending!=null){
     last.c=pending;
+    if(curConv()!==c) return;
     var bub=document.querySelector('#chat .msg[data-i="'+idx+'"] .bub');
     if(!bub){ renderChat(); return; }
     var ans=bub.querySelector('.ans');
@@ -2682,8 +2725,25 @@ function setGen(on){
   }
 }
 
-function buildMessages(conv){
+function writingChapter(conv){
+  var d=window.TWS&&window.TWS.data;
+  if(!d||!conv) return null;
+  return d.D.chapters.find(function(chapter){ return chapter.convId===conv.id; })||null;
+}
+function writingTarget(chapter){
+  var d=window.TWS&&window.TWS.data;
+  var project=chapter&&d.chapterProject(chapter);
+  return project?{projectId:project,chapterId:chapter.id,title:chapter.title||'未命名章节',updated:chapter.updated||0}:null;
+}
+function paintWritingScope(conv){
+  var scope=$('writingScope');
+  var chapter=writingChapter(conv);
+  if(scope) scope.textContent=chapter?'当前章 · '+chapter.title:'未绑定章节';
+}
+function buildMessages(conv, mode, chapter){
   var msgs=[];
+  mode=mode||'discussion';
+  var scope=writingTarget(chapter), project=scope&&scope.projectId;
   var sys=S.persona||'';
   /* v3：当前智能体的提示词真正注入（原来"智能体"只是个标签，对输出零影响） */
   var ag=activeAgent();
@@ -2694,13 +2754,13 @@ function buildMessages(conv){
   }
   /* 设定库：勾选了"带上"的卡片自动拼进提示词 */
   try{
-    var _lore=(window.TWS&&window.TWS.lorePrompt)?window.TWS.lorePrompt():'';
+    var _lore=((project||mode==='discussion')&&window.TWS&&window.TWS.lorePrompt)?window.TWS.lorePrompt(project):'';
     if(_lore) sys+='\n\n'+_lore;
   }catch(e){}
   /* 书稿写入通道：告诉 AI 当前书稿状态，以及怎么把内容整理进去 */
   try{
-    if(window.TWS&&window.TWS.bookState&&window.TWS.ops){
-      sys+='\n\n【书稿状态】\n'+window.TWS.bookState();
+    if(mode==='discussion'&&window.TWS&&window.TWS.bookState&&window.TWS.ops){
+      sys+='\n\n【书稿状态】\n'+window.TWS.bookState(project);
       sys+='\n\n【你能帮用户把内容整理进书稿】\n'+
         '当对话里已经写出了可以归档的内容（一段情节、一个人物、一个地点、一个悬念），'+
         '你可以主动提议把它整理进书稿。用户同意后，在回复的最末尾单独输出一个代码块：\n'+
@@ -2719,19 +2779,27 @@ function buildMessages(conv){
     }
   }catch(e){}
   /* 灵光模式：带上全部设定、未回收伏笔与更多前文（studio.js） */
-  try{ if(window.TWSLux&&window.TWSLux.on()) sys+=window.TWSLux.extra(); }catch(e){}
-  /* 长篇记忆：前面各章的摘要（js/tws-flow.js） */
-  try{ if(window.TWS&&window.TWS.memory) sys+=window.TWS.memory.prompt(); }catch(e){}
-  if(sys.trim()) msgs.push({role:'system',content:sys});
-  conv.msgs.forEach(function(m){
-    if(m.stream) return;
+  if(chapter){
+    try{ if(window.TWSLux&&window.TWSLux.on()) sys+=window.TWSLux.extra(chapter); }catch(e){}
+    try{ if(window.TWS&&window.TWS.memory) sys+=window.TWS.memory.prompt(chapter); }catch(e){}
+    sys+='\n\n'+Writing.chapterContext(chapter,4000);
+  }
+  sys+='\n\n'+Writing.instruction(mode);
+  msgs.push({role:'system',content:sys});
+  var history=[], budget=12000;
+  for(var i=conv.msgs.length-1;i>=0&&history.length<12;i--){
+    var m=conv.msgs[i], kind=Writing.kindOf(m);
+    if(m.stream||!m.c||['error','stopped','empty','demo'].indexOf(kind)>=0) continue;
+    if(m.r!=='me'&&mode==='draft'&&kind!=='candidate') continue;
+    if(history.length&&m.c.length>budget) break;
     var message={role:m.r==='me'?'user':'assistant',content:m.c};
     if(message.role==='assistant'&&m.reasoningModel===S.model&&API.keepsReasoning(S,S.model)&&m.th){
       message.reasoning_content=m.th;
     }
-    msgs.push(message);
-  });
-  return msgs;
+    history.unshift(message);
+    budget-=m.c.length;
+  }
+  return msgs.concat(history);
 }
 
 function send(){
@@ -2742,7 +2810,7 @@ function send(){
   var text=ta.value.trim();
   if(!text) return;
   var c=ensureConv();
-  c.msgs.push({r:'me',c:text,t:Date.now()});
+  c.msgs.push({r:'me',c:text,t:Date.now(),writingMode:Writing.intent(currentWritingMode,text)});
   c.updated=Date.now();
   ta.value=''; autosize();
   save();
@@ -2753,19 +2821,26 @@ function send(){
 function stopGen(){
   if(S.timer){ clearInterval(S.timer); S.timer=null; }
   if(S.abort){ try{S.abort.abort();}catch(e){} S.abort=null; }
-  var c=curConv();
-  if(c){
-    var last=c.msgs[c.msgs.length-1];
-    if(last&&last.stream){ last.stream=false; if(!last.c)last.c='（已停止）'; }
+  if(activeReply){
+    var last=activeReply.message;
+    last.stream=false; last.c=Writing.plain(last.c)||'（已停止）';
+    last.writing.kind='stopped';
   }
+  activeReply=null; pending=null;
   setGen(false);
   renderChat(); save();
 }
 
-function reply(conv){
+function reply(conv,previousReply){
+  var previous=conv.msgs.slice().reverse().find(function(item){ return item.r==='me'; });
+  var mode=Writing.intent(previous&&previous.writingMode,previous&&previous.c);
+  var chapter=writingChapter(conv);
+  var message={r:'ai',c:'',stream:true,phase:'think',
+    writing:{kind:'pending',id:Writing.id(),target:writingTarget(chapter),replaces:previousReply&&previousReply.writing&&previousReply.writing.id}};
+  conv.msgs.push(message);
+  activeReply={conv:conv,message:message};
+  pending=null; revealN=0; thinkReveal=0; revealT=0; thinkT=0;
   setGen(true);
-  /* 思考阶段 */
-  conv.msgs.push({r:'ai',c:'',stream:true,phase:'think'});
   renderChat();
 
   var statusEl=null;
@@ -2782,18 +2857,20 @@ function reply(conv){
 
   /* 有密钥 → 真流式；否则 → 模拟流式 */
   if(S.apiKey){
-    realReply(conv);
+    realReply(conv,message,mode,chapter);
   }else{
-    simReply(conv);
+    message.writing.kind='demo';
+    simReply(conv,message);
   }
 }
 
-function simReply(conv){
+function simReply(conv,last){
   var phases=[
     ['构思中',900],['理解来意',700],['落笔',600]
   ];
   var i=0;
   function next(){
+    if(!activeReply||activeReply.message!==last) return;
     if(i>=phases.length){ startWrite(); return; }
     var p=phases[i++];
     var el=$('__ph');
@@ -2814,8 +2891,6 @@ function simReply(conv){
       '这样读者会先看见**动作**，再意识到**代价**，情绪落差就出来了。'+
       (S.apiKey?'':'（当前为演示输出 · 在「配置」中填入 API 密钥即可接入真实模型）');
 
-    var c=conv;
-    var last=c.msgs[c.msgs.length-1];
     last.stream=true; last.c='';
     revealN=0; thinkReveal=0;   /* 打字机游标归零 */
     var full=text, pos=0;
@@ -2828,9 +2903,10 @@ function simReply(conv){
         clearInterval(S.timer); S.timer=null;
         var _sp2=splitThink(full);
         last.th=_sp2.th; last.c=_sp2.c; last.stream=false;
+        activeReply=null; pending=null;
         setGen(false);
         renderChat(); renderDrawer(); save();
-        genTitle(c);
+        genTitle(conv);
       }
     },26);
   }
@@ -2844,32 +2920,37 @@ function writingRequest(messages){
   return body;
 }
 
-function realReply(conv){
-  var body=writingRequest(buildMessages(conv));
+function realReply(conv,last,mode,chapter){
+  var body=writingRequest(buildMessages(conv,mode,chapter));
   var ctrl=new AbortController();
   S.abort=ctrl;
-  var last=conv.msgs[conv.msgs.length-1], keepsReasoning=API.keepsReasoning(S,body.model);
+  var keepsReasoning=API.keepsReasoning(S,body.model);
   last.stream=true; last.c=''; last.th='';
 
   var connection={apiKey:S.apiKey,baseUrl:S.baseUrl};
   API.post(connection,body,ctrl.signal).then(function(r){
     return API.readChat(r,body.stream,function(delta){
+      if(!activeReply||activeReply.message!==last||ctrl.signal.aborted) return;
       last.th=delta.reasoning_content;
-      if(delta.content){ pending=delta.content; scheduleFlush(); }
+      if(delta.content){ pending=mode==='draft'?Writing.plain(delta.content):delta.content; scheduleFlush(); }
     });
   }).then(function(message){
     if(ctrl.signal.aborted) return;
     var output=splitThink(message.content||'');
     last.th=[message.reasoning_content,output.th].filter(Boolean).join('\n\n');
     if(keepsReasoning&&message.reasoning_content) last.reasoningModel=body.model;
-    last.c=output.c||'（空响应）'; last.stream=false;
+    var result=Writing.complete(mode,output.c,message.finish_reason);
+    last.writing.kind=result.kind; last.writing.notes=result.notes;
+    last.c=result.text||'（空响应）'; last.stream=false;
+    activeReply=null; pending=null; S.abort=null;
     setGen(false); renderChat(); renderDrawer(); save();
     if(S.apiKey===connection.apiKey&&S.baseUrl===connection.baseUrl) genTitle(conv);
   }).catch(function(err){
     if(ctrl.signal.aborted) return;
     var hint='POST '+API.diagnosticTarget(connection,'chat/completions')+' · '+API.explain(err,connection);
     last.c='**请求失败**：'+hint;
-    last.stream=false;
+    last.stream=false; last.writing.kind='error';
+    activeReply=null; pending=null; S.abort=null;
     setGen(false); renderChat(); save();
     toast('请求失败 · '+hint);
   });
@@ -3263,7 +3344,7 @@ on('actRegen','click',function(){
   /* 去掉最后一条 AI，重新生成 */
   var last=c.msgs[c.msgs.length-1];
   if(last&&last.r==='ai') c.msgs.pop();
-  renderChat(); closeSheets(); reply(c);
+  renderChat(); closeSheets(); reply(c,last);
 });
 on('actUndo','click',function(){
   var c=curConv();
@@ -3616,11 +3697,12 @@ function regenFrom(i){
   var c=curConv(); if(!c) return;
   if(S.gen){ toast('正在生成中，先停止再试'); return; }
   try{ window.TWS&&window.TWS.snapConv&&window.TWS.snapConv('重生成前'); }catch(e){}
+  var previousReply=c.msgs[i];
   c.msgs=c.msgs.slice(0,i);
   save(); renderChat(); renderDrawer();
   if(!c.msgs.length){ toast('已清空，没有可重新生成的内容'); return; }
   toast('重新生成中…');
-  reply(c);
+  reply(c,previousReply);
 }
 function quoteModify(i,selText){
   var c=curConv(), m=(i>=0&&c)?c.msgs[i]:null;
@@ -3979,18 +4061,18 @@ window.TWSApiSettings({
 })();
 </script>
 <script src="terminal-redesign.js?v=3.5.3"></script>
-<script src="js/tws-data.js?v=3.5.0"></script>
-<script src="js/tws-features.js?v=3.8.13"></script>
-<script src="js/tws-views.js?v=3.8.12"></script>
+<script src="js/tws-data.js?v=4.0.0"></script>
+<script src="js/tws-features.js?v=4.0.0"></script>
+<script src="js/tws-views.js?v=4.0.0"></script>
 <script src="js/tws-define.js?v=3.8.12"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8"></script>
 <script src="js/tws-fun.js?v=3.8.13"></script>
 <script src="js/tws-persona.js?v=3.8.8"></script>
 <script src="js/tws-backup.js?v=3.8.14"></script>
-<script src="js/tws-flow.js?v=3.8.13"></script>
+<script src="js/tws-flow.js?v=4.0.0"></script>
 <script src="js/tws-search.js?v=3.8.8"></script>
-<script src="js/tws-kit.js?v=3.8.8"></script>
+<script src="js/tws-kit.js?v=4.0.0"></script>
 <script src="js/tws-io.js?v=3.5.0"></script>
 <script src="js/tws-craft.js?v=3.5.0"></script>
 <script src="js/tws-meter.js?v=3.7.1"></script>
@@ -4001,7 +4083,7 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=3.8.14"></script>
+<script src="studio.js?v=4.0.0"></script>
 <!-- 手机版外壳：只改布局与手势，功能模块与电脑版共用 -->
 <link rel="stylesheet" href="mobile.css?v=3.5.3">
 <script src="mobile.js?v=3.8.12"></script>

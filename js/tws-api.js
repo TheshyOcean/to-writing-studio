@@ -181,9 +181,10 @@
     if (!stream || !response.body || !response.body.getReader || /json/i.test(response.headers.get('Content-Type') || '')) {
       var data;
       try { data = await response.json(); } catch (e) { throw new Error('INVALID_RESPONSE'); }
-      var message = data && data.choices && data.choices[0] && data.choices[0].message;
+      var choice = data && data.choices && data.choices[0];
+      var message = choice && choice.message;
       if (!message) throw new Error('INVALID_RESPONSE');
-      return message;
+      return Object.assign({}, message, { finish_reason: choice.finish_reason });
     }
 
     var reader = response.body.getReader(), decoder = new TextDecoder(), buffer = '';
@@ -196,7 +197,9 @@
       var chunk;
       try { chunk = JSON.parse(payload); } catch (e) { return; }
       if (chunk && chunk.error) throw new Error('INVALID_RESPONSE');
-      var delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
+      var choice = chunk && chunk.choices && chunk.choices[0];
+      if (choice && typeof choice.finish_reason === 'string') result.finish_reason = choice.finish_reason;
+      var delta = choice && choice.delta;
       if (!delta) return;
       received = true;
       if (typeof delta.content === 'string') result.content += delta.content;

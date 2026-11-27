@@ -830,3 +830,37 @@
 #apiActiveStatus { margin: 0 0 8px; }
 #apiModelsStatus:not(:empty) { margin: 8px 0; }
 #apiModelsStatus, #mPickStatus, #testMsg, #apiKeyHint { overflow-wrap: anywhere; white-space: normal; }
+
+/* 对话任务与入稿预览沿用书斋的主题色。 */
+:root[data-shell] #v-chat .composer > .writing-mode { grid-area: 2 / 1 / 3 / -1; }
+:root[data-shell] #v-chat .composer > .input-wrap { grid-row: 3; }
+:root[data-shell] #v-chat .composer > .studio-input-meta { grid-row: 4; }
+.writing-mode { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-width: 0; color: var(--mut, var(--tx-2)); font-size: .78rem; }
+.writing-mode-picker { position: relative; flex: none; }
+.writing-mode-picker summary { cursor: pointer; border: 1px solid var(--line2, var(--bd)); border-radius: 999px; color: var(--fg2, var(--tx)); padding: 5px 10px; }
+.writing-mode-picker[open] { z-index: 5; }
+.writing-mode-options { position: absolute; inset-inline-start: 0; bottom: calc(100% + 7px); display: grid; min-width: 112px; gap: 3px; padding: 5px; border: 1px solid var(--line2, var(--bd)); border-radius: 14px; background: var(--paper, var(--bg-2)); box-shadow: var(--shadow-lg); }
+.writing-mode-options button { padding: 5px 10px; min-height: 30px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+.writing-mode-options button:hover { color: var(--fg2, var(--tx)); }
+.writing-mode-options [aria-pressed="true"] { background: var(--soft, var(--bg-4)); color: var(--ink, var(--ac)); box-shadow: 0 1px 3px #0001; }
+.writing-mode-picker summary:focus-visible, .writing-mode-options button:focus-visible, .writing-review :is(textarea, select):focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+#writingScope { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.writing-label { display: inline-flex; align-items: center; gap: .55em; margin: .1em 0 .7em; border: 1px solid var(--line2, var(--bd)); border-radius: 999px; padding: .15em .65em; color: var(--ink, var(--ac)); font-size: .74em; letter-spacing: .06em; }
+.writing-label::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.writing-notes { border-top: 1px solid var(--line, var(--bd)); margin-top: .8em; padding-top: .45em; color: var(--mut, var(--tx-2)); font-size: .86em; }
+.writing-notes summary { cursor: pointer; }
+:root[data-shell] .writing-preview-sheet .tws-modal { background: var(--paper, var(--bg-3)) !important; isolation: isolate; animation: none !important; opacity: 1; max-width: 680px; transform: translateY(14px) scale(.989); transition: transform 240ms cubic-bezier(.2,.7,.2,1); }
+.tws-modal-wrap.writing-preview-sheet.on .tws-modal { transform: translateY(0) scale(1); }
+.writing-review { display: grid; gap: .75rem; }
+.writing-review label { display: grid; gap: .42rem; }
+.writing-destination { display: flex; flex-wrap: wrap; align-items: baseline; gap: .65rem; }
+.writing-destination span { color: var(--mut, var(--tx-2)); font-size: .82em; }
+.writing-review select, .writing-review textarea { width: 100%; color: inherit; background: var(--paper, var(--bg-2)); border: 1px solid var(--line2, var(--bd)); border-radius: 12px; padding: .65rem .8rem; font: inherit; }
+.writing-review textarea { min-height: 6.5rem; max-height: 26vh; line-height: 1.75; resize: vertical; user-select: text; }
+.writing-anchor { margin: 0; border-inline-start: 2px solid var(--line2,var(--bd)); padding-inline-start: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .83rem; color: var(--mut, var(--tx-2)); }
+.writing-review p:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) { .writing-notes[open] > :not(summary) { animation: writing-note-in 180ms ease-out both; } }
+@keyframes writing-note-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .writing-mode-options button, .writing-preview-sheet, :root[data-shell] .writing-preview-sheet .tws-modal { transition: none; }
+}

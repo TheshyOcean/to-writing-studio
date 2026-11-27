@@ -50,6 +50,7 @@
       projects: [], volumes: [], chapters: [],
       cards: [], threads: [], events: [],
       versions: {},               // { chapterId: [ {id,label,content,source,created} ] }
+      writingEdits: [],
       trash: [],                  // 回收站：[ {id,kind:'chapter'|'volume',at,projectId,title,words,volume,chapters[],versions{}} ]
       stats: {},                  // { 'YYYY-MM-DD': words }
       goal: 2000,
@@ -66,9 +67,12 @@
 
   var saveHooks = [];          // 每次保存后通知（自动备份用）
   function onSave(fn) { saveHooks.push(fn); }
+  function notifySaved() {
+    setTimeout(function () { saveHooks.forEach(function (f) { try { f(); } catch (e) {} }); }, 0);
+  }
   function save() {
     D.updated = Date.now();
-    setTimeout(function () { saveHooks.forEach(function (f) { try { f(); } catch (e) {} }); }, 0);
+    notifySaved();
     var raw = JSON.stringify(D);
     try {
       localStorage.setItem(KEY, raw);
@@ -97,6 +101,7 @@
       /* 必须原地更新：D 被 window.TWS.data.D 引用着，
          重新赋值会让视图层拿着旧对象，读到空数据（曾经的真 bug） */
       var fresh = Object.assign(blank(), d);
+      if (!Array.isArray(fresh.writingEdits)) fresh.writingEdits = [];
       Object.keys(D).forEach(function (k) { delete D[k]; });
       Object.assign(D, fresh);
       return true;
@@ -300,6 +305,84 @@
     save();
     return c;
   }
+  function chapterProject(chapter) {
+    var volume = chapter && D.volumes.find(function (v) { return v.id === chapter.volumeId; });
+    return volume ? volume.projectId : '';
+  }
+  function writingEdit(id) {
+    return D.writingEdits.find(function (entry) { return entry.id === id; }) || null;
+  }
+  /* 正文、恢复快照和操作记录一次落盘。写入失败就恢复内存中的状态。 */
+  function commitWriting(change) {
+    var before;
+    try {
+      var current = localStorage.getItem(KEY);
+      if (current && JSON.parse(current).updated !== D.updated) return 'conflict';
+      before = JSON.stringify(D);
+      change();
+      D.updated = Math.max(D.updated + 1, Date.now());
+      localStorage.setItem(KEY, JSON.stringify(D));
+    } catch (error) {
+      if (before) {
+        Object.keys(D).forEach(function (key) { delete D[key]; });
+        Object.assign(D, JSON.parse(before));
+      }
+      return 'storage';
+    }
+    notifySaved();
+    return 'ok';
+  }
+  function stageWriting(chapter, text, label) {
+    addSnapshot(chapter.id, label, chapter.content);
+    var words = countWords(text);
+    recordWords(words - (chapter.words || 0));
+    chapter.content = text;
+    chapter.words = words;
+    chapter.updated = Math.max((chapter.updated || 0) + 1, Date.now());
+  }
+  function appendWriting(id, target, expected, text) {
+    if (!id || typeof expected !== 'string' || typeof text !== 'string' || !text.trim()) return 'empty';
+    return replaceWriting(id, target, expected, expected.length, expected.length, (expected ? '\n\n' : '') + text.trim());
+  }
+  function replaceWriting(id, target, expected, start, end, added) {
+    if (!id || typeof expected !== 'string' || typeof added !== 'string' ||
+        !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > expected.length) return 'empty';
+    var prior = writingEdit(id);
+    if (prior && !prior.undone) return 'already';
+    var chapter = target && getChapter(target.chapterId);
+    if (!chapter || chapterProject(chapter) !== target.projectId) return 'missing';
+    var content = chapter.content || '';
+    if (content !== expected) return 'conflict';
+    var removed = content.slice(start, end);
+    if (removed === added) return 'unchanged';
+    var record = {id:id,chapterId:chapter.id,projectId:target.projectId,at:start,
+      before:content.slice(Math.max(0, start - 48), start),removed:removed,added:added,undone:false};
+    return commitWriting(function () {
+      stageWriting(chapter, content.slice(0, start) + added + content.slice(end), 'AI 正文入稿前');
+      if (prior) Object.assign(prior, record);
+      else D.writingEdits.push(record);
+    });
+  }
+  function undoWriting(id) {
+    var edit = writingEdit(id);
+    var chapter = edit && !edit.undone && getChapter(edit.chapterId);
+    if (!chapter || chapterProject(chapter) !== edit.projectId) return 'missing';
+    var content = chapter.content || '', end = edit.at + edit.added.length;
+    if (content.slice(edit.at, end) !== edit.added ||
+        content.slice(edit.at - edit.before.length, edit.at) !== edit.before) return 'conflict';
+    return commitWriting(function () {
+      var updated = content.slice(0, edit.at) + (edit.removed || '') + content.slice(end);
+      stageWriting(chapter, updated, '撤销 AI 入稿前');
+      D.writingEdits.forEach(function (later) {
+        if (later === edit || later.undone || later.chapterId !== edit.chapterId || later.at < end ||
+            content.slice(later.at, later.at + later.added.length) !== later.added ||
+            content.slice(later.at - later.before.length, later.at) !== later.before) return;
+        later.at += (edit.removed || '').length - edit.added.length;
+        later.before = updated.slice(Math.max(0, later.at - 48), later.at);
+      });
+      edit.undone = true;
+    });
+  }
   function updateChapter(id, patch) {
     var c = getChapter(id); if (!c) return;
     if ('content' in patch) patch.words = countWords(patch.content);
@@ -361,8 +444,8 @@
     Object.assign(c, patch); c.updated = Date.now(); save();
   }
   /* 勾选「带上」的卡片 → 拼成 system prompt 片段 */
-  function lorePrompt() {
-    var pid = D.activeProject;
+  function lorePrompt(projectId) {
+    var pid = projectId || D.activeProject;
     if (!pid) return '';
     var on = D.cards.filter(function (c) { return c.projectId === pid && c.on; });
     if (!on.length) return '';
@@ -429,7 +512,7 @@
   function removeEvent(id) { D.events = D.events.filter(function (e) { return e.id !== id; }); save(); }
 
   /* ---------------- 版本快照 ---------------- */
-  function snapshot(chapterId, label, content) {
+  function addSnapshot(chapterId, label, content) {
     var arr = D.versions[chapterId] || (D.versions[chapterId] = []);
     arr.push({
       id: uid('s'), label: label || '快照',
@@ -443,6 +526,9 @@
       for (var i = 0; i < arr.length; i++) { if (arr[i].source === 'ai') { idx = i; break; } }
       arr.splice(idx >= 0 ? idx : 0, 1);
     }
+  }
+  function snapshot(chapterId, label, content) {
+    addSnapshot(chapterId, label, content);
     if (usage() > MAX_TOTAL_BYTES) trimVersions(0.6);
     save();
   }
@@ -535,6 +621,8 @@
     // 章
     addChapter: addChapter, getChapter: getChapter, listChapters: listChapters,
     saveChapterContent: saveChapterContent, updateChapter: updateChapter,
+    chapterProject: chapterProject, appendWriting: appendWriting, replaceWriting: replaceWriting,
+    undoWriting: undoWriting, writingEdit: writingEdit,
     removeChapter: removeChapter, moveChapter: moveChapter, placeChapter: placeChapter,
     // 回收站
     listTrash: listTrash, restoreTrash: restoreTrash, dropTrash: dropTrash,
