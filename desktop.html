@@ -1782,7 +1782,7 @@ html.kb-open .chat{padding-bottom:2px;}
 </style>
 <link rel="stylesheet" href="terminal-redesign.css?v=3.5.3">
 <link rel="stylesheet" href="boot-ink.css?v=3.4.2">
-<link rel="stylesheet" href="js/tws.css?v=2.5.1">
+<link rel="stylesheet" href="js/tws.css?v=3.8.14">
 <link rel="stylesheet" href="studio.css?v=3.8.12">
 <link rel="stylesheet" href="js/tws-define.css?v=3.0.0">
 <link rel="stylesheet" href="js/tws-fun.css?v=3.7.4">
@@ -1922,28 +1922,33 @@ html.kb-open .chat{padding-bottom:2px;}
 
         <div class="cfg-body as-scroll">
           <div class="cfg-sec">
-            <div class="cfg-label"><span class="sq"></span>API 密钥 / Credential</div>
-            <input class="fld" id="apiKey" type="password" placeholder="粘贴 API 密钥" aria-label="API 密钥" aria-describedby="apiKeyHint" autocomplete="off">
+            <div class="cfg-label"><span class="sq"></span>API 连接</div>
+            <div class="cfg-hint" id="apiActiveStatus" role="status"></div>
+            <input class="fld" id="apiKey" type="password" placeholder="粘贴 API 密钥或配置" aria-label="API 密钥" aria-describedby="apiKeyHint" autocomplete="off">
             <div class="row-sub" id="apiKeyHint" role="status" style="margin-top:6px"></div>
+            <button class="mini-btn" id="btnCancelApi" type="button" hidden>取消修改</button>
+            <button class="mini-btn" id="btnClearApi" type="button" hidden>清除已存密钥</button>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i1)" data-ico="cpu">D</span>
               <span class="row-main">
                 <span class="row-ttl">服务商 <span id="provName">DeepSeek</span></span>
                 <span class="row-sub">模型 <span id="modelName">deepseek-flash</span></span>
               </span>
-              <button class="mini-btn" id="btnSaveKey">保存</button>
+              <button class="mini-btn" id="btnSaveKey">保存连接</button>
             </div>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i2)" data-ico="link">↻</span>
               <span class="row-main">
                 <span class="row-ttl">接口地址 / Endpoint</span>
                 <span class="row-sub" id="baseUrlShow">https://api.deepseek.com/v1</span>
+                <a class="row-sub" id="apiDocs" target="_blank" rel="noopener noreferrer" hidden>打开官方 API 文档 ↗</a>
               </span>
-              <button class="mini-btn" id="btnEditBase">改地址</button>
-              <button class="mini-btn" id="btnRefreshModels">刷新模型</button>
+              <button class="mini-btn" id="btnEditBase">改接口地址</button>
+              <button class="mini-btn" id="btnRefreshModels">选择模型</button>
             </div>
 
-            <!-- v2 正式版：生成参数与联通性自检 -->
+            <div class="cfg-hint" id="apiModelsStatus" role="status" style="user-select:text"></div>
+            <!-- 生成参数与连接自检 -->
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i3)" data-ico="temp">温</span>
               <span class="row-main">
@@ -1964,9 +1969,9 @@ html.kb-open .chat{padding-bottom:2px;}
               <span class="ico" style="--c:var(--i5)" data-ico="pulse">测</span>
               <span class="row-main">
                 <span class="row-ttl">连接测试 / Handshake</span>
-                <span class="row-sub" id="testMsg" role="status">未测试</span>
+                <span class="row-sub" id="testMsg" role="status" style="user-select:text">未测试</span>
               </span>
-              <button class="mini-btn" id="btnTest">测试</button>
+              <button class="mini-btn" id="btnTest">测试生成</button>
             </div>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i6)" data-ico="swap">商</span>
@@ -1974,13 +1979,13 @@ html.kb-open .chat{padding-bottom:2px;}
                 <span class="row-ttl">服务商 / Provider</span>
                 <span class="row-sub" id="provHint">切换会同时更换接口地址与候选模型</span>
               </span>
-              <button class="mini-btn" id="btnProvider">切换</button>
+              <button class="mini-btn" id="btnProvider">选服务商</button>
             </div>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i7)" data-ico="sync">串</span>
               <span class="row-main">
                 <span class="row-ttl">配置串 / Sync</span>
-                <span class="row-sub">手机与电脑的配置分开存，用这个互搬</span>
+                <span class="row-sub">搬运接口、模型和生成参数 · 导出不含密钥</span>
               </span>
               <button class="mini-btn" id="btnExport">导出</button>
               <button class="mini-btn" id="btnImport">导入</button>
@@ -2062,7 +2067,7 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="sb hide-sm">MODEL <b id="sbModel">deepseek-chat</b></span>
     <span class="sp"></span>
     <span class="hz"></span>
-    <span class="sb hide-sm">BUILD <b>Beta V3.8.13</b></span>
+    <span class="sb hide-sm">BUILD <b>Beta V3.8.14</b></span>
     <span class="sb">© To写作工作台</span>
   </footer>
 </div>
@@ -2153,8 +2158,8 @@ html.kb-open .chat{padding-bottom:2px;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="js/tws-api.js?v=3.8.13"></script>
-<script src="js/tws-api-settings.js?v=3.8.13"></script>
+<script src="js/tws-api.js?v=3.8.14"></script>
+<script src="js/tws-api-settings.js?v=3.8.14"></script>
 <script>
 (function(){
 'use strict';
@@ -2218,39 +2223,34 @@ var S={
    ============================================================ */
 function save(){
   try{
-    localStorage.setItem(LSK,JSON.stringify({
-      theme:S.theme, apiKey:S.apiKey, baseUrl:S.baseUrl,
-      provider:S.provider, model:S.model, modelList:S.modelList,
-      temperature:S.temperature, maxTokens:S.maxTokens, stream:S.stream,
-      convs:S.convs, activeId:S.activeId,
+    var data={
+      theme:S.theme, convs:S.convs, activeId:S.activeId,
       skills:S.skills, agents:S.agents, persona:S.persona,
       motionOn:S.motionOn, forceMotion:S.forceMotion
-    }));
-  }catch(e){}
+    };
+    if(!API.readConnection()) Object.assign(data,API.snapshot(S));
+    localStorage.setItem(LSK,JSON.stringify(data));
+    return true;
+  }catch(e){ return false; }
 }
 function load(){
+  var d;
+  try{ d=JSON.parse(localStorage.getItem(LSK)); }catch(e){}
+  var connection=API.readConnection();
+  Object.assign(S,connection||API.snapshot(d||{}));
+  var migrated=API.migrate(S);
+  if(migrated&&connection) API.storeConnection(S);
+  if(!d||typeof d!=='object') return !!connection;
   try{
-    var raw=localStorage.getItem(LSK);
-    if(!raw) return false;
-    var d=JSON.parse(raw);
-    if(!d||typeof d!=='object') return false;
     if(d.theme) S.theme=d.theme;
-    if(typeof d.apiKey==='string') S.apiKey=d.apiKey;
-    if(d.baseUrl) S.baseUrl=d.baseUrl;
-    if(d.provider) S.provider=d.provider;
-    if(d.model) S.model=d.model;
-    if(Array.isArray(d.modelList)) S.modelList=d.modelList;
-    if(typeof d.temperature==='number') S.temperature=d.temperature;
-    if(typeof d.maxTokens==='number') S.maxTokens=d.maxTokens;
-    if(typeof d.stream==='boolean') S.stream=d.stream;
     if(Array.isArray(d.convs)) S.convs=d.convs;
     if(d.activeId) S.activeId=d.activeId;
-    if(Array.isArray(d.skills)&&d.skills.length) S.skills=d.skills;
+    if(Array.isArray(d.skills)) S.skills=d.skills;
     if(Array.isArray(d.agents)&&d.agents.length) S.agents=d.agents;
-    if(typeof d.persona==='string'&&d.persona) S.persona=d.persona;
+    if(typeof d.persona==='string') S.persona=d.persona;
     if(typeof d.motionOn==='boolean') S.motionOn=d.motionOn;
     if(typeof d.forceMotion==='boolean') S.forceMotion=d.forceMotion;
-    if(API.migrate(S)) save();
+    if(!connection&&API.normalizeBase(d.baseUrl)&&API.storeConnection(S)) save();
     return true;
   }catch(e){ return false; }
 }
@@ -2736,6 +2736,9 @@ function buildMessages(conv){
 
 function send(){
   if(S.gen){ stopGen(); return; }
+  if(window.__ENDF__&&window.__ENDF__.apiDraftPending&&window.__ENDF__.apiDraftPending()){
+    showView('v-cfg'); toast('先保存或取消待保存的 API 修改'); return;
+  }
   var text=ta.value.trim();
   if(!text) return;
   var c=ensureConv();
@@ -2860,10 +2863,11 @@ function realReply(conv){
     last.th=[message.reasoning_content,output.th].filter(Boolean).join('\n\n');
     if(keepsReasoning&&message.reasoning_content) last.reasoningModel=body.model;
     last.c=output.c||'（空响应）'; last.stream=false;
-    setGen(false); renderChat(); renderDrawer(); save(); genTitle(conv);
+    setGen(false); renderChat(); renderDrawer(); save();
+    if(S.apiKey===connection.apiKey&&S.baseUrl===connection.baseUrl) genTitle(conv);
   }).catch(function(err){
     if(ctrl.signal.aborted) return;
-    var hint=API.explain(err,connection);
+    var hint='POST '+API.diagnosticTarget(connection,'chat/completions')+' · '+API.explain(err,connection);
     last.c='**请求失败**：'+hint;
     last.stream=false;
     setGen(false); renderChat(); save();
@@ -3007,6 +3011,12 @@ on('drSearch','input',function(){ S.searchQ=val('drSearch'); renderDrawer(); });
 /* ============================================================
    配置页渲染
    ============================================================ */
+function savePreference(previous){
+  if(save()) return true;
+  Object.assign(S,previous);
+  toast('设置未保存：浏览器存储不可写或空间不足。');
+  return false;
+}
 function renderAgents(){
   var box=$('agentList');
   if(!box) return;
@@ -3027,8 +3037,10 @@ function renderAgents(){
   $$('#agentList [data-apick]').forEach(function(b){
     b.addEventListener('click',function(){
       var id=b.dataset.apick;
+      var old=S.agents.map(function(a){ return Object.assign({},a); });
       S.agents.forEach(function(a){ a.active=(a.id===id); });
-      renderAgents(); renderChat(); save();
+      if(!savePreference({agents:old})) return;
+      renderAgents(); renderChat();
       toast('已切换智能体 · '+((activeAgent()||{}).name||''));
     });
   });
@@ -3077,16 +3089,16 @@ function openAgentSheet(id){
   on('agSave','click',function(){
     var name=val('agName').trim();
     if(!name){ toast('给智能体起个名字'); return; }
-    var prompt=val('agPrompt').trim();
+    var prompt=val('agPrompt').trim(), old=S.agents.map(function(a){ return Object.assign({},a); });
     if(editingAgentId){
       var t=S.agents.filter(function(x){return x.id===editingAgentId;})[0];
-      if(t){ t.name=name; t.desc=val('agDesc').trim(); t.ico=val('agIco').trim()||name.slice(0,1); t.sig=chosen; t.prompt=prompt; toast('已保存 · '+name); }
+      if(t){ t.name=name; t.desc=val('agDesc').trim(); t.ico=val('agIco').trim()||name.slice(0,1); t.sig=chosen; t.prompt=prompt; }
     }else{
       S.agents.push({id:'a'+Date.now().toString(36),name:name,desc:val('agDesc').trim(),
         ico:val('agIco').trim()||name.slice(0,1),sig:chosen,prompt:prompt,active:false});
-      toast('已新建 · '+name);
     }
-    editingAgentId=null; save(); renderAgents(); renderChat(); w.remove();
+    if(!savePreference({agents:old})) return;
+    editingAgentId=null; renderAgents(); renderChat(); w.remove(); toast('已保存智能体 · '+name);
   });
   on('agDelete','click',function(){
     if(!editingAgentId) return;
@@ -3094,9 +3106,11 @@ function openAgentSheet(id){
     if(!t) return;
     if(S.agents.length<2){ toast('至少保留一个智能体'); return; }
     if(!window.confirm('删除智能体「'+t.name+'」？')) return;
+    var old=S.agents.map(function(a){ return Object.assign({},a); });
     S.agents=S.agents.filter(function(x){return x.id!==editingAgentId;});
     if(t.active&&S.agents[0]) S.agents[0].active=true;
-    editingAgentId=null; save(); renderAgents(); renderChat(); w.remove();
+    if(!savePreference({agents:old})) return;
+    editingAgentId=null; renderAgents(); renderChat(); w.remove();
     toast('已删除 · '+t.name);
   });
 }
@@ -3122,8 +3136,10 @@ function renderSkills(){
     b.addEventListener('click',function(){
       var s=S.skills.filter(function(x){return x.id===b.dataset.tog;})[0];
       if(!s) return;
+      var old=S.skills.map(function(skill){ return Object.assign({},skill); });
       s.on=!s.on;
-      renderSkills(); renderSkillChips(); save();
+      if(!savePreference({skills:old})) return;
+      renderSkills(); renderSkillChips();
       toast((s.on?'启用 · ':'停用 · ')+s.name);
     });
   });
@@ -3153,15 +3169,16 @@ on('btnSaveSkill','click',function(){
   var name=val('skName').trim(), desc=val('skDesc').trim(), prompt=val('skPrompt').trim();
   if(!name){ toast('给技能起个名字'); return; }
   if(!prompt){ toast('提示词不能为空'); return; }
+  var old=S.skills.map(function(skill){ return Object.assign({},skill); });
   if(editingSkillId){
     var s=S.skills.filter(function(x){return x.id===editingSkillId;})[0];
-    if(s){ s.name=name; s.desc=desc; s.prompt=prompt; toast('已保存 · '+name); }
+    if(s){ s.name=name; s.desc=desc; s.prompt=prompt; }
   }else{
     S.skills.push({id:'s'+Date.now().toString(36),name:name,desc:desc,prompt:prompt,on:true});
-    toast('已添加 · '+name);
   }
+  if(!savePreference({skills:old})) return;
   editingSkillId=null;
-  save(); renderSkills(); renderSkillChips(); closeSheets();
+  renderSkills(); renderSkillChips(); closeSheets(); toast('已保存技能 · '+name);
 });
 on('btnCancelSkill','click',function(){ editingSkillId=null; closeSheets(); });
 on('btnDelSkill','click',function(){
@@ -3169,9 +3186,11 @@ on('btnDelSkill','click',function(){
   var s=S.skills.filter(function(x){return x.id===editingSkillId;})[0];
   if(!s) return;
   if(!window.confirm('删除技能「'+s.name+'」？此操作不可撤销。')) return;
+  var old=S.skills;
   S.skills=S.skills.filter(function(x){return x.id!==editingSkillId;});
+  if(!savePreference({skills:old})) return;
   editingSkillId=null;
-  save(); renderSkills(); renderSkillChips(); closeSheets();
+  renderSkills(); renderSkillChips(); closeSheets();
   toast('已删除 · '+s.name);
 });
 
@@ -3189,8 +3208,10 @@ function renderSkillChips(){
     el.addEventListener('click',function(){
       var s=S.skills.filter(function(x){return x.id===el.dataset.skill;})[0];
       if(!s) return;
+      var old=S.skills.map(function(skill){ return Object.assign({},skill); });
       s.on=!s.on;
-      save(); renderSkillChips(); renderSkills();
+      if(!savePreference({skills:old})) return;
+      renderSkillChips(); renderSkills();
       toast((s.on?'启用 · ':'停用 · ')+s.name);
     });
     /* 长按 / 右键进入编辑 */
@@ -3228,8 +3249,10 @@ on('btnPersona','click',function(){
   openSheet('shPersona');
 });
 on('btnSavePersona','click',function(){
+  var old=S.persona;
   S.persona=val('personaText');
-  save(); closeSheets(); toast('人设已保存');
+  if(!savePreference({persona:old})) return;
+  closeSheets(); toast('人设已保存');
 });
 
 /* 操作菜单 */
@@ -3283,7 +3306,7 @@ on('btnCfgBack','click',function(){ showView('v-chat'); });
 function renderStatusbar(){
   var l=$('sbLink');
   if(l){
-    if(S.apiKey){ l.textContent='LIVE'; l.className='ok'; }
+    if(S.apiKey){ l.textContent='已配置 KEY'; l.className='ok'; }
     else{ l.textContent='未配置 KEY'; l.className='warn'; }
   }
   var b=$('baseUrlShow');
@@ -3296,7 +3319,7 @@ function renderStatusbar(){
     hint.textContent=temp.disabled?'当前 Kimi 模型使用固定温度':'越高越发散 · 写作建议 0.7 ~ 1.0';
   }
   var provHint=$('provHint');
-  if(provHint) provHint.textContent=S.provider==='智谱 GLM'?'智谱官方地址可能限制浏览器跨域。可填写兼容网关。':'切换会同时更换接口地址与候选模型';
+  if(provHint) provHint.textContent=S.provider==='智谱 GLM'?'智谱的模型列表与生成跨域支持不同。生成受阻时可填写兼容网关。':'切换会同时更换接口地址与候选模型';
   var mn=$('modelName');
   if(mn) mn.textContent=S.model;
 }
@@ -3525,8 +3548,6 @@ paintTheme(S.theme);
 if(!S.convs.length){ newConv(); }
 if(!S.activeId||!curConv()){ S.activeId=S.convs[0].id; }
 
-/* 回填密钥输入框 */
-setVal('apiKey',S.apiKey);
 renderStatusbar();
 renderChat();
 renderChatHead();
@@ -3966,7 +3987,7 @@ window.TWSApiSettings({
 <script src="js/tws-entrance.js?v=3.8.8"></script>
 <script src="js/tws-fun.js?v=3.8.13"></script>
 <script src="js/tws-persona.js?v=3.8.8"></script>
-<script src="js/tws-backup.js?v=3.8.13"></script>
+<script src="js/tws-backup.js?v=3.8.14"></script>
 <script src="js/tws-flow.js?v=3.8.13"></script>
 <script src="js/tws-search.js?v=3.8.8"></script>
 <script src="js/tws-kit.js?v=3.8.8"></script>
@@ -3980,6 +4001,6 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=3.8.13"></script>
+<script src="studio.js?v=3.8.14"></script>
 </body>
 </html>

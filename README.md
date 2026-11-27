@@ -1,4 +1,4 @@
-# To Writing Studio 写作工作台 · Beta V3.8.13
+# To Writing Studio 写作工作台 · Beta V3.8.14
 
 > **English** · An AI-powered novel-writing workbench that helps people who have never used AI write a whole book with it.
 > Purely static — no Node, no server, no build step. Open `index.html` (or the [live demo](https://theshyocean.github.io/to-writing-studio/)) and start writing.
@@ -25,6 +25,8 @@
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V3.8.14 · 2026-11-27**：API 连接独立保存，编辑期间暂停发送。模型列表与生成各自显示实际请求地址、状态和排查提示。配置串保留接口与生成参数，密钥留存在当前设备。
 
 **Beta V3.8.13 · 2026-11-27**：配置可从密钥格式或粘贴的接口地址识别来源，通用密钥选择服务商后保存。更新 Kimi 开放平台国内／国际预设与请求参数。连接测试与创作对话共用接口和错误提示。
 
@@ -255,13 +257,13 @@ boot-strokes.js           开场标题的笔顺数据（由 tools/build-boot-str
 
 ### API Key
 
-对话与一致性检查需要用户自己的 API Key，存在 localStorage（`liangye_endfield_v2`
-里的 `apiKey`），请求时只发往当前配置的接口。
+对话与一致性检查需要用户自己的 API Key，存在本浏览器的 `tws_api_connection_v1` 配置中，请求时只发往当前已保存的接口。
 
 在「系统配置」粘贴密钥并保存。可以一起粘贴包含密钥与地址的 JSON（`api_key`、`base_url`）
 或 cURL 命令。只有通用前缀的密钥需要选择签发平台。用已有的中转站时，可选择保留当前地址与模型。
 Kimi 开放平台用户按密钥签发地区选择中国或国际预设。智谱官方接口的浏览器跨域预检可能不通过，
-可在「改地址」填写自己信任、允许浏览器跨域的 OpenAI 兼容网关。
+可在「改地址」填写自己信任、允许浏览器跨域的 OpenAI 兼容网关。阿里云百炼新工作空间请复制控制台给出的兼容地址。
+「拉取模型」只验证模型列表接口，「连接测试」单独验证所填模型能否生成。配置串与全书备份不含密钥。
 
 未配置 Key 时：项目、正文、设定库、伏笔、导出全部可用；AI 续写与语义检查降级。
 

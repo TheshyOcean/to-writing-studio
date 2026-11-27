@@ -824,3 +824,9 @@
   100%{ transform: scale(1) rotate(0); opacity: 1; }
 }
 .tws-temp-h .ic.pop{ animation: tws-emoji-pop .32s cubic-bezier(.34,1.5,.6,1); }
+
+/* API 配置中的待保存状态与可复制诊断 */
+#apiDocs[hidden], #btnCancelApi[hidden], #btnClearApi[hidden] { display: none; }
+#apiActiveStatus { margin: 0 0 8px; }
+#apiModelsStatus:not(:empty) { margin: 8px 0; }
+#apiModelsStatus, #mPickStatus, #testMsg, #apiKeyHint { overflow-wrap: anywhere; white-space: normal; }

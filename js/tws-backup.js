@@ -20,7 +20,8 @@
   var NAG_DAYS = 7;                      // 多少天没备份就提醒
   var NAG_WORDS = 500;                   // 总字数少于这个数不提醒
 
-  var CHAT_KEY = 'liangye_endfield_v2';  // 对话与接口配置，里面带 apiKey
+  var API = window.TWSApi, API_KEY = API.storageKey;
+  var CHAT_KEY = 'liangye_endfield_v2';  // 对话与旧版接口配置
   var IMG_KEY = 'tws_imgcfg';            // 图片模型配置，里面带 key
   /* 只备份、只恢复这张清单里的键；备份文件里多出来的键一律忽略 */
   var LS_KEYS = [
@@ -29,7 +30,7 @@
     'tws_brain_v1',       // 故事大脑记住的别名
     'tws_brain_mode',
     'tws_fun_v1',         // 弹幕、塔罗、访谈
-    CHAT_KEY,
+    CHAT_KEY, API_KEY,
     IMG_KEY,
     'endfield_theme_v2', 'tws_night', 'tws_lux', 'tws_autolore',
     'tws_autoadopt', 'tws_memory',   // 自动采纳、长篇记忆的开关（js/tws-flow.js）
@@ -146,20 +147,31 @@
 
   /* ---------------- 去掉 / 补回 API Key ---------------- */
   function stripSecrets(ls) {
-    var chat = parse(ls[CHAT_KEY]);
-    if (chat && typeof chat === 'object') { chat.apiKey = ''; ls[CHAT_KEY] = JSON.stringify(chat); }
+    [CHAT_KEY, API_KEY].forEach(function (name) {
+      var state = parse(ls[name]);
+      if (!state || typeof state !== 'object') return;
+      delete state.apiKey;
+      if (state.baseUrl) state.baseUrl = API.displayBase(state.baseUrl);
+      ls[name] = JSON.stringify(state);
+    });
     var ic = parse(ls[IMG_KEY]);
     if (ic && typeof ic === 'object') { ic.key = ''; ls[IMG_KEY] = JSON.stringify(ic); }
     return ls;
   }
   /* 沿用本机密钥时，一起保留配对的接口和模型。 */
   function keepLocalSecrets(ls) {
-    var cur = parse(lsGet(CHAT_KEY)), chat = parse(ls[CHAT_KEY]);
+    var current = API.readConnection() || API.snapshot(parse(lsGet(CHAT_KEY)) || {});
+    var chat = parse(ls[CHAT_KEY]);
+    var restored = API.snapshot(parse(ls[API_KEY]) || chat || {});
+    var base = API.normalizeBase(restored.baseUrl), currentBase = API.normalizeBase(current.baseUrl);
+    if (!base || (current.apiKey && base !== currentBase)) restored = current;
+    restored.apiKey = current.apiKey || '';
+    if (API.normalizeBase(restored.baseUrl)) {
+      API.migrate(restored);
+      ls[API_KEY] = JSON.stringify(restored);
+    }
     if (chat && typeof chat === 'object') {
-      chat.apiKey = (cur && typeof cur.apiKey === 'string') ? cur.apiKey : '';
-      if (chat.apiKey && window.TWSApi.normalizeBase(chat.baseUrl) !== window.TWSApi.normalizeBase(cur.baseUrl)) {
-        ['baseUrl', 'provider', 'model', 'modelList'].forEach(function (key) { chat[key] = cur[key]; });
-      }
+      Object.keys(API.snapshot(chat)).forEach(function (key) { delete chat[key]; });
       ls[CHAT_KEY] = JSON.stringify(chat);
     }
     var curIc = parse(lsGet(IMG_KEY)), ic = parse(ls[IMG_KEY]);

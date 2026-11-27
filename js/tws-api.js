@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  var storageKey = 'tws_api_connection_v1';
+  var fields = { apiKey: 'string', baseUrl: 'string', provider: 'string', model: 'string',
+    modelList: 'array', temperature: 'number', maxTokens: 'number', stream: 'boolean' };
   var kimiModels = ['kimi-k3.1-pro', 'kimi-k3', 'kimi-k3.1-pro-highspeed'];
   var presets = {
     'DeepSeek': { baseUrl: 'https://api.deepseek.com/v1', models: ['deepseek-flash', 'deepseek-v4-pro', 'deepseek-chat', 'deepseek-reasoner'] },
@@ -9,9 +12,10 @@
     'Moonshot Kimi': { label: 'Kimi 开放平台 · 中国', baseUrl: 'https://api.moonshot.cn/v1', models: kimiModels },
     'Moonshot Kimi (国际)': { label: 'Kimi 开放平台 · 国际', baseUrl: 'https://api.moonshot.ai/v1', models: kimiModels },
     '智谱 GLM': { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', models: ['glm-4.7-flash', 'glm-4-plus', 'glm-4-flash'] },
-    '通义千问': { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-plus', 'qwen-max'] },
+    '通义千问': { label: '通义千问 · 北京旧版地址', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-plus', 'qwen-max'] },
     'OpenRouter': { baseUrl: 'https://openrouter.ai/api/v1', models: ['openai/gpt-4o-mini', 'openrouter/auto'] },
-    '本地兼容口 (Ollama/LM Studio)': { baseUrl: 'http://127.0.0.1:11434/v1', models: ['qwen2.5:14b', 'llama3.1:8b'] }
+    '本地兼容口 (Ollama/LM Studio)': { label: 'Ollama（本机）', baseUrl: 'http://127.0.0.1:11434/v1', models: ['qwen2.5:14b', 'llama3.1:8b'] },
+    'LM Studio': { label: 'LM Studio（本机）', baseUrl: 'http://127.0.0.1:1234/v1', models: [] }
   };
 
   function normalizeBase(value) {
@@ -37,6 +41,41 @@
     var base = normalizeBase(value);
     return base ? base.split('?')[0] : '接口地址无效';
   }
+  function docsForBase(value) {
+    var base = normalizeBase(value);
+    if (/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.maas\.aliyuncs\.com\/compatible-mode\/v1$/.test(base)) {
+      return 'https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope';
+    }
+    if (/^https:\/\/api\.kimi\.(?:com|ai)\/coding(?:\/|$)/.test(base)) return 'https://www.kimi.com/code/docs/en/';
+    return '';
+  }
+
+  function snapshot(s) {
+    return Object.keys(fields).reduce(function (result, key) {
+      if (fields[key] === 'array' ? Array.isArray(s[key]) : typeof s[key] === fields[key]) result[key] = s[key];
+      return result;
+    }, {});
+  }
+
+  function readConnection() {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(storageKey));
+      return value && normalizeBase(value.baseUrl) ? snapshot(value) : null;
+    } catch (e) { return null; }
+  }
+
+  function storeConnection(s) {
+    try {
+      var raw = JSON.stringify(snapshot(s));
+      window.localStorage.setItem(storageKey, raw);
+      return window.localStorage.getItem(storageKey) === raw;
+    } catch (e) { return false; }
+  }
+
+  function diagnosticTarget(s, path) {
+    var base = normalizeBase(s.baseUrl);
+    return base ? displayBase(base) + '/' + path : '接口地址无效';
+  }
 
   function isDeepSeek(s) { return presetFor(s.baseUrl) === 'DeepSeek'; }
   function isMoonshot(s) {
@@ -61,7 +100,7 @@
   }
 
   function parseCredential(value) {
-    var input = String(value || '').trim(), key = input, base = '', model = '', source = '';
+    var input = String(value || '').trim(), key = input, base = '', model = '', source = '', family = '';
     if (input.charAt(0) === '{') {
       try {
         var config = JSON.parse(input);
@@ -82,6 +121,7 @@
       if (named) {
         key = named[2] || named[3] || named[4];
         source = { DEEPSEEK_API_KEY: 'DeepSeek', OPENAI_API_KEY: 'OpenAI', OPENROUTER_API_KEY: 'OpenRouter', ZHIPUAI_API_KEY: '智谱 GLM' }[named[1]] || '';
+        family = { MOONSHOT_API_KEY: 'moonshot', KIMI_API_KEY: 'kimi', DASHSCOPE_API_KEY: 'dashscope' }[named[1]] || '';
       }
     }
     key = typeof key === 'string' ? key.replace(/^Bearer\s+/i, '').trim() : '';
@@ -89,7 +129,7 @@
     var baseUrl = normalizeBase(base);
     if (base && !baseUrl) return null;
     var provider = baseUrl ? presetFor(baseUrl) : (/^sk-or-v1-[a-z0-9-]+$/i.test(key) ? 'OpenRouter' : source);
-    return { key: key, baseUrl: baseUrl, provider: provider, model: model };
+    return { key: key, baseUrl: baseUrl, provider: provider, model: model, family: family };
   }
 
   function normalizeBody(s, body) {
@@ -110,6 +150,9 @@
   }
 
   async function request(s, path, options) {
+    if (window.__ENDF__ && window.__ENDF__.apiDraftPending && window.__ENDF__.apiDraftPending()) {
+      throw new Error('UNSAVED_CONNECTION');
+    }
     var base = normalizeBase(s.baseUrl);
     if (!base) throw new Error('INVALID_ENDPOINT');
     var url = new URL(base);
@@ -187,6 +230,9 @@
     if (error.status) return 'HTTP ' + error.status + ' · ' +
       (hints[error.status] || (error.status >= 500 ? '服务商暂时不可用。' : '请检查当前连接。'));
     if (error.message === 'INVALID_ENDPOINT') return '接口地址无效。请填写 HTTP 或 HTTPS 兼容接口。';
+    if (error.message === 'UNSAVED_CONNECTION') return '接口有待保存的修改。请先保存或取消。';
+    if (error.message === 'INVALID_MODELS') return '接口未返回有效的模型列表。可手填模型 ID，再单独测试生成。';
+    if (error.message === 'EMPTY_MODELS') return '接口返回空模型列表。可手填模型 ID，再单独测试生成。';
     if (error.message === 'INVALID_RESPONSE') return '接口未返回有效的 Chat Completions 响应。';
     if (error.message === 'EMPTY_REPLY') return '接口已响应，但没有返回正文。请检查模型或输出设置。';
     if (/^https:\/\/api\.kimi\.(?:com|ai)\/coding(?:\/|$)/.test(normalizeBase(s.baseUrl))) {
@@ -199,7 +245,8 @@
   window.TWSApi = {
     presets: presets, presetFor: presetFor, label: label, normalizeBase: normalizeBase, displayBase: displayBase,
     isDeepSeek: isDeepSeek, keepsReasoning: keepsReasoning, fixedTemperature: fixedTemperature,
-    migrate: migrate, parseCredential: parseCredential,
+    migrate: migrate, parseCredential: parseCredential, diagnosticTarget: diagnosticTarget, docsForBase: docsForBase,
+    storageKey: storageKey, snapshot: snapshot, readConnection: readConnection, storeConnection: storeConnection,
     post: post, models: function (s) { return request(s, 'models'); }, readChat: readChat, explain: explain
   };
 })();

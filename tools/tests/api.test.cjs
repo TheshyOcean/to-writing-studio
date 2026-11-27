@@ -7,8 +7,8 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../../js/tws-api.js'), 'utf8');
 const messages = [{ role: 'user', content: 'test' }];
 
-function loadApi(fetch) {
-  const context = { window: {}, URL, TextDecoder, fetch };
+function loadApi(fetch, window = {}) {
+  const context = { window, URL, TextDecoder, fetch };
   vm.runInNewContext(source, context);
   return context.window.TWSApi;
 }
@@ -16,7 +16,11 @@ function loadApi(fetch) {
 test('only explicit addresses, named sources and distinctive key formats identify a provider', () => {
   const api = loadApi();
   assert.equal(api.parseCredential('sk-generic-test').provider, '');
-  assert.equal(api.parseCredential('export MOONSHOT_API_KEY="sk-region-unknown"').provider, '');
+  const moonshot = api.parseCredential('export MOONSHOT_API_KEY="sk-region-unknown"');
+  assert.equal(moonshot.provider, '');
+  assert.equal(moonshot.family, 'moonshot');
+  assert.equal(api.parseCredential('KIMI_API_KEY=fixture').family, 'kimi');
+  assert.equal(api.parseCredential('DASHSCOPE_API_KEY=fixture').family, 'dashscope');
   assert.equal(api.parseCredential('export DEEPSEEK_API_KEY="sk-mock"').provider, 'DeepSeek');
   assert.equal(api.parseCredential('sk-or-v1-mock').provider, 'OpenRouter');
   assert.equal(api.parseCredential('curl https://api.moonshot.cn/v1/chat/completions -H "Authorization: Bearer sk-mock"').provider, 'Moonshot Kimi');
@@ -127,4 +131,36 @@ test('HTTP and CORS feedback does not expose raw server text or credentials', as
     return true;
   });
   assert.match(api.explain(new TypeError('network'), { baseUrl: 'https://open.bigmodel.cn/api/paas/v4' }), /智谱.*CORS/);
+});
+
+test('API settings verify their own write and survive a large chat record failing to save', () => {
+  const values = new Map();
+  const localStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem(key, value) {
+      if (key === 'liangye_endfield_v2') throw new Error('quota');
+      values.set(key, value);
+    }
+  };
+  const api = loadApi(undefined, { localStorage });
+  const committed = { apiKey: 'fixture', baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k3', convs: ['private chat'] };
+  assert.equal(api.storeConnection(committed), true);
+  assert.throws(() => localStorage.setItem('liangye_endfield_v2', 'large'), /quota/);
+  assert.equal(api.readConnection().baseUrl, committed.baseUrl);
+  assert.equal(api.readConnection().convs, undefined);
+  localStorage.setItem = () => { throw new Error('storage denied'); };
+  assert.equal(api.storeConnection({ ...committed, apiKey: 'unsaved fixture' }), false);
+  assert.equal(api.readConnection().apiKey, committed.apiKey);
+});
+
+test('a pending draft blocks both GET and POST instead of falling back to the old connection', async () => {
+  let requests = 0;
+  const api = loadApi(async () => { requests++; return new Response('{}'); },
+    { __ENDF__: { apiDraftPending: () => true } });
+  const old = { apiKey: 'old-fixture', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-flash' };
+  await assert.rejects(api.models(old), /UNSAVED_CONNECTION/);
+  await assert.rejects(api.post(old, { model: old.model, messages }), /UNSAVED_CONNECTION/);
+  assert.equal(requests, 0);
+  assert.equal(api.diagnosticTarget({ baseUrl: 'https://gateway.example/v1?secret=fixture' }, 'models'),
+    'https://gateway.example/v1/models');
 });
