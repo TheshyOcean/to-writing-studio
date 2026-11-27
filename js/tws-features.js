@@ -248,51 +248,16 @@
   function callLLM(messages, onText) {
     var S = window.__ENDF__ && window.__ENDF__.S;
     if (!S || !S.apiKey) return Promise.reject(new Error('NO_KEY'));
-    var url = (S.baseUrl || 'https://api.deepseek.com/v1').replace(/\/+$/, '') + '/chat/completions';
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.apiKey },
-      body: JSON.stringify({
-        model: S.model || 'deepseek-chat',
-        messages: messages,
-        temperature: 0.2,
-        stream: !!onText
-      })
-    }).then(function (r) {
-      if (!r.ok) {
-        return r.text().then(function (t) {
-          var msg = '请求失败（' + r.status + '）';
-          if (r.status === 401) msg = 'API Key 不对，检查是不是复制少了字符';
-          else if (r.status === 402) msg = '账户余额不足，去服务商后台充值';
-          else if (r.status === 404) msg = '模型名不对，试试切换模型';
-          throw new Error(msg);
-        });
-      }
-      if (!onText) return r.json().then(function (d) { return d.choices[0].message.content; });
-
-      // 流式
-      var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', full = '';
-      return (function pump() {
-        return reader.read().then(function (res) {
-          if (res.done) return full;
-          buf += dec.decode(res.value, { stream: true });
-          var lines = buf.split('\n');
-          buf = lines.pop();
-          lines.forEach(function (ln) {
-            ln = ln.trim();
-            if (!ln.indexOf('data:')) {
-              var payload = ln.slice(5).trim();
-              if (payload === '[DONE]') return;
-              try {
-                var j = JSON.parse(payload);
-                var d = j.choices && j.choices[0] && j.choices[0].delta;
-                if (d && d.content) { full += d.content; onText(full); }
-              } catch (e) {}
-            }
-          });
-          return pump();
-        });
-      })();
+    var connection = { apiKey: S.apiKey, baseUrl: S.baseUrl };
+    var body = { model: S.model, messages: messages, temperature: 0.2, stream: !!onText };
+    return window.TWSApi.post(connection, body).then(function (r) {
+      return window.TWSApi.readChat(r, body.stream, onText && function (delta) {
+        if (delta.content) onText(delta.content);
+      });
+    }).then(function (message) {
+      return message.content || '';
+    }).catch(function (error) {
+      throw new Error(window.TWSApi.explain(error, connection));
     });
   }
 

@@ -15,7 +15,7 @@ if(root.dataset.shell!=='desktop') return;
 var api=window.__ENDF__;
 if(!api) return;
 var S=api.S;
-var VERSION='Beta V3.8.12';
+var VERSION='Beta V3.8.13';
 function $(id){ return document.getElementById(id); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -34,21 +34,8 @@ var MARK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12
 /* ============================================================
    服务商识别
    ============================================================ */
-var PV=[
-  {re:/deepseek/i,name:'DeepSeek',ds:true},
-  {re:/openai|gpt|\bo[134]\b|chatgpt/i,name:'OpenAI'},
-  {re:/glm|zhipu|bigmodel|chatglm/i,name:'智谱 GLM'},
-  {re:/qwen|dashscope|tongyi|aliyun/i,name:'通义千问'},
-  {re:/kimi|moonshot/i,name:'Kimi'},
-  {re:/claude|anthropic/i,name:'Claude'},
-  {re:/gemini|generativelanguage/i,name:'Gemini'},
-  {re:/doubao|volces/i,name:'豆包'},
-  {re:/ernie|wenxin|qianfan/i,name:'文心'},
-  {re:/hunyuan/i,name:'混元'}];
 function provider(){
-  var s=(S.provider||'')+' '+(S.baseUrl||'')+' '+(S.model||'');
-  for(var i=0;i<PV.length;i++) if(PV[i].re.test(s)) return PV[i];
-  return {name:S.provider||'自定义'};
+  return {name:window.TWSApi.label(window.TWSApi.presetFor(S.baseUrl)),ds:window.TWSApi.isDeepSeek(S)};
 }
 
 /* ============================================================
@@ -99,8 +86,6 @@ function patchBody(body){
       body.model=LUX_DS_MODEL;
       body.thinking={type:'enabled'};
       body.max_tokens=Math.max(body.max_tokens||0,LUX_MAX_TOKENS);
-    }else if(/^deepseek-(flash|v4)/i.test(body.model||'')){
-      body.thinking={type:'disabled'};      /* 新模型默认会思考；日常模式关掉，快、省、温度也生效 */
     }
   }
   return body;
@@ -691,9 +676,7 @@ function scanRequest(text,pid){
     temperature:0.2, stream:false, max_tokens:900
   };
   if(p.ds) body.thinking={type:'disabled'};
-  return fetch(String(S.baseUrl||'https://api.deepseek.com/v1').replace(/\/+$/,'')+'/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},body:JSON.stringify(body)
-  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  return window.TWSApi.post(S,body).then(function(r){ return r.json(); })
     .then(function(j){ return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''; });
 }
 function findOpen(pid,name){

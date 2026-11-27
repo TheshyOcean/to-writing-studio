@@ -100,12 +100,10 @@
   }
   function request(sys, user) {
     var s = S() || {};
-    var ds = /deepseek/i.test((s.provider || '') + ' ' + (s.baseUrl || '') + ' ' + (s.model || ''));
+    var ds = window.TWSApi.isDeepSeek(s);
     var body = { model: ds ? 'deepseek-flash' : s.model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: 0.2, stream: false, max_tokens: 1200 };
     if (ds) body.thinking = { type: 'disabled' };
-    return fetch(String(s.baseUrl || 'https://api.deepseek.com/v1').replace(/\/+$/, '') + '/chat/completions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.apiKey }, body: JSON.stringify(body)
-    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    return window.TWSApi.post(s, body).then(function (r) { return r.json(); })
       .then(function (j) { return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ''; });
   }
   function parse(txt) {

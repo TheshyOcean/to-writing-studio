@@ -152,11 +152,14 @@
     if (ic && typeof ic === 'object') { ic.key = ''; ls[IMG_KEY] = JSON.stringify(ic); }
     return ls;
   }
-  /* 恢复时：备份里没有 Key，把本机现在填的 Key 接着用 */
+  /* 沿用本机密钥时，一起保留配对的接口和模型。 */
   function keepLocalSecrets(ls) {
     var cur = parse(lsGet(CHAT_KEY)), chat = parse(ls[CHAT_KEY]);
     if (chat && typeof chat === 'object') {
       chat.apiKey = (cur && typeof cur.apiKey === 'string') ? cur.apiKey : '';
+      if (chat.apiKey && window.TWSApi.normalizeBase(chat.baseUrl) !== window.TWSApi.normalizeBase(cur.baseUrl)) {
+        ['baseUrl', 'provider', 'model', 'modelList'].forEach(function (key) { chat[key] = cur[key]; });
+      }
       ls[CHAT_KEY] = JSON.stringify(chat);
     }
     var curIc = parse(lsGet(IMG_KEY)), ic = parse(ls[IMG_KEY]);

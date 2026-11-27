@@ -1,0 +1,130 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '../../js/tws-api.js'), 'utf8');
+const messages = [{ role: 'user', content: 'test' }];
+
+function loadApi(fetch) {
+  const context = { window: {}, URL, TextDecoder, fetch };
+  vm.runInNewContext(source, context);
+  return context.window.TWSApi;
+}
+
+test('only explicit addresses, named sources and distinctive key formats identify a provider', () => {
+  const api = loadApi();
+  assert.equal(api.parseCredential('sk-generic-test').provider, '');
+  assert.equal(api.parseCredential('export MOONSHOT_API_KEY="sk-region-unknown"').provider, '');
+  assert.equal(api.parseCredential('export DEEPSEEK_API_KEY="sk-mock"').provider, 'DeepSeek');
+  assert.equal(api.parseCredential('sk-or-v1-mock').provider, 'OpenRouter');
+  assert.equal(api.parseCredential('curl https://api.moonshot.cn/v1/chat/completions -H "Authorization: Bearer sk-mock"').provider, 'Moonshot Kimi');
+  const international = api.parseCredential(JSON.stringify({
+    api_key: 'sk-mock',
+    base_url: 'https://api.moonshot.ai/v1/chat/completions/',
+    model: 'kimi-k3'
+  }));
+  assert.equal(international.provider, 'Moonshot Kimi (国际)');
+  assert.equal(international.baseUrl, 'https://api.moonshot.ai/v1');
+  assert.equal(international.model, 'kimi-k3');
+  assert.equal(api.parseCredential('curl https://api.moonshot.cn/v1 -H "Authorization: Bearer $MOONSHOT_API_KEY"'), null);
+  assert.equal(api.parseCredential('{"api_key":"fake","base_url":"javascript:alert(0)"}'), null);
+});
+
+test('only old official Kimi defaults migrate; custom routes and models stay intact', () => {
+  const api = loadApi();
+  for (const host of ['api.moonshot.cn', 'api.moonshot.ai']) {
+    const state = { baseUrl: 'https://' + host + '/v1', provider: 'DeepSeek', model: 'kimi-k2-0905-preview', modelList: ['kimi-k2-0905-preview'] };
+    api.migrate(state);
+    assert.match(state.provider, /Moonshot Kimi/);
+    assert.equal(state.model, 'kimi-k3.1-pro');
+    assert.equal(state.modelList.length, 0);
+  }
+  const state = { baseUrl: 'https://gateway.example/deepseek', provider: 'DeepSeek', model: 'kimi-k2-0905-preview' };
+  api.migrate(state);
+  assert.equal(state.provider, '自定义');
+  assert.equal(state.model, 'kimi-k2-0905-preview');
+  assert.equal(api.isDeepSeek(state), false);
+  assert.equal(api.isDeepSeek({ baseUrl: 'https://api.deepseek.com.evil.example/v1' }), false);
+});
+
+test('chat sends only one credential to the selected endpoint and applies rules by gateway', async () => {
+  const requests = [];
+  const api = loadApi(async (url, init) => {
+    requests.push({ url, key: init.headers.Authorization, body: JSON.parse(init.body) });
+    return new Response('{}');
+  });
+  const samples = [
+    ['https://api.moonshot.cn/v1', 'kimi-k3.1-pro', undefined, undefined, 'low', 1024],
+    ['https://api.moonshot.ai/v1', 'kimi-k3', undefined, undefined, 'low', 1024],
+    ['https://api.moonshot.ai/v1', 'kimi-k2.6', undefined, 'disabled', undefined, 64],
+    ['https://api.deepseek.com', 'deepseek-flash', 0.5, 'disabled', undefined, 64],
+    ['https://api.openai.com/v1', 'gpt-4o-mini', 0.5, undefined, undefined, 64],
+    ['https://open.bigmodel.cn/api/paas/v4', 'glm-4.7-flash', 0.5, undefined, undefined, 64],
+    ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-plus', 0.5, undefined, undefined, 64],
+    ['http://127.0.0.1:11434/v1', 'qwen2.5:14b', 0.5, undefined, undefined, 64],
+    ['https://openrouter.ai/api/v1', 'deepseek/deepseek-v4-pro', 0.5, undefined, undefined, 64],
+    ['https://gateway.example/kimi', 'kimi-k3.1-pro', 0.5, undefined, undefined, 64]
+  ];
+  for (const [baseUrl, model] of samples) {
+    await api.post({ baseUrl, provider: 'DeepSeek', apiKey: 'fixture-key' },
+      { model, messages, temperature: 0.5, max_tokens: 64, stream: false });
+  }
+  assert.equal(requests.length, samples.length);
+  requests.forEach((request, index) => {
+    const [base, model, temperature, thinking, effort, limit] = samples[index];
+    assert.equal(request.url, base + '/chat/completions');
+    assert.equal(request.key, 'Bearer fixture-key');
+    assert.equal(request.body.model, model);
+    assert.equal(request.body.temperature, temperature);
+    assert.equal(request.body.thinking?.type, thinking);
+    assert.equal(request.body.reasoning_effort, effort);
+    assert.equal(request.body.max_tokens, limit);
+  });
+});
+
+test('custom full endpoint URLs resolve under the existing path and preserve query parameters', async () => {
+  const requests = [];
+  const api = loadApi(async (url) => { requests.push(url); return new Response('{}'); });
+  const state = { baseUrl: 'https://gateway.example/team/chat/completions/?api-version=1', apiKey: 'fixture' };
+  await api.post(state, { model: 'custom', messages });
+  await api.models(state);
+  assert.deepEqual(requests, [
+    'https://gateway.example/team/chat/completions?api-version=1',
+    'https://gateway.example/team/models?api-version=1'
+  ]);
+  assert.equal(api.displayBase(state.baseUrl), 'https://gateway.example/team');
+});
+
+test('the common response reader supports JSON, streamed reasoning and incomplete lines', async () => {
+  const api = loadApi();
+  const chunks = [
+    'data: {"choices":[{"delta":{"reasoning_content":"思考"}}]}\r\n\r\n',
+    'data: {"choices":[{"delta":{"cont',
+    'ent":"答复"}}]}\n\ndata: [DONE]'
+  ];
+  const body = new ReadableStream({
+    start(controller) {
+      chunks.forEach(chunk => controller.enqueue(new TextEncoder().encode(chunk)));
+      controller.close();
+    }
+  });
+  const reply = await api.readChat(new Response(body), true);
+  assert.equal(reply.content, '答复');
+  assert.equal(reply.reasoning_content, '思考');
+  const jsonReply = await api.readChat(Response.json({ choices: [{ message: { content: 'ok' } }] }), true);
+  assert.equal(jsonReply.content, 'ok');
+  await assert.rejects(api.readChat(new Response('<html>'), false), /INVALID_RESPONSE/);
+});
+
+test('HTTP and CORS feedback does not expose raw server text or credentials', async () => {
+  const api = loadApi(async () => new Response('mock-secret echoed upstream', { status: 401 }));
+  const state = { baseUrl: 'https://api.moonshot.cn/v1', apiKey: 'mock-secret' };
+  await assert.rejects(api.post(state, { model: 'kimi-k3', messages }), error => {
+    assert.match(api.explain(error, state), /HTTP 401.*鉴权失败/);
+    assert.doesNotMatch(api.explain(error, state), /mock-secret/);
+    return true;
+  });
+  assert.match(api.explain(new TypeError('network'), { baseUrl: 'https://open.bigmodel.cn/api/paas/v4' }), /智谱.*CORS/);
+});

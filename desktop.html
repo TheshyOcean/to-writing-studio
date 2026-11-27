@@ -1923,12 +1923,13 @@ html.kb-open .chat{padding-bottom:2px;}
         <div class="cfg-body as-scroll">
           <div class="cfg-sec">
             <div class="cfg-label"><span class="sq"></span>API 密钥 / Credential</div>
-            <input class="fld" id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+            <input class="fld" id="apiKey" type="password" placeholder="粘贴 API 密钥" aria-label="API 密钥" aria-describedby="apiKeyHint" autocomplete="off">
+            <div class="row-sub" id="apiKeyHint" role="status" style="margin-top:6px"></div>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i1)" data-ico="cpu">D</span>
               <span class="row-main">
                 <span class="row-ttl">服务商 <span id="provName">DeepSeek</span></span>
-                <span class="row-sub">模型 <span id="modelName">deepseek-chat</span></span>
+                <span class="row-sub">模型 <span id="modelName">deepseek-flash</span></span>
               </span>
               <button class="mini-btn" id="btnSaveKey">保存</button>
             </div>
@@ -1947,7 +1948,7 @@ html.kb-open .chat{padding-bottom:2px;}
               <span class="ico" style="--c:var(--i3)" data-ico="temp">温</span>
               <span class="row-main">
                 <span class="row-ttl">温度 / Temperature <b id="tempVal" style="color:var(--ac)">0.8</b></span>
-                <span class="row-sub">越高越发散 · 写作建议 0.7 ~ 1.0</span>
+                <span class="row-sub"><span id="tempHint">越高越发散 · 写作建议 0.7 ~ 1.0</span></span>
               </span>
               <input id="tempRange" type="range" min="0" max="1.5" step="0.1" style="width:110px;accent-color:var(--ac)">
             </div>
@@ -1963,7 +1964,7 @@ html.kb-open .chat{padding-bottom:2px;}
               <span class="ico" style="--c:var(--i5)" data-ico="pulse">测</span>
               <span class="row-main">
                 <span class="row-ttl">连接测试 / Handshake</span>
-                <span class="row-sub" id="testMsg">未测试</span>
+                <span class="row-sub" id="testMsg" role="status">未测试</span>
               </span>
               <button class="mini-btn" id="btnTest">测试</button>
             </div>
@@ -2061,7 +2062,7 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="sb hide-sm">MODEL <b id="sbModel">deepseek-chat</b></span>
     <span class="sp"></span>
     <span class="hz"></span>
-    <span class="sb hide-sm">BUILD <b>Beta V3.8.1</b></span>
+    <span class="sb hide-sm">BUILD <b>Beta V3.8.13</b></span>
     <span class="sb">© To写作工作台</span>
   </footer>
 </div>
@@ -2152,9 +2153,12 @@ html.kb-open .chat{padding-bottom:2px;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
+<script src="js/tws-api.js?v=3.8.13"></script>
+<script src="js/tws-api-settings.js?v=3.8.13"></script>
 <script>
 (function(){
 'use strict';
+var API=window.TWSApi;
 
 /* ============================================================
    工具
@@ -2246,6 +2250,7 @@ function load(){
     if(typeof d.persona==='string'&&d.persona) S.persona=d.persona;
     if(typeof d.motionOn==='boolean') S.motionOn=d.motionOn;
     if(typeof d.forceMotion==='boolean') S.forceMotion=d.forceMotion;
+    if(API.migrate(S)) save();
     return true;
   }catch(e){ return false; }
 }
@@ -2369,14 +2374,7 @@ function genTitle(conv){
   };
 
   var cid=conv.id;
-  fetch(S.baseUrl.replace(/\/+$/,'')+'/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},
-    body:JSON.stringify(body)
-  }).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(function(j){
+  API.post(S,body).then(function(r){ return r.json(); }).then(function(j){
     var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
     if(!t) return;
     t=String(t).replace(/["'「」【】\n\r]/g,'').trim().slice(0,16);
@@ -2727,7 +2725,11 @@ function buildMessages(conv){
   if(sys.trim()) msgs.push({role:'system',content:sys});
   conv.msgs.forEach(function(m){
     if(m.stream) return;
-    msgs.push({role:m.r==='me'?'user':'assistant',content:m.c});
+    var message={role:m.r==='me'?'user':'assistant',content:m.c};
+    if(message.role==='assistant'&&m.reasoningModel===S.model&&API.keepsReasoning(S,S.model)&&m.th){
+      message.reasoning_content=m.th;
+    }
+    msgs.push(message);
   });
   return msgs;
 }
@@ -2831,96 +2833,41 @@ function simReply(conv){
   }
 }
 
-function realReply(conv){
-  var useStream=S.stream!==false;
-  var body={model:S.model,messages:buildMessages(conv),stream:useStream,
+function writingRequest(messages){
+  var body={model:S.model,messages:messages,stream:S.stream!==false,
             temperature:(typeof S.temperature==='number'?S.temperature:0.8)};
   if(S.maxTokens>0) body.max_tokens=S.maxTokens;
-  /* 灵光模式：深度思考模型 + 更长输出（studio.js） */
-  try{ if(window.TWSLux) window.TWSLux.patch(body); }catch(e){}
+  if(window.TWSLux) window.TWSLux.patch(body);
+  return body;
+}
+
+function realReply(conv){
+  var body=writingRequest(buildMessages(conv));
   var ctrl=new AbortController();
   S.abort=ctrl;
-  var last=conv.msgs[conv.msgs.length-1];
+  var last=conv.msgs[conv.msgs.length-1], keepsReasoning=API.keepsReasoning(S,body.model);
   last.stream=true; last.c=''; last.th='';
-  var acc='',accR='',started=false;
 
-  fetch(S.baseUrl.replace(/\/+$/,'')+'/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},
-    body:JSON.stringify(body),
-    signal:ctrl.signal
-  }).then(function(r){
-    if(!r.ok){
-      return r.text().then(function(t){ throw new Error('HTTP '+r.status+' '+(t||'').slice(0,120)); });
-    }
-    if(!useStream){
-      /* 非流式：一次拿完整 JSON（长文更省心，也方便整段复制） */
-      return r.json().then(function(j){
-        var _m=j&&j.choices&&j.choices[0]&&j.choices[0].message;
-        var t=_m&&_m.content;
-        last.th=(_m&&_m.reasoning_content)||'';
-        last.c=t||'（空响应）'; last.stream=false;
-        setGen(false); renderChat(); renderDrawer(); save(); genTitle(conv);
-      });
-    }
-    if(!r.body||!r.body.getReader){
-      return r.json().then(function(j){
-        var _m2=j&&j.choices&&j.choices[0]&&j.choices[0].message;
-        var t=_m2&&_m2.content;
-        last.th=(_m2&&_m2.reasoning_content)||'';
-        acc=t||'（空响应）';
-        last.c=acc; last.stream=false;
-        setGen(false); renderChat(); renderDrawer(); save(); genTitle(conv);
-      });
-    }
-    var reader=r.body.getReader();
-    var dec=new TextDecoder();
-    var buf='';
-    function pump(){
-      return reader.read().then(function(res){
-        if(res.done){
-          var _sp=splitThink(acc);
-          if(_sp.th) last.th=(last.th?last.th+'\n\n':'')+_sp.th;
-          last.c=_sp.c||'（空响应）'; last.stream=false;
-          setGen(false); renderChat(); renderDrawer(); save(); genTitle(conv);
-          return;
-        }
-        buf+=dec.decode(res.value,{stream:true});
-        var lines=buf.split('\n');
-        buf=lines.pop();
-        lines.forEach(function(line){
-          line=line.trim();
-          if(!line||line.indexOf('data:')!==0) return;
-          var payload=line.slice(5).trim();
-          if(payload==='[DONE]') return;
-          try{
-            var j=JSON.parse(payload);
-            var d=j.choices&&j.choices[0]&&j.choices[0].delta;
-            var rc=d&&d.reasoning_content, cc=d&&d.content;
-            if(rc||cc){
-              if(rc){ accR+=rc; last.th=accR; }
-              if(cc){ acc+=cc; pending=acc; }
-              scheduleFlush();
-            }
-          }catch(e){}
-        });
-        return pump();
-      });
-    }
-    return pump();
+  var connection={apiKey:S.apiKey,baseUrl:S.baseUrl};
+  API.post(connection,body,ctrl.signal).then(function(r){
+    return API.readChat(r,body.stream,function(delta){
+      last.th=delta.reasoning_content;
+      if(delta.content){ pending=delta.content; scheduleFlush(); }
+    });
+  }).then(function(message){
+    if(ctrl.signal.aborted) return;
+    var output=splitThink(message.content||'');
+    last.th=[message.reasoning_content,output.th].filter(Boolean).join('\n\n');
+    if(keepsReasoning&&message.reasoning_content) last.reasoningModel=body.model;
+    last.c=output.c||'（空响应）'; last.stream=false;
+    setGen(false); renderChat(); renderDrawer(); save(); genTitle(conv);
   }).catch(function(err){
-    if(err&&err.name==='AbortError') return;
-    var msg=String((err&&err.message)||err);
-    var hint='请检查「配置」中的 API 密钥与接口地址。';
-    if(/HTTP\s*401/.test(msg)) hint='API 密钥无效或已过期（401）：到「配置」里重新保存密钥。';
-    else if(/HTTP\s*402/.test(msg)) hint='账户余额不足（402）：充值后再试。';
-    else if(/HTTP\s*429/.test(msg)) hint='请求过于频繁或超出配额（429）：稍等片刻再发。';
-    else if(/HTTP\s*5\d\d/.test(msg)) hint='服务端异常（5xx）：多半是上游临时故障，可直接重试。';
-    else if(/Failed to fetch|NetworkError|load failed/i.test(msg)) hint='网络不通或被浏览器拦截：确认接口地址可访问、密钥已保存。';
-    last.c='**请求失败**：'+esc(msg)+'\n\n'+hint;
+    if(ctrl.signal.aborted) return;
+    var hint=API.explain(err,connection);
+    last.c='**请求失败**：'+hint;
     last.stream=false;
     setGen(false); renderChat(); save();
-    toast('请求失败 · '+hint.slice(0,20));
+    toast('请求失败 · '+hint);
   });
 }
 
@@ -3314,24 +3261,6 @@ on('actRestart','click',function(){
 /* ============================================================
    配置：密钥 / 模型
    ============================================================ */
-on('btnSaveKey','click',function(){
-  S.apiKey=val('apiKey').trim();
-  save();
-  toast(S.apiKey?'密钥已保存':'密钥已清空');
-  renderStatusbar();
-});
-/* ============================================================
-   v3 模型 / 服务商：真正可切换
-   —— 原来 btnRefreshModels 只是占位 toast，界面上无法换模型。
-   ============================================================ */
-var PROVIDERS={
-  'DeepSeek':{baseUrl:'https://api.deepseek.com/v1',models:['deepseek-flash','deepseek-v4-pro','deepseek-chat','deepseek-reasoner']},
-  'OpenAI':{baseUrl:'https://api.openai.com/v1',models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini']},
-  'Moonshot Kimi':{baseUrl:'https://api.moonshot.cn/v1',models:['kimi-k2-0905-preview','moonshot-v1-32k']},
-  '智谱 GLM':{baseUrl:'https://open.bigmodel.cn/api/paas/v4',models:['glm-4-plus','glm-4-flash']},
-  '通义千问':{baseUrl:'https://dashscope.aliyuncs.com/compatible-mode/v1',models:['qwen-plus','qwen-max']},
-  '本地兼容口 (Ollama/LM Studio)':{baseUrl:'http://127.0.0.1:11434/v1',models:['qwen2.5:14b','llama3.1:8b']}
-};
 function overlaySheet(title,sub,rowsHtml){
   var old=$('sheetDyn'); if(old) old.remove();
   var wrap=document.createElement('div');
@@ -3347,115 +3276,8 @@ function overlaySheet(title,sub,rowsHtml){
   on('sheetDynClose','click',function(){ wrap.remove(); });
   return wrap;
 }
-function setModel(m){
-  S.model=m; save(); renderChatHead(); renderStatusbar();
-  toast('模型 → '+m);
-}
-function fetchModels(cb){
-  if(!S.apiKey){ toast('先填入并保存 API 密钥'); if(cb)cb(false); return; }
-  toast('拉取模型列表…');
-  fetch(S.baseUrl.replace(/\/+$/,'')+'/models',{headers:{'Authorization':'Bearer '+S.apiKey}})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); })
-    .then(function(x){
-      if(!x.ok){ toast('拉取失败 HTTP '+x.status); if(cb)cb(false); return; }
-      var arr=(x.j&&(x.j.data||x.j.models))||[];
-      var ids=arr.map(function(o){ return o&&(o.id||o.name); }).filter(Boolean);
-      if(!ids.length){ toast('接口未返回模型列表'); if(cb)cb(false); return; }
-      S.modelList=ids; save(); toast('拉到 '+ids.length+' 个模型'); if(cb)cb(true);
-    })
-    .catch(function(){ toast('拉取失败 · 网络或 CORS'); if(cb)cb(false); });
-}
-function openModelPicker(){
-  var pm=(PROVIDERS[S.provider]&&PROVIDERS[S.provider].models)||[];
-  var list=(S.modelList&&S.modelList.length)?S.modelList:pm;
-  var html='';
-  list.forEach(function(m){
-    var cur=(m===S.model);
-    html+='<div class="row tap" data-model="'+esc(m)+'" style="cursor:pointer">'+
-      '<span class="ico" style="background:'+(cur?'var(--ac)':'var(--bg-4)')+';color:'+(cur?'var(--ac-ink)':'var(--tx-2)')+'">'+(cur?'✓':'M')+'</span>'+
-      '<span class="row-main"><span class="row-ttl">'+esc(m)+'</span>'+
-      (cur?'<span class="row-sub">当前使用</span>':'')+'</span></div>';
-  });
-  html+='<div class="row" style="margin-top:8px"><span class="ico" style="--c:var(--sig-steel)">✎</span>'+
-    '<span class="row-main"><span class="row-ttl">自定义模型 ID</span><span class="row-sub">任何 OpenAI 兼容模型名都能填</span></span>'+
-    '<button class="mini-btn" id="mPickCustom">输入</button></div>'+
-    '<div class="row" style="margin-top:6px"><span class="ico" style="--c:var(--sig-cyan)">↻</span>'+
-    '<span class="row-main"><span class="row-ttl">从接口拉取真实列表</span><span class="row-sub">'+esc(S.baseUrl)+'</span></span>'+
-    '<button class="mini-btn" id="mPickFetch">拉取</button></div>';
-  var w=overlaySheet('选择模型 / Model',S.provider+' · 当前 '+S.model,html);
-  $$('#sheetDyn .row[data-model]').forEach(function(el){
-    el.addEventListener('click',function(){ setModel(el.dataset.model); w.remove(); });
-  });
-  on('mPickCustom','click',function(){
-    var v=window.prompt('输入模型 ID（例如 deepseek-reasoner）',S.model);
-    if(v&&v.trim()){ setModel(v.trim()); w.remove(); }
-  });
-  on('mPickFetch','click',function(){ fetchModels(function(ok){ if(ok){ w.remove(); openModelPicker(); } }); });
-}
-on('btnRefreshModels','click',function(){ openModelPicker(); });
-/* 接口地址可编辑：兼容自建代理 / 中转站 / 本地模型 */
-on('btnEditBase','click',function(){
-  var v=window.prompt('接口地址（OpenAI 兼容，通常以 /v1 结尾）',S.baseUrl);
-  if(v&&v.trim()){
-    S.baseUrl=v.trim().replace(/\/+$/,'');
-    S.modelList=[]; save();
-    var b=$('baseUrlShow'); if(b) b.textContent=S.baseUrl;
-    toast('接口地址已更新');
-  }
-});
-
-/* 服务商切换 */
-on('btnProvider','click',function(){
-  var html=Object.keys(PROVIDERS).map(function(n){
-    var cur=(n===S.provider);
-    return '<div class="row tap" data-prov="'+esc(n)+'" style="cursor:pointer">'+
-      '<span class="ico" style="background:'+(cur?'var(--ac)':'var(--bg-4)')+';color:'+(cur?'var(--ac-ink)':'var(--tx-2)')+'">'+(cur?'✓':'商')+'</span>'+
-      '<span class="row-main"><span class="row-ttl">'+esc(n)+'</span><span class="row-sub">'+esc(PROVIDERS[n].baseUrl)+'</span></span></div>';
-  }).join('');
-  var w=overlaySheet('服务商 / Provider','切换会同时换接口地址与候选模型',html);
-  $$('#sheetDyn .row[data-prov]').forEach(function(el){
-    el.addEventListener('click',function(){
-      var n=el.dataset.prov, p=PROVIDERS[n];
-      S.provider=n; S.baseUrl=p.baseUrl; S.modelList=p.models.slice();
-      if(p.models.indexOf(S.model)<0) S.model=p.models[0];
-      save(); renderChatHead(); renderStatusbar();
-      var bs=$('baseUrlShow'); if(bs) bs.textContent=S.baseUrl;
-      w.remove(); toast(n+' · '+S.model);
-    });
-  });
-});
-
-/* 配置串：在手机与电脑之间搬配置（localStorage 是按设备隔离的） */
-function cfgString(){
-  return 'ENDF1.'+btoa(unescape(encodeURIComponent(JSON.stringify(
-    {k:S.apiKey,b:S.baseUrl,p:S.provider,m:S.model,t:S.temperature}))));
-}
-on('btnExport','click',function(){
-  var s=cfgString();
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(s).then(function(){ toast('配置串已复制 · 到另一台导入'); },
-      function(){ window.prompt('复制这段配置串：',s); });
-  }else{ window.prompt('复制这段配置串：',s); }
-});
-on('btnImport','click',function(){
-  var s=window.prompt('粘贴配置串：','');
-  if(!s||!s.trim()) return;
-  try{
-    var d=JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^ENDF1\./,'')))));
-    if(typeof d.k==='string') S.apiKey=d.k;
-    if(typeof d.b==='string') S.baseUrl=d.b;
-    if(typeof d.p==='string') S.provider=d.p;
-    if(typeof d.m==='string') S.model=d.m;
-    if(typeof d.t==='number') S.temperature=d.t;
-    save(); renderChatHead(); renderStatusbar(); setVal('apiKey',S.apiKey);
-    var bs=$('baseUrlShow'); if(bs) bs.textContent=S.baseUrl;
-    toast('已导入 · '+S.provider+' / '+S.model);
-  }catch(e){ toast('配置串无效'); }
-});
-
 /* 状态栏/模型徽标都能点：进度条式入口 */
 on('sbLink','click',function(){ showView('v-cfg'); });
-on('modelChip','click',function(){ openModelPicker(); });
 on('btnCfgBack','click',function(){ showView('v-chat'); });
 
 function renderStatusbar(){
@@ -3465,9 +3287,16 @@ function renderStatusbar(){
     else{ l.textContent='未配置 KEY'; l.className='warn'; }
   }
   var b=$('baseUrlShow');
-  if(b) b.textContent=S.baseUrl;
+  if(b) b.textContent=API.displayBase(S.baseUrl);
   var p=$('provName');
-  if(p) p.textContent=S.provider;
+  if(p) p.textContent=API.label(S.provider);
+  var temp=$('tempRange'), hint=$('tempHint');
+  if(temp&&hint){
+    temp.disabled=API.fixedTemperature(S,S.model);
+    hint.textContent=temp.disabled?'当前 Kimi 模型使用固定温度':'越高越发散 · 写作建议 0.7 ~ 1.0';
+  }
+  var provHint=$('provHint');
+  if(provHint) provHint.textContent=S.provider==='智谱 GLM'?'智谱官方地址可能限制浏览器跨域。可填写兼容网关。':'切换会同时更换接口地址与候选模型';
   var mn=$('modelName');
   if(mn) mn.textContent=S.model;
 }
@@ -3731,48 +3560,6 @@ document.addEventListener('visibilitychange',function(){
   if(document.hidden) save();
 });
 window.addEventListener('beforeunload',save);
-
-/* ============================================================
-   v2 正式版：生成参数 + 连通性自检
-   ============================================================ */
-(function(){
-  var tr=$('tempRange'), tv=$('tempVal');
-  if(tr&&tv){
-    tr.value=String(typeof S.temperature==='number'?S.temperature:0.8);
-    tv.textContent=Number(tr.value).toFixed(1);
-    tr.addEventListener('input',function(){ tv.textContent=Number(tr.value).toFixed(1); });
-    tr.addEventListener('change',function(){ S.temperature=Number(tr.value); save(); toast('温度 '+tv.textContent); });
-  }
-  var bs=$('btnStream');
-  function paintStream(){ if(bs) bs.textContent=(S.stream===false?'OFF':'ON'); }
-  if(bs){
-    paintStream();
-    bs.addEventListener('click',function(){ S.stream=(S.stream===false); paintStream(); save(); toast('流式 '+(S.stream?'ON':'OFF')); });
-  }
-  var bt=$('btnTest'), tm=$('testMsg');
-  if(bt){
-    bt.addEventListener('click',function(){
-      if(!S.apiKey){ if(tm) tm.textContent='先填入并保存 API 密钥'; toast('缺少 API 密钥'); return; }
-      if(tm) tm.textContent='测试中…';
-      bt.disabled=true;
-      var t0=Date.now();
-      fetch(S.baseUrl.replace(/\/+$/,'')+'/chat/completions',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},
-        body:JSON.stringify({model:S.model,messages:[{role:'user',content:'ping'}],max_tokens:1,stream:false})
-      }).then(function(r){
-        return r.text().then(function(t){
-          var ms=Date.now()-t0;
-          if(r.ok){ if(tm) tm.textContent='连通 · '+ms+'ms'; toast('连接正常 · '+ms+'ms'); }
-          else{ if(tm) tm.textContent='HTTP '+r.status+' · '+String(t||'').slice(0,60); toast('连接失败 HTTP '+r.status); }
-        });
-      }).catch(function(e){
-        if(tm) tm.textContent='网络错误：'+String((e&&e.message)||e).slice(0,50);
-        toast('连接失败 · 网络或 CORS');
-      }).then(function(){ bt.disabled=false; });
-    });
-  }
-})();
 
 /* ============================================================
    v4 消息操作：复制 / 重发 / 编辑 / 重生成 / 指定修改 + 划词工具条
@@ -4157,38 +3944,42 @@ on('btnSwitchMode','click',function(){
 
 /* 暴露给调试 */
 window.__ENDF__={S:S,save:save,renderDrawer:renderDrawer,renderChat:renderChat,genTitle:genTitle,newConv:newConv,localTitle:localTitle,
-  openModelPicker:openModelPicker,setModel:setModel,fetchModels:fetchModels,cfgString:cfgString,renderStatusbar:renderStatusbar,
+  renderStatusbar:renderStatusbar,
   syncViewport:syncViewport,resetViewport:resetViewport,autosize:autosize,
   buildMessages:buildMessages,activeAgent:activeAgent,openAgentSheet:openAgentSheet,renderAgents:renderAgents,renderSkillChips:renderSkillChips,
   parallax:function(x,y){px=x;py=y;applyParallax();},
   setReduced:function(v){reduced=v;},
   getReduced:function(){return reduced;}};
+window.TWSApiSettings({
+  app:window.__ENDF__,$:$,$$:$$,on:on,esc:esc,toast:toast,
+  renderChatHead:renderChatHead,overlaySheet:overlaySheet,writingRequest:writingRequest
+});
 
 })();
 </script>
 <script src="terminal-redesign.js?v=3.5.3"></script>
 <script src="js/tws-data.js?v=3.5.0"></script>
-<script src="js/tws-features.js?v=3.5.0"></script>
+<script src="js/tws-features.js?v=3.8.13"></script>
 <script src="js/tws-views.js?v=3.8.12"></script>
 <script src="js/tws-define.js?v=3.8.12"></script>
-<script src="js/tws-brain.js?v=3.0.0"></script>
+<script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8"></script>
-<script src="js/tws-fun.js?v=3.8.8"></script>
+<script src="js/tws-fun.js?v=3.8.13"></script>
 <script src="js/tws-persona.js?v=3.8.8"></script>
-<script src="js/tws-backup.js?v=3.6.0"></script>
-<script src="js/tws-flow.js?v=3.4.0"></script>
+<script src="js/tws-backup.js?v=3.8.13"></script>
+<script src="js/tws-flow.js?v=3.8.13"></script>
 <script src="js/tws-search.js?v=3.8.8"></script>
 <script src="js/tws-kit.js?v=3.8.8"></script>
 <script src="js/tws-io.js?v=3.5.0"></script>
 <script src="js/tws-craft.js?v=3.5.0"></script>
 <script src="js/tws-meter.js?v=3.7.1"></script>
 <script src="js/tws-sync.js?v=3.5.0"></script>
-<script src="js/tws-finis.js?v=3.6.0"></script>
+<script src="js/tws-finis.js?v=3.8.13"></script>
 <script src="js/tws-account.js?v=3.7.1"></script>
 <script src="js/tws-revision.js?v=3.8.8"></script>
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=3.8.12"></script>
+<script src="studio.js?v=3.8.13"></script>
 </body>
 </html>

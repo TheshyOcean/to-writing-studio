@@ -40,12 +40,10 @@
     o = o || {};
     var s = S();
     if (!s.apiKey) return Promise.reject(new Error('NO_KEY'));
-    var ds = /deepseek/i.test((s.provider || '') + ' ' + (s.baseUrl || '') + ' ' + (s.model || ''));
+    var ds = window.TWSApi.isDeepSeek(s);
     var body = { model: (o.fast && ds) ? 'deepseek-flash' : s.model, messages: messages, temperature: o.temperature == null ? 0.9 : o.temperature, stream: false, max_tokens: o.max_tokens || 800 };
     if (ds) body.thinking = { type: 'disabled' };
-    return fetch(String(s.baseUrl || 'https://api.deepseek.com/v1').replace(/\/+$/, '') + '/chat/completions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.apiKey }, body: JSON.stringify(body)
-    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    return window.TWSApi.post(s, body).then(function (r) { return r.json(); })
       .then(function (j) { return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ''; });
   }
   function json(txt) {
