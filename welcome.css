@@ -46,17 +46,25 @@ a { color: inherit; }
 }
 .welcome-brand {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 7px;
+  padding: 4px 6px 4px 0;
+  border-radius: 8px;
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 650;
 }
-.welcome-brand img {
-  padding: 7px;
-  border: 1px solid #d7cde7;
-  border-radius: 11px;
-  background: #f0e9fa;
+.welcome-symbol {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+.welcome-wordmark {
+  width: 86px;
+  height: auto;
+  margin: 0 0 3px;
+  filter: brightness(0) opacity(.88);
+}
+@media (prefers-color-scheme: dark) {
+  .welcome-wordmark { filter: none; }
 }
 .welcome-version {
   color: var(--muted);

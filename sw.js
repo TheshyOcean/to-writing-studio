@@ -9,7 +9,7 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-v4.0.0-welcome';
+var CACHE = 'tws-v4.0.0-studio-art';
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
   'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg',
@@ -24,8 +24,8 @@ var CORE = [
   'js/tws-entrance.js', 'js/tws-entrance.css',
   'js/tws-action-icons.js',
   'js/tws-revision.js', 'js/tws-revision.css', 'js/tws-desk.js', 'js/tws-desk.css', 'js/tws-ask.js', 'js/tws-ask.css',
-  'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'logo/to-icon.svg', 'logo/to-mark.svg'
+  'logo/to-feather.png', 'logo/to-wordmark.png', 'logo/to-app-32.png',
+  'logo/to-app-180.png', 'logo/to-app-192.png', 'logo/to-app-512.png'
 ];
 
 self.addEventListener('install', function (e) {

@@ -33,8 +33,6 @@
 
 /* ---------------- 登录 / 注册 ---------------- */
 .ac-mark{display:block;width:54px;height:54px;margin:0 auto 26px;opacity:.92}
-/* 羽毛 logo 是深色墨线：夜读时反相成浅色，色相转回来保留一点紫 */
-:root[data-theme="dark"] .ac-mark{filter:invert(.9) hue-rotate(180deg);opacity:.85}
 .ac-title{margin:0;text-align:center;font-family:var(--disp,serif)!important;font-style:italic;font-weight:400;font-size:clamp(44px,9vw,58px);line-height:1;
   letter-spacing:.005em;color:var(--fg,#1f1b33)}
 .ac-title em{color:var(--ink,#4c42c4);font-style:italic;margin-right:.08em}

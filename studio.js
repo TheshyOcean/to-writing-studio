@@ -26,8 +26,7 @@ var CN='零一二三四五六七八九十';
 function cnNum(n){ if(n<=10) return CN[n]; if(n<20) return '十'+(n%10?CN[n%10]:''); if(n<100) return CN[Math.floor(n/10)]+'十'+(n%10?CN[n%10]:''); return String(n); }
 function icon(p,w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
 
-/* 品牌标记：半是羽毛半是水墨的简化版（源文件 logo/to-icon.svg），配色见 studio.css 的 .to-mark */
-var LOGO='<svg class="to-mark" viewBox="13.5 14 223 223" aria-hidden="true"><defs><mask id="stCut" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><rect width="240" height="240" fill="#fff"/><path d="M1 -80 C2 -30 2 20 1 58" transform="translate(140 100) rotate(28)" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></mask></defs><g mask="url(#stCut)"><g class="q" transform="translate(140 100) rotate(28)"><path d="M0 -95 C34 -66 42 -16 24 34 C18 48 8 58 2 62 L-2 62 C-16 52 -30 36 -34 14 C-42 -24 -26 -68 0 -95 Z"/></g></g><path class="n" d="M-3.5 62 L5.5 62 L1.6 102 L0.4 102 Z" transform="translate(140 100) rotate(28)"/><circle class="d" cx="80" cy="214" r="21"/><circle class="c" cx="80" cy="214" r="9"/></svg>';
+var LOGO='<img class="to-mark" src="logo/to-feather.png" width="25" height="25" alt="">';
 /* 统一的模型标识：一架小星盘（原创） */
 var MARK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.1" opacity=".35"/><g class="orb"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-28 12 12)" stroke="currentColor" stroke-width="1.2"/><circle cx="20.6" cy="7.6" r="1.5" fill="currentColor"/></g><path class="star" d="M12 6.6c.5 3 1.9 4.4 4.9 5.4-3 1-4.4 2.4-4.9 5.4-.5-3-1.9-4.4-4.9-5.4 3-1 4.4-2.4 4.9-5.4z" fill="currentColor"/></svg>';
 
@@ -145,7 +144,7 @@ function buildRail(){
   rail.appendChild(foot);
   railMini(rail, foot);
   var col=document.createElement('div'); col.className='st-colophon';
-  col.innerHTML='<a class="st-home" href="./" title="欢迎页" aria-label="返回欢迎页">'+LOGO+'</a><b>写作工作台</b><span class="lat">To Writing Studio</span><span class="ver">'+VERSION+'</span>';
+  col.innerHTML='<a class="st-home" href="./" title="欢迎页" aria-label="返回欢迎页">'+LOGO+'<img class="st-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio"></a><span class="ver">'+VERSION+'</span>';
   rail.appendChild(col);
   setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60);
   return true;

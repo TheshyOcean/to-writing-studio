@@ -634,14 +634,6 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 
 :root[data-shell] .st-osw button{white-space:nowrap}
 
-/* 品牌标记（Beta V3.3.4）：半是羽毛半是水墨的简化版，源文件 logo/to-icon.svg。
-   浓墨羽毛跟随正文色；堇紫笔尖和紫光墨心跟随主题色（灵光模式下随之变金）；
-   淡墨墨滴在深色模式下提亮一档。 */
-.to-mark .q{fill:var(--fg)}
-.to-mark .n,.to-mark .c{fill:var(--ac)}
-.to-mark .d{fill:#5B5650}
-:root[data-theme="dark"] .to-mark .d{fill:#8A847C}
-
 /* ---------- 全书备份与恢复（js/tws-backup.js） ---------- */
 .tws-bk .tws-modal{max-width:460px}
 .tws-bk .tws-modal-b{padding-top:16px!important}
@@ -874,13 +866,18 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
   background: linear-gradient(105deg, color-mix(in srgb, var(--ac) 20%, var(--paper)), var(--soft)) !important;
 }
 .st-home {
-  display: inline-grid;
+  display: inline-flex;
+  align-items: flex-end;
   flex: none;
-  place-items: center;
-  width: 24px;
-  height: 28px;
+  gap: 5px;
+  min-height: 30px;
+  padding: 2px 3px;
   border-radius: 6px;
   color: inherit;
 }
+.st-home .to-mark { width: 25px; height: 25px; object-fit: contain; }
+.st-home .st-wordmark { width: 62px; height: auto; filter: brightness(0) opacity(.86); }
+:root[data-theme="dark"] .st-home .st-wordmark { filter: none; }
+:root.rail-mini:not(.rail-open) .st-home .st-wordmark { opacity: 0; pointer-events: none; }
 .st-home:hover { background: var(--soft); }
 .st-home:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }

@@ -116,7 +116,7 @@
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></svg>'
   };
-  var MARK = '<img class="ac-mark" src="logo/to-mark.svg" alt="" aria-hidden="true">';
+  var MARK = '<img class="ac-mark" src="logo/to-feather.png" alt="" aria-hidden="true">';
   function avatarHtml(u, cls) {
     var a = u && u.avatar || '';
     var inner = /^data:image\//.test(a) ? '<img src="' + esc(a) + '" alt="">' :
