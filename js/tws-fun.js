@@ -402,10 +402,10 @@
   function mountHead() {
     var tools = $('stTools'); if (!tools || $('fnDiceBtn')) return;
     var dice = document.createElement('button'); dice.type = 'button'; dice.id = 'fnDiceBtn'; dice.className = 'fn-headbtn zhu'; dice.setAttribute('aria-label', '命运塔罗');
-    dice.innerHTML = '<span class="fn-tcard" aria-hidden="true"><i></i></span>';
+    dice.innerHTML = '<img class="fn-feature-icon" src="logo/feature-arcana.png" alt="" width="24" height="24">';
     dice.title = '命运塔罗';
     dice.addEventListener('click', openDice);
-    var ru = document.createElement('button'); ru.type = 'button'; ru.id = 'fnRuBtn'; ru.className = 'fn-headbtn ink'; ru.innerHTML = '<span class="fn-mask" aria-hidden="true">🎭</span>'; ru.setAttribute('aria-label', '入戏'); ru.title = '入戏';
+    var ru = document.createElement('button'); ru.type = 'button'; ru.id = 'fnRuBtn'; ru.className = 'fn-headbtn ink'; ru.innerHTML = '<img class="fn-feature-icon" src="logo/feature-persona.png" alt="" width="24" height="24">'; ru.setAttribute('aria-label', '入戏'); ru.title = '入戏';
     ru.addEventListener('click', function () { if (T.persona) T.persona.open(); });
     tools.insertBefore(ru, tools.firstChild); tools.insertBefore(dice, tools.firstChild);
   }

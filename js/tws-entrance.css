@@ -5,8 +5,37 @@
 :root[data-shell] #stTools :is(#btnMore,#twsChapterChip){border:0!important;background:transparent!important;color:var(--fg2)!important;font-size:0!important}
 :root[data-shell] #stTools :is(#fnDiceBtn,#fnRuBtn,#btnMore,#twsChapterChip):hover{background:var(--soft)!important;color:var(--ink)!important}
 :root[data-shell] #stTools :is(#fnDiceBtn,#fnRuBtn,#btnMore,#twsChapterChip):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#stTools :is(#fnDiceBtn,#fnRuBtn) svg{display:block;width:22px;height:22px;pointer-events:none}
-#stTools #fnRuBtn svg{width:23px;height:23px}
+#stTools .fn-feature-icon{
+  display:block;width:24px;height:24px;object-fit:contain;pointer-events:none;
+  transition:transform .23s var(--ez);
+}
+#fnDiceBtn{--fn-hover-motion:fn-arcana-hover}
+#fnRuBtn{--fn-hover-motion:fn-persona-hover}
+#stTools .fn-headbtn:focus-visible .fn-feature-icon{
+  animation:var(--fn-hover-motion) .66s var(--ez) both;
+}
+@media(hover:hover){
+  #stTools .fn-headbtn:hover .fn-feature-icon{
+    animation:var(--fn-hover-motion) .66s var(--ez) both;
+  }
+}
+#stTools .fn-headbtn:active .fn-feature-icon{animation:none;transform:scale(.94)}
+@keyframes fn-arcana-hover{
+  0%{transform:none}
+  34%{transform:translate(-1px,-2px) rotate(-12deg) scale(1.07)}
+  70%{transform:translate(1px,-1px) rotate(7deg) scale(1.04)}
+  100%{transform:none}
+}
+@keyframes fn-persona-hover{
+  0%{transform:none}
+  34%{transform:translate(2px,-1px) rotate(-7deg) scale(1.06)}
+  68%{transform:translate(-1px,-1px) rotate(4deg)}
+  100%{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #stTools .fn-headbtn .fn-feature-icon,
+  #stTools .fn-headbtn:is(:hover,:focus-visible,:active) .fn-feature-icon{animation:none;transition:none;transform:none}
+}
 .en-running{overflow:hidden}
 .en-portal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;color:var(--fg);isolation:isolate;cursor:pointer}
 .en-panel{position:absolute;inset-block:0;width:50.2%;background:var(--paper,#f7f4ee);will-change:transform;z-index:-1}
@@ -41,12 +70,7 @@
 
 #fnTarot .tr-stage[data-phase="fan"] .tr-card:hover,#fnTarot .tr-stage[data-phase="fan"] .tr-card:focus-visible{z-index:20!important}
 
-/* 恢复原来的彩色剧场双面具与悬停摇摆，入口仍保持紧凑。 */
-#stTools #fnRuBtn .fn-mask{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:21px;line-height:1;pointer-events:none;transform-origin:50% 70%}
-#stTools #fnDiceBtn .fn-tcard{width:14px;height:20px;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#stTools #fnRuBtn .fn-mask,#stTools #fnDiceBtn .fn-tcard i{animation:none!important}}
-
-/* 与入口 🎭 呼应的蓝金喜悲双面具。 */
+/* 入戏过场的蓝金喜悲双面具。 */
 .en-object:has(.en-duet){width:min(270px,62vw)}
 .en-duet .en-surface{opacity:1}
 .en-duet .en-draw{stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
