@@ -59,21 +59,23 @@ html:root[data-device="phone"][data-shell].kb-open .m-tabbar{transform:translate
 html:root[data-device="phone"][data-shell] .m-tabbar button{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   min-width:0;height:var(--m-tab);padding:0;
-  color:var(--mut)!important;font-family:var(--zh)!important;font-size:11.5px!important;letter-spacing:.12em!important;
+  color:var(--mut)!important;font-family:var(--ui)!important;font-size:12px!important;letter-spacing:.035em!important;
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   transition:color .3s var(--ez);
 }
 html:root[data-device="phone"][data-shell] .m-tabbar svg{width:22px;height:22px;transition:transform .35s var(--ez)}
 html:root[data-device="phone"][data-shell] .m-tabbar button.on{color:var(--ink)!important}
 html:root[data-device="phone"][data-shell] .m-tabbar button:active svg{transform:scale(.88)}
-/* 选中标记：一枚空心句点，呼应首页「在此发生。」 */
 html:root[data-device="phone"][data-shell] .m-tabbar button::after{
-  content:"";position:absolute;top:7px;right:calc(50% - 19px);
-  width:6px;height:6px;border-radius:50%;
-  border:1.5px solid var(--ac);
-  opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s var(--ez);
+  content:"";position:absolute;top:5px;left:50%;width:48px;height:30px;
+  border-radius:10px;background:var(--soft);opacity:0;transform:translateX(-50%) scale(.8);
+  transition:opacity .28s var(--ez),transform .36s var(--ez);pointer-events:none;
 }
-html:root[data-device="phone"][data-shell] .m-tabbar button.on::after{opacity:1;transform:none}
+html:root[data-device="phone"][data-shell] .m-tabbar button > *{position:relative;z-index:1}
+html:root[data-device="phone"][data-shell] .m-tabbar button.on::after{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){
+  html:root[data-device="phone"][data-shell] .m-tabbar button::after{transition:none}
+}
 html:root[data-device="phone"][data-shell] .m-tabbar button:focus-visible{outline:2px solid var(--ac)!important;outline-offset:-6px;border-radius:14px!important}
 
 /* ---------- 3. 「更多」面板 ---------- */

@@ -1783,7 +1783,7 @@ html.kb-open .chat{padding-bottom:2px;}
 <link rel="stylesheet" href="terminal-redesign.css?v=3.5.3">
 <link rel="stylesheet" href="boot-ink.css?v=3.4.2">
 <link rel="stylesheet" href="js/tws.css?v=4.0.0">
-<link rel="stylesheet" href="studio.css?v=3.8.12">
+<link rel="stylesheet" href="studio.css?v=3.8.12&amp;ui=welcome">
 <link rel="stylesheet" href="js/tws-define.css?v=3.0.0">
 <link rel="stylesheet" href="js/tws-fun.css?v=3.7.4">
 <link rel="stylesheet" href="js/tws-kit.css?v=3.8.12">
@@ -1854,8 +1854,8 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="frame bl"></span><span class="frame br"></span>
 
     <!-- 左轨道 -->
-    <aside class="rail">
-      <button class="rail-btn active" data-go="v-chat" title="对话">
+    <aside class="rail" aria-label="工作台导航">
+      <button class="rail-btn active" data-go="v-chat" aria-current="page" title="对话">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>
       </button>
       <button class="rail-btn" data-go="v-cfg" title="配置">
@@ -1867,6 +1867,7 @@ html.kb-open .chat{padding-bottom:2px;}
 
     <!-- 中央舞台（视差层） -->
     <main class="stage parallax" id="stage">
+      <div class="studio-atmosphere" aria-hidden="true"></div>
 
       <!-- ===== 视图 01 · 对话 ===== -->
       <section class="view active" id="v-chat">
@@ -2334,7 +2335,12 @@ function toast(msg){
    ============================================================ */
 function showView(id){
   $$('.view').forEach(function(v){ v.classList.toggle('active',v.id===id); });
-  $$('.rail-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.go===id); });
+  $$('.rail-btn').forEach(function(b){
+    var current=b.dataset.go===id;
+    b.classList.toggle('active',current);
+    if(current) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
 }
 window.showView=showView;   /* 导出给协作室等外部模块切换视图 */
 
@@ -4038,11 +4044,10 @@ $('chat').addEventListener('click',function(e){
   if(el.dataset.k!=null && S.anno && el.tagName==='MARK'){ openAnnoEdit(parseInt(el.dataset.k,10)); }
 });
 
-/* 版本切换：手机版 ↔ 电脑版（走路由页 index.html） */
+/* 界面切换后直接继续写作。 */
 on('btnSwitchMode','click',function(){
   try{ localStorage.setItem('tows_mode','desktop'); }catch(e){}
-  if(/^https?:/.test(location.protocol)) location.href='./';
-  else toast('本地文件打开时无法自动切换，请直接打开电脑版文件');
+  location.href='desktop.html';
 });
 
 /* 暴露给调试 */
@@ -4083,9 +4088,9 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=4.0.0"></script>
+<script src="studio.js?v=4.0.0&amp;ui=welcome"></script>
 <!-- 手机版外壳：只改布局与手势，功能模块与电脑版共用 -->
-<link rel="stylesheet" href="mobile.css?v=3.5.3">
-<script src="mobile.js?v=3.8.12"></script>
+<link rel="stylesheet" href="mobile.css?v=3.5.3&amp;ui=welcome">
+<script src="mobile.js?v=3.8.12&amp;ui=welcome"></script>
 </body>
 </html>

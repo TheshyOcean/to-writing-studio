@@ -99,17 +99,24 @@ window.TWSLux={
 /* ============================================================
    左栏
    ============================================================ */
-var LAT={'v-chat':'Colloquium','studioHistory':'Archivum','v-book':'Codex','v-lore':'Thesaurus','v-threads':'Vestigia','__soon':'Collegium','v-cfg':'Officina'};
-var LABEL={'v-chat':'创作对话','studioHistory':'对话档案','v-book':'书稿','v-lore':'设定库','v-threads':'伏笔与时间线','__soon':'协作室','v-cfg':'系统配置'};
+var LABEL={'v-chat':'创作对话','v-book':'书稿','v-def':'故事设定','v-lore':'设定库','v-threads':'伏笔与时间线','__soon':'协作室','v-cfg':'设置'};
 var built=false, opusMode=store('tws_opus_mode')||'book';
 function buildRail(){
   var rail=document.querySelector('.rail');
   if(!rail||built||!$('railBook')) return false;
   built=true;
-  rail.querySelectorAll('.rail-btn').forEach(function(b){
-    var k=b.id==='studioHistory'?'studioHistory':b.dataset.go;
-    var sp=b.querySelector('span'); if(sp&&LABEL[k]) sp.textContent=LABEL[k];
-    if(LAT[k]&&!b.querySelector('em')){ var em=document.createElement('em'); em.textContent=LAT[k]; b.appendChild(em); }
+  var chatLink=rail.querySelector('[data-go="v-chat"]'), bookLink=$('railBook');
+  if(chatLink) chatLink.after(bookLink);
+  rail.querySelectorAll('.rail-btn[data-go]').forEach(function(b){
+    var label=LABEL[b.dataset.go];
+    if(!label) return;
+    var caption=b.querySelector('span');
+    if(!caption){ caption=document.createElement('span'); b.appendChild(caption); }
+    caption.textContent=label;
+    b.title=label;
+    b.setAttribute('aria-label',label);
+    var latin=b.querySelector('em');
+    if(latin) latin.remove();
   });
   var opus=document.createElement('div');
   opus.className='st-opus';
@@ -138,7 +145,7 @@ function buildRail(){
   rail.appendChild(foot);
   railMini(rail, foot);
   var col=document.createElement('div'); col.className='st-colophon';
-  col.innerHTML=LOGO+'<b>写作工作台</b><span class="lat">To Writing Studio</span><span class="ver">'+VERSION+'</span>';
+  col.innerHTML='<a class="st-home" href="./" title="欢迎页" aria-label="返回欢迎页">'+LOGO+'</a><b>写作工作台</b><span class="lat">To Writing Studio</span><span class="ver">'+VERSION+'</span>';
   rail.appendChild(col);
   setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60);
   return true;

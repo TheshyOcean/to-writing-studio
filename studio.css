@@ -790,3 +790,97 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 
 /* 正文里的加粗：文楷只有常规 / 中粗两档，差别不大，再用深一点的墨色拉开 */
 :root[data-shell] :is(#chat .bub,.tws-ai-out,.tws-modal-b) :is(strong,b){color:var(--fg-strong);font-weight:500}
+
+/* 工作台背景在内容层下面。书稿编辑器和弹窗保留自己的纸面。 */
+:root[data-shell] {
+  --studio-art: url(bg/studio-day.jpg);
+  --studio-art-opacity: .65;
+}
+:root[data-shell][data-theme="dark"] {
+  --studio-art: url(bg/studio-night.jpg);
+  --studio-art-opacity: .72;
+}
+:root[data-shell] .studio-atmosphere {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:root[data-shell] .stage { isolation: isolate; }
+.studio-atmosphere::before,
+.studio-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.studio-atmosphere::before {
+  background: var(--studio-art) right bottom / cover no-repeat;
+  opacity: var(--studio-art-opacity);
+  mask-image: linear-gradient(126deg, transparent 5%, #0002 42%, #000 94%);
+  transform-origin: 82% 88%;
+  animation: studio-art-appear 4.6s var(--ez) both;
+}
+.studio-atmosphere::after {
+  inset: 58% 0 0 35%;
+  background: linear-gradient(113deg, transparent 38%, color-mix(in srgb, var(--ac2) 24%, transparent) 49%, transparent 62%);
+  opacity: 0;
+  animation: studio-light-appear 4.4s ease .35s both;
+}
+@keyframes studio-art-appear {
+  from { opacity: 0; transform: scale(1.035); }
+  to { opacity: var(--studio-art-opacity); transform: scale(1); }
+}
+@keyframes studio-light-appear {
+  0% { opacity: 0; transform: translateX(-18%); }
+  45% { opacity: .66; }
+  100% { opacity: 0; transform: translateX(22%); }
+}
+@media (max-width: 700px) {
+  .studio-atmosphere::before {
+    background-size: auto 94%;
+    mask-image: linear-gradient(145deg, transparent 11%, #0002 43%, #000 97%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-atmosphere::before, .studio-atmosphere::after { animation: none; }
+}
+
+/* 常用入口和工具之间留出分界。 */
+:root[data-shell="desktop"] .rail-btn:is([data-go="v-cfg"], [data-go="__soon"]) { color: var(--mut) !important; }
+:root[data-shell="desktop"] .rail-btn:is([data-go="v-cfg"], [data-go="__soon"]):is(:hover, .active) { color: var(--ink) !important; }
+:root[data-shell="desktop"] .rail-btn[data-go="__soon"] { margin-top: 10px !important; }
+:root[data-shell="desktop"] .rail-btn[data-go="__soon"]::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 11px;
+  width: calc(100% - 22px);
+  border-top: 1px solid var(--line2);
+}
+:root.rail-mini:not(.rail-open)[data-shell="desktop"] .rail-btn[data-go="__soon"]::before { width: 24px; }
+:root[data-shell="desktop"] .rail-btn[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 35%;
+  bottom: 35%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ac);
+}
+:root[data-shell] .nav-highlight {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ac) 20%, var(--paper)), var(--soft)) !important;
+}
+.st-home {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+  color: inherit;
+}
+.st-home:hover { background: var(--soft); }
+.st-home:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }

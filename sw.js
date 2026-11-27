@@ -9,9 +9,10 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-v4.0.0';
+var CACHE = 'tws-v4.0.0-welcome';
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
+  'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg',
   'studio.css', 'studio.js', 'mobile.css', 'mobile.js',
   'terminal-redesign.css', 'terminal-redesign.js',
   'boot-ink.css', 'boot-ink.js', 'boot-strokes.js', 'boot-draw.css', 'boot-draw.js',
@@ -42,7 +43,7 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-function isStatic(url) { return /\/fonts\/|\.(woff2?|png|svg|ico)$/i.test(url.pathname); }
+function isStatic(url) { return /\/fonts\/|\.(woff2?|jpe?g|png|svg|ico)$/i.test(url.pathname); }
 
 /* 同一个文件只留一份（?v= 版本号变了就把旧的换掉） */
 function store(req, res) {
