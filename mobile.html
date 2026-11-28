@@ -864,7 +864,7 @@ input,textarea,[contenteditable],.bub,.bub *,.think-b,.think-b *{-webkit-user-se
 
 /* ---------- 09. 对话区 ---------- */
 .chat{
-  flex:1;min-height:0;
+  flex:1;min-height:0;overflow-anchor:none;
   padding:22px 26px 10px;
   display:flex;flex-direction:column;gap:16px;
 }
@@ -2172,6 +2172,7 @@ html.kb-open .chat{padding-bottom:2px;}
 <script src="js/tws-writing.js?v=4.0.0"></script>
 <script src="js/tws-api.js?v=4.0.0"></script>
 <script src="js/tws-api-settings.js?v=3.8.14"></script>
+<script src="js/tws-chat-scroll.js?rev=chat-follow"></script>
 <script>
 (function(){
 'use strict';
@@ -2480,13 +2481,16 @@ function splitThink(t){
   return {th:th,c:out||t};
 }
 
-function renderChat(){
+function renderChat(followLatest){
   var box=$('chat');
-  var c=curConv();
+  var c=curConv(), id=c&&c.id;
+  var previousTop=chatScroll.beforeRender(), switched=renderedChatId!==id;
+  renderedChatId=id;
+  var heading=switched?null:box.querySelector('.st-chhead');
   paintWritingScope(c);
-  /* 【结束不闪】重建前先记下已经在屏幕上的行号 */
+  /* 同一段对话里的旧消息不重复播放入场，章节标题一起保留。 */
   var _oldRows=[];
-  if(box) box.querySelectorAll('.msg').forEach(function(el){ _oldRows.push(el.getAttribute('data-i')); });
+  if(!switched) box.querySelectorAll('.msg').forEach(function(el){ _oldRows.push(el.getAttribute('data-i')); });
 
   if(!c||!c.msgs.length){
     box.innerHTML=
@@ -2504,6 +2508,7 @@ function renderChat(){
       '</div>';
     bindSeeds();
     renderCtx();
+    chatScroll.afterRender(previousTop,switched||followLatest===true);
     return;
   }
 
@@ -2518,28 +2523,35 @@ function renderChat(){
     var aside=notes?'<details class="writing-notes"><summary>写作说明</summary>'+md(notes)+'</details>':'';
     var body=isMe?md(m.c):(m.c?md(m.c):'');
     if(annoHere) body=renderAnnoBody(m,idx);
-    var tail=(m.stream?'<span class="caret"></span>':'');
+    var waiting=!isMe&&m.stream&&!m.c;
+    var tail=(m.stream?'<span class="caret" aria-hidden="true"></span>':'');
     var think='';
-    if(!isMe&&m.th&&m.c){
+    if(!isMe&&m.th){
       think='<details class="think"'+(m.stream||idx===c.msgs.length-1?' open':'')+'><summary>✦ 沉思 · Meditatio · '+m.th.length+' 字</summary><div class="think-b">'+md(m.th)+'</div></details>';
     }
     if(annoHere) html+=renderAnnoBar();
     html+=
       '<div class="msg '+(isMe?'me':'ai')+(_oldRows.indexOf(String(idx))<0?'':' settled')+'" data-i="'+idx+'">'+
         '<span class="mini" style="'+(isMe?'':'background:var('+((_ag&&_ag.sig)||'--sig-cyan')+')')+'">'+(isMe?'良':esc((_ag&&_ag.ico)||'AI'))+'</span>'+
-        '<div class="bub">'+think+(badge?'<div class="writing-label">'+badge+'</div>':'')+'<div class="ans">'+body+'</div>'+aside+tail+
+        '<div class="bub">'+think+(waiting?pendingStatus(m):
+        (badge?'<div class="writing-label">'+badge+'</div>':'')+'<div class="ans">'+body+'</div>'+aside+tail+
           '<div class="msg-act">'+
             '<button data-act="copy" data-i="'+idx+'">复制</button>'+
             (isMe
               ? '<button data-act="again" data-i="'+idx+'">重发</button><button data-act="edit" data-i="'+idx+'">编辑</button>'
               : ((kind==='error'||kind==='stopped'||kind==='empty'?'':'<button data-act="anno" data-i="'+idx+'">批注修改</button>')+'<button data-act="regen" data-i="'+idx+'">重生成</button>'))+
-          '</div>'+
+          '</div>')+
         '</div>'+
       '</div>';
   });
   box.innerHTML=html;
+  if(heading) box.prepend(heading);
   renderCtx();
-  smartScroll(true);
+  chatScroll.afterRender(previousTop,switched||followLatest===true);
+}
+function pendingStatus(message){
+  return '<div class="status" role="status"><span class="sq" aria-hidden="true"></span><span id="__ph">'+
+    esc(message.phase||'构思中')+'</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';
 }
 function bindSeeds(){
   $$('#chat .chip[data-seed]').forEach(function(el){
@@ -2585,19 +2597,7 @@ function fmtK(n){
 /* ============================================================
    滚动
    ============================================================ */
-var chatEl=$('chat');
-function nearBottom(){
-  return chatEl.scrollHeight-chatEl.scrollTop-chatEl.clientHeight<90;
-}
-function smartScroll(force){
-  if(force||nearBottom()) chatEl.scrollTop=chatEl.scrollHeight;
-}
-function updateJump(){
-  var j=$('jumpBtn');
-  if(j) j.classList.toggle('show',!nearBottom()&&chatEl.scrollHeight>chatEl.clientHeight+40);
-}
-chatEl.addEventListener('scroll',updateJump,{passive:true});
-on('jumpBtn','click',function(){ smartScroll(true); });
+var chatScroll=window.TWSChatScroll($('chat'),$('jumpBtn')),renderedChatId;
 
 /* ============================================================
    输入
@@ -2647,15 +2647,16 @@ function flush(){
   var c=activeReply.conv, last=activeReply.message;
   var idx=c.msgs.indexOf(last);
   if(idx<0||!last.stream) return;
+  if(pending!=null) last.c=pending;
+  if(curConv()!==c) return;
   if(pending!=null){
-    last.c=pending;
-    if(curConv()!==c) return;
     var bub=document.querySelector('#chat .msg[data-i="'+idx+'"] .bub');
     if(!bub){ renderChat(); return; }
     var ans=bub.querySelector('.ans');
     if(!ans){
-      bub.textContent='';
-      bub.insertAdjacentHTML('beforeend','<div class="ans"></div><span class="caret"></span><div class="msg-act"><button data-act="copy" data-i="'+idx+'">复制</button><button data-act="anno" data-i="'+idx+'">批注修改</button><button data-act="regen" data-i="'+idx+'">重生成</button></div>');
+      var status=bub.querySelector('.status');
+      if(status) status.remove();
+      bub.insertAdjacentHTML('beforeend','<div class="ans"></div><span class="caret" aria-hidden="true"></span><div class="msg-act"><button data-act="copy" data-i="'+idx+'">复制</button><button data-act="anno" data-i="'+idx+'">批注修改</button><button data-act="regen" data-i="'+idx+'">重生成</button></div>');
       (bub.closest('.msg')||bub).classList.add('fresh');   /* 标记整条消息行：重渲染不会命中 */
       ans=bub.querySelector('.ans');
     }
@@ -2682,7 +2683,6 @@ function flush(){
     if(!bub.querySelector('.caret')) bub.insertAdjacentHTML('beforeend','<span class="caret"></span>');
   }
   if(last.th) patchThink(idx,last.th);
-  if(nearBottom()) chatEl.scrollTop=chatEl.scrollHeight;
 }
 function patchThink(idx,th){
   var row=document.querySelector('#chat .msg[data-i="'+idx+'"]');
@@ -2692,7 +2692,7 @@ function patchThink(idx,th){
   var tk=bub.querySelector('.think');
   if(!tk){
     bub.insertAdjacentHTML('afterbegin','<details class="think" open><summary></summary><div class="think-b"></div></details>');
-    (bub.closest('.msg')||bub).classList.add('fresh');
+    if(!bub.querySelector('.status')) (bub.closest('.msg')||bub).classList.add('fresh');
     tk=bub.querySelector('.think');
   }
   var tb=tk.querySelector('.think-b');
@@ -2819,7 +2819,7 @@ function send(){
   c.updated=Date.now();
   ta.value=''; autosize();
   save();
-  renderChat(); renderDrawer();
+  renderDrawer();
   reply(c);
 }
 
@@ -2840,25 +2840,13 @@ function reply(conv,previousReply){
   var previous=conv.msgs.slice().reverse().find(function(item){ return item.r==='me'; });
   var mode=Writing.intent(previous&&previous.writingMode,previous&&previous.c);
   var chapter=writingChapter(conv);
-  var message={r:'ai',c:'',stream:true,phase:'think',
+  var message={r:'ai',c:'',stream:true,phase:'构思中',
     writing:{kind:'pending',id:Writing.id(),target:writingTarget(chapter),replaces:previousReply&&previousReply.writing&&previousReply.writing.id}};
   conv.msgs.push(message);
   activeReply={conv:conv,message:message};
   pending=null; revealN=0; thinkReveal=0; revealT=0; thinkT=0;
   setGen(true);
-  renderChat();
-
-  var statusEl=null;
-  function showStatus(){
-    var box=$('chat');
-    var last=box.lastElementChild;
-    if(!last) return;
-    var bub=last.querySelector('.bub');
-    if(!bub) return;
-    bub.innerHTML='<div class="status"><span class="sq"></span><span id="__ph">构思中</span><span class="dots"><i></i><i></i><i></i></span></div>';
-    statusEl=$('__ph');
-  }
-  showStatus();
+  renderChat(true);
 
   /* 有密钥 → 真流式；否则 → 模拟流式 */
   if(S.apiKey){
@@ -2878,8 +2866,9 @@ function simReply(conv,last){
     if(!activeReply||activeReply.message!==last) return;
     if(i>=phases.length){ startWrite(); return; }
     var p=phases[i++];
+    last.phase=p[0];
     var el=$('__ph');
-    if(el) el.textContent=p[0];
+    if(el&&curConv()===conv) el.textContent=last.phase;
     setTimeout(next,p[1]);
   }
   setTimeout(next,200);
@@ -2937,7 +2926,9 @@ function realReply(conv,last,mode,chapter){
     return API.readChat(r,body.stream,function(delta){
       if(!activeReply||activeReply.message!==last||ctrl.signal.aborted) return;
       last.th=delta.reasoning_content;
-      if(delta.content){ pending=mode==='draft'?Writing.plain(delta.content):delta.content; scheduleFlush(); }
+      var text=mode==='draft'?Writing.plain(delta.content):delta.content;
+      if(text) pending=text;
+      if(text||last.th) scheduleFlush();
     });
   }).then(function(message){
     if(ctrl.signal.aborted) return;
@@ -3589,7 +3580,6 @@ window.addEventListener('orientationchange',resetViewport);
 document.addEventListener('focusin',function(e){
   if(!isEditable(e.target)) return;
   syncViewport(); setTimeout(syncViewport,120); setTimeout(syncViewport,320);
-  var c=$('chat'); if(c) setTimeout(function(){ c.scrollTop=c.scrollHeight; },180);
 });
 document.addEventListener('focusout',function(){
   setTimeout(syncViewport,60); setTimeout(syncViewport,280);
@@ -3650,9 +3640,6 @@ if(!S.motionOn) stage.style.transform='';
 /* 首屏视图 */
 showView('v-chat');
 
-/* 滚动监听 */
-chatEl.addEventListener('scroll',updateJump,{passive:true});
-updateJump();
 
 /* 键盘 ESC 关闭抽屉 / 弹层 */
 document.addEventListener('keydown',function(e){
@@ -4067,7 +4054,7 @@ window.TWSApiSettings({
 <script src="terminal-redesign.js?v=3.5.3"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
-<script src="js/tws-views.js?v=4.0.0&amp;rev=characters-documents"></script>
+<script src="js/tws-views.js?v=4.0.0&amp;rev=chat-follow"></script>
 <script src="js/tws-define.js?v=3.8.12&amp;rev=characters-documents"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8&amp;art=feature-entrance"></script>

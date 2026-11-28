@@ -1174,9 +1174,7 @@
     renderTree();
     if (chapterId === ui.chapterId) renderEditor();
     renderGoalChip();
-    var chat = $('chat'), top = chat && chat.scrollTop;
     window.__ENDF__.renderChat();
-    if (chat) chat.scrollTop = top;
   }
 
   function reviewWriting(conv, message, index, kind) {
