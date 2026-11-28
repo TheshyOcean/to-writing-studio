@@ -212,7 +212,7 @@
         '<form class="ac-form" novalidate>' +
           field('acName', '用户名', 'text', { ac: 'username', max: 16 }) +
           field('acPw', '密码', 'password', { ac: mode === 'login' ? 'current-password' : 'new-password', max: 200 }) +
-          (mode === 'register' ? field('acInv', '邀请码', 'text', { cls: 'ac-inv', max: 12 }) : '') +
+          (mode === 'register' ? field('acInv', '邀请码', 'text', { cls: 'ac-inv', max: 64 }) : '') +
           '<button type="submit" class="ac-go">' + (mode === 'login' ? '登录' : '创建账号') + I.arrow + '</button>' +
           '<p class="ac-msg" aria-live="polite"></p>' +
         '</form>' +
@@ -270,7 +270,7 @@
       if (mode === 'register' && pw.length < 8) { $('acPw').focus(); return say(msg, '密码至少 8 位'); }
       busy(btn, true); say(msg, '');
       var body = { name: name, password: pw, client_id: clientId() };
-      if (mode === 'register') body.invite = ($('acInv') || {}).value || '';
+      if (mode === 'register') body.invite = (($('acInv') || {}).value || '').trim();
       raw(mode === 'login' ? '/v1/login' : '/v1/register', { body: body }).then(function (j) {
         take(j);
         btn.classList.remove('ac-busy'); btn.classList.add('ac-done'); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
