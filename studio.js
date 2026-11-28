@@ -48,7 +48,7 @@ function luxModelLabel(){
   if(!lux) return S.model||'';
   return p.ds?LUX_DS_MODEL+' · 深思':(S.model||'')+' · 灵光';
 }
-function extraContext(chapter){
+function extraContext(chapter, splitWritingContext){
   var d=D(); if(!d) return '';
   var pid=d.chapterProject(chapter); if(!pid) return '';
   var out=[];
@@ -62,14 +62,16 @@ function extraContext(chapter){
       return '- '+c.name+'（'+(d.CARD_KINDS[c.kind]||'设定')+'）：'+(parts.join('，')||'（无描述）');
     }).join('\n'));
   }
-  /* 未回收的伏笔 */
-  var open=d.listThreads(pid).filter(function(t){ return t.status!=='done'; });
-  if(open.length) out.push('【尚未回收的伏笔】\n'+open.map(function(t){ return '- '+t.name+(t.note?'：'+t.note:''); }).join('\n'));
-  /* 当前章正文与上一章结尾 */
-  var chs=allChapters(pid), cur=chapter.id, ci=-1;
-  chs.forEach(function(c,i){ if(c.id===cur) ci=i; });
-  if(ci>0&&chs[ci-1].content){ out.push('【上一章「'+chs[ci-1].title+'」结尾】\n'+String(chs[ci-1].content).slice(-1800)); }
-  if(ci>=0&&chs[ci].content){ out.push('【当前章「'+chs[ci].title+'」已写正文（较长时只取最近部分）】\n'+String(chs[ci].content).slice(-8000)); }
+  if(!splitWritingContext){
+    /* 未回收的伏笔 */
+    var open=d.listThreads(pid).filter(function(t){ return t.status!=='done'; });
+    if(open.length) out.push('【尚未回收的伏笔】\n'+open.map(function(t){ return '- '+t.name+(t.note?'：'+t.note:''); }).join('\n'));
+    /* 当前章正文与上一章结尾 */
+    var chs=allChapters(pid), cur=chapter.id, ci=-1;
+    chs.forEach(function(c,i){ if(c.id===cur) ci=i; });
+    if(ci>0&&chs[ci-1].content){ out.push('【上一章「'+chs[ci-1].title+'」结尾】\n'+String(chs[ci-1].content).slice(-1800)); }
+    if(ci>=0&&chs[ci].content){ out.push('【当前章「'+chs[ci].title+'」已写正文（较长时只取最近部分）】\n'+String(chs[ci].content).slice(-8000)); }
+  }
   if(!out.length) return '';
   return '\n\n'+out.join('\n\n')+'\n\n（灵光模式已开启：请充分利用以上设定、伏笔与前文，先深入构思再动笔，篇幅可以更长、更完整。）';
 }
@@ -91,7 +93,7 @@ function patchBody(body){
 }
 window.TWSLux={
   on:function(){ return lux; },
-  extra:function(chapter){ return lux?extraContext(chapter):''; },
+  extra:function(chapter, splitWritingContext){ return lux?extraContext(chapter, splitWritingContext):''; },
   patch:patchBody
 };
 

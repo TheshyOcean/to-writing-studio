@@ -12,6 +12,10 @@
   var MIN_SUM_WORDS = 300;           // 少于这么多字的章节不写摘要
   var SUM_BUDGET = 5000;             // 前情提要最多占多少字
   var SUM_FULL = 3500;               // 其中这么多字以内的摘要原样带上，更早的只留开头
+  var RECENT_END = 2200;
+  var RECENT_EXCERPT = 3900;
+  var PRECEDING_EXCERPT = 960;
+  var summaryCopies = new WeakMap();
 
   /* ---------------- 小工具 ---------------- */
   function D() { return T.data; }
@@ -150,12 +154,23 @@
      ② 长篇记忆：章节摘要
      ============================================================ */
   function memOn() { return lsGet(MEM_KEY) !== '0'; }
+  function fingerprint(chapter) {
+    var text = String(chapter.content || '');
+    var cached = summaryCopies.get(chapter);
+    if (cached && cached.text === text) return cached.id;
+    var hash = 2166136261;
+    for (var i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    var id = text.length + ':' + (hash >>> 0).toString(36);
+    summaryCopies.set(chapter, { text: text, id: id });
+    return id;
+  }
   function sumState(c) {
     var w = c.words || 0, sm = c.sum;
-    if (sm && sm.text) {
+    if (sm && String(sm.text || '').trim()) {
       if (sm.src === 'manual') return 'ok';
+      if (sm.source) return sm.source === fingerprint(c) ? 'ok' : 'stale';
       var diff = Math.abs(w - (sm.w || 0));
-      return diff > Math.max(300, (sm.w || 0) * 0.25) ? 'stale' : 'ok';
+      return (sm.at && c.updated > sm.at) || diff > Math.max(300, (sm.w || 0) * 0.25) ? 'stale' : 'ok';
     }
     return w < MIN_SUM_WORDS ? 'short' : 'none';
   }
@@ -173,15 +188,21 @@
   function summarize(ch) {
     var s = S();
     if (!s || !s.apiKey) return Promise.reject(new Error('NO_KEY'));
-    var text = String(ch.content || '');
+    var original = String(ch.content || ''), oldSummary = ch.sum, source = fingerprint(ch);
+    var text = original;
     if (text.length > 12000) text = text.slice(0, 6000) + '\n……（中间略）……\n' + text.slice(-6000);
     var words = ch.words || 0;
     return request(SUM_SYS, '《' + ch.title + '》\n\n' + text).then(function (out) {
       out = String(out || '').replace(/```[\s\S]*?```/g, '').replace(/^\s*(概括|摘要|前情提要)[:：]\s*/, '').replace(/\s*\n+\s*/g, ' ').trim().slice(0, 420);
       if (out.length < 20) throw new Error('模型没有给出摘要');
-      var c = D().getChapter(ch.id); if (!c) return '';
-      c.sum = { text: out, w: words, at: Date.now(), src: 'ai' };
-      D().save();
+      var c = D().getChapter(ch.id);
+      if (!c || String(c.content || '') !== original || c.sum !== oldSummary) return '';
+      c.sum = { text: out, w: words, at: Date.now(), src: 'ai', source: source };
+      if (!D().save()) {
+        if (oldSummary) c.sum = oldSummary;
+        else delete c.sum;
+        throw new Error('摘要未保存，浏览器存储不可写');
+      }
       return out;
     });
   }
@@ -191,12 +212,16 @@
     if (!s || !d || !memOn() || sumBusy || s.gen || !s.apiKey || Date.now() < sumPause) return;
     var pid = d.D.activeProject; if (!pid) return;
     var cur = chapterOfConv(curConv()), now = Date.now();
-    var todo = allChapters(pid).filter(function (c) {
+    var chs = allChapters(pid);
+    var index = chs.indexOf(cur);
+    var priority = index < 0 ? chs.slice().reverse() :
+      chs.slice(0, index).reverse().concat(chs.slice(index));
+    var todo = priority.find(function (c) {
       var st = sumState(c);
       if (st !== 'none' && st !== 'stale') return false;
-      if (cur && c.id === cur.id && c.status !== 'final') return false;   // 正在写的这章先不概括，写完换章再说
+      if (!String(c.content || '').trim() || (cur && c.id === cur.id && c.status !== 'final')) return false;
       return !(sumFail[c.id] && now - sumFail[c.id] < 10 * 60 * 1000);
-    })[0];
+    });
     if (!todo) return;
     sumBusy = true;
     summarize(todo).catch(function (e) {
@@ -205,39 +230,114 @@
     }).then(function () { sumBusy = false; refreshCfg(); });
   }
 
-  /* 拼进提示词的「前情提要」；desktop.html / mobile.html 的 buildMessages 会调用 */
-  function memPrompt(chapter) {
+  function titled(chapter) { return String(chapter.title || '未命名章节').slice(0, 96); }
+  function excerpt(text, limit, names) {
+    if (text.length <= limit) return text;
+    var endingSize = Math.floor(limit * .6);
+    var endingStart = text.length - endingSize;
+    var leadSize = Math.floor(limit * .18);
+    var parts = [text.slice(0, leadSize)];
+    var last = leadSize;
+    var picks = names.map(function (name) { return text.indexOf(name, leadSize + 100); })
+      .filter(function (offset) { return offset > 0 && offset < endingStart - 100; })
+      .sort(function (a, b) { return a - b; });
+    var sliceSize = Math.floor((limit - endingSize - leadSize - 36) / 2);
+    picks.some(function (offset) {
+      var start = Math.max(last + 40, offset - Math.floor(sliceSize / 3));
+      if (start > offset || start + sliceSize > endingStart) return false;
+      parts.push(text.slice(start, start + sliceSize));
+      last = start + sliceSize;
+      return parts.length === 3;
+    });
+    parts.push(text.slice(endingStart));
+    return parts.join('\n［节选］\n');
+  }
+
+  /* 从书稿及已记录的事实重建跨章上下文，摘要暂时缺席也能继续写。 */
+  function memPrompt(chapter, options) {
     var d = D(); if (!d || !memOn()) return '';
     var cur = chapter || chapterOfConv(curConv()), pid = cur && d.chapterProject(cur);
     if (!pid) return '';
+    options = options || {};
     var chs = allChapters(pid);
-    var ci = -1; chs.forEach(function (c, i) { if (c.id === cur.id) ci = i; });
-    if (ci <= 0) return '';
-    var used = 0, lines = [], skipped = 0;
-    for (var i = ci - 1; i >= 0; i--) {
-      var c = chs[i], t = c.sum && c.sum.text;
-      if (!t) continue;
-      if (used >= SUM_BUDGET) { skipped++; continue; }
-      if (used >= SUM_FULL && t.length > 90) t = t.slice(0, 88) + '…';
-      used += t.length;
-      lines.unshift('第 ' + (i + 1) + ' 章「' + c.title + '」：' + t);
+    var index = chs.findIndex(function (c) { return c.id === cur.id; });
+    if (index < 0) return '';
+
+    var previous = chs.slice(0, index);
+    var recent = previous.filter(function (c) { return String(c.content || '').trim(); }).slice(-2);
+    var latest = recent[recent.length - 1];
+    var currentText = String(cur.content || '');
+    var recentText = latest ? String(latest.content || '').trim() : '';
+    var focus = (String(options.request || '').slice(0, 1200) + '\n' + currentText.slice(-2400) + '\n' +
+      (latest ? titled(latest) + '\n' + recentText.slice(0, 600) + recentText.slice(-RECENT_END) : '')).toLowerCase();
+    var names = [];
+    if (options.draft && d.listCards) d.listCards(pid, 'character').forEach(function (card) {
+      if (!card.on && !options.lux) return;
+      [card.name].concat(card.aliases || []).forEach(function (value) {
+        var name = String(value || '').trim();
+        if (name.length >= 2 && name.length <= 48 && focus.includes(name.toLowerCase()) && !names.includes(name)) names.push(name);
+      });
+    });
+
+    var lines = [], summarySize = 0;
+    for (var i = previous.length - 1; i >= 0 && summarySize < SUM_BUDGET; i--) {
+      var c = previous[i];
+      if (sumState(c) !== 'ok' || !c.sum) continue;
+      var label = '第 ' + (i + 1) + ' 章「' + titled(c) + '」';
+      var budget = Math.min(SUM_BUDGET - summarySize - label.length - 5, summarySize < SUM_FULL ? 600 : 90);
+      if (budget <= 0) break;
+      var t = String(c.sum.text).trim();
+      var text = t.length <= budget ? t : t.slice(0, budget - 1) + '…';
+      lines.unshift(label + '：' + text);
+      summarySize += label.length + text.length + 5;
     }
-    var out = '';
-    if (lines.length) {
-      out += '\n\n【前情提要】下面是当前这章之前各章的摘要，按先后顺序排列' + (skipped ? '（更早的 ' + skipped + ' 章从略）' : '') +
-        '。续写时人物、事件、时间都要和它们对得上，不要重写已经发生过的情节：\n' + lines.join('\n');
+    var out = [];
+    if (lines.length) out.push('【前情提要】按时间顺序列出的有效章节摘要。\n' + lines.join('\n'));
+    recent.forEach(function (c) {
+      var text = String(c.content || '').trim();
+      var summarized = c.sum && sumState(c) === 'ok';
+      if (c !== latest && summarized) return;
+      if (c === latest && options.skipLatestEnding && summarized && c === previous[previous.length - 1]) return;
+      var limit = c === latest ? RECENT_EXCERPT : PRECEDING_EXCERPT;
+      var source = summarized ? text.slice(-RECENT_END) : excerpt(text, limit, names.slice(0, 10));
+      out.push('【' + (c === latest ? '最近一章「' : '较早一章「') + titled(c) +
+        (summarized ? '」正文结尾】' : '」书稿节选】') + '\n' + JSON.stringify(source));
+    });
+
+    if (options.draft) {
+      var ranks = new Map();
+      chs.forEach(function (c, i) { ranks.set(c.id, i); });
+      function rank(id) { return ranks.has(id) ? ranks.get(id) : -1; }
+      function matches(value) {
+        var text = String(value || '').trim().toLowerCase();
+        return text.length >= 2 && text.length <= 80 && focus.includes(text);
+      }
+      var events = d.listEvents(pid).filter(function (item) {
+        var position = rank(item.chapterId);
+        return position >= 0 && position <= index && item.what &&
+          (position >= index - 2 || matches(item.who));
+      }).sort(function (a, b) { return rank(b.chapterId) - rank(a.chapterId) || b.created - a.created; })
+        .slice(0, 6).reverse().map(function (item) {
+          return [item.whenLabel, item.who, item.what].filter(Boolean).join(' · ').slice(0, 220);
+        });
+      if (events.length) out.push('【已记录的时间线与人物动向】\n- ' + events.join('\n- '));
+      var threads = d.listThreads(pid).filter(function (item) {
+        var position = rank(item.plantChapter);
+        return item.status === 'open' && item.name &&
+          (!item.plantChapter || (position >= 0 && position <= index));
+      }).sort(function (a, b) {
+        return Number(matches(b.name)) - Number(matches(a.name)) ||
+          rank(b.plantChapter) - rank(a.plantChapter) || b.created - a.created;
+      }).slice(0, options.lux ? 10 : 5).map(function (item) {
+        return (item.name + (item.note ? '：' + item.note : '')).slice(0, 250);
+      });
+      if (threads.length) out.push('【可承接的未回收伏笔】按本轮情节需要选用，保持原定揭晓时机。\n- ' + threads.join('\n- '));
     }
-    /* 新开的一章：把上一章的结尾带上，方便接着写（灵光模式自己会带，不重复） */
-    var lux = false; try { lux = !!(window.TWSLux && window.TWSLux.on()); } catch (e) {}
-    var prev = chs[ci - 1];
-    if (!lux && prev && prev.content && (cur.words || 0) < 200) {
-      out += '\n\n【上一章「' + prev.title + '」的结尾】\n' + String(prev.content).slice(-600);
-    }
-    return out;
+    return out.length ? '\n\n' + out.join('\n\n') : '';
   }
 
   /* ---------------- 摘要面板 ---------------- */
-  var STATE_NAME = { ok: '', stale: '正文改动较大，摘要可能过期', none: '还没有摘要', short: '不到 ' + MIN_SUM_WORDS + ' 字，暂不概括' };
+  var STATE_NAME = { ok: '', stale: '正文已更新，摘要待重新生成', none: '还没有摘要', short: '不到 ' + MIN_SUM_WORDS + ' 字，暂不概括' };
   function openPanel() {
     var d = D(), pid = d && d.D.activeProject;
     if (!pid) { toast('先建一部作品'); return; }
@@ -259,7 +359,7 @@
     wrap.innerHTML =
       '<div class="tws-modal">' +
         '<div class="tws-modal-h"><span class="sq"></span><b>章节摘要</b><button class="tws-x" data-close>✕</button></div>' +
-        '<div class="tws-modal-b"><p class="fl-mem-tip">续写某一章时，它前面各章的摘要会一起发给 AI。摘要可以直接改，改过的不会被自动覆盖。</p><div class="fl-mem-list">' + rows() + '</div></div>' +
+        '<div class="tws-modal-b"><p class="fl-mem-tip">续写会带上有效的前情摘要和最近的书稿。摘要缺失或过期时，先使用已保存的正文。手写摘要会保留。</p><div class="fl-mem-list">' + rows() + '</div></div>' +
         '<div class="tws-modal-f"><button class="tws-btn" data-all>生成全部缺少的</button><button class="tws-btn primary" data-close>完成</button></div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -322,7 +422,7 @@
     var box = document.createElement('div');
     box.innerHTML =
       '<div class="st-luxrow br-cfg"><div class="k"><b>长篇记忆 <span class="lat" style="font-size:15px;color:var(--mut)">Memoria</span></b>' +
-        '<span>每章写完后自动写一段摘要，续写时带上前面各章的摘要，AI 就记得前面发生过什么。每章会额外用少量 Token。</span>' +
+        '<span>续写时带上最近的书稿、已有摘要和相关伏笔。章节摘要在后台生成，会额外使用少量 Token。</span>' +
         '<div class="br-seg" id="flMem"><button type="button" data-v="1">开启</button><button type="button" data-v="0">关闭</button><button type="button" id="flMemOpen">查看摘要</button></div>' +
         '<span class="br-desc" id="flMemCount"></span></div></div>';
     while (box.firstChild) sec.appendChild(box.firstChild);

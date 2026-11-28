@@ -2169,7 +2169,7 @@ html.kb-open .chat{padding-bottom:2px;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="js/tws-writing.js?v=4.0.0"></script>
+<script src="js/tws-writing.js?v=4.0.0&amp;rev=chapter-continuity"></script>
 <script src="js/tws-api.js?v=4.0.0"></script>
 <script src="js/tws-api-settings.js?v=3.8.14"></script>
 <script src="js/tws-chat-scroll.js?rev=chat-follow"></script>
@@ -2753,7 +2753,9 @@ function buildMessages(conv, mode, chapter){
   /* v3：当前智能体的提示词真正注入（原来"智能体"只是个标签，对输出零影响） */
   var ag=activeAgent();
   if(ag&&ag.prompt) sys+='\n\n当前智能体（'+ag.name+'）：\n'+ag.prompt;
-  var onSkills=S.skills.filter(function(s){return s.on;});
+  var onSkills=S.skills.filter(function(s){
+    return s.on&&!(mode==='draft'&&chapter&&s.id==='s1'&&s.name==='中文技术文档写作');
+  });
   if(onSkills.length){
     sys+='\n\n当前启用技能：\n'+onSkills.map(function(s){return '· '+s.name+'：'+s.prompt;}).join('\n');
   }
@@ -2783,11 +2785,17 @@ function buildMessages(conv, mode, chapter){
         '7. 一次最多 4 条指令，不要一口气全塞进去。';
     }
   }catch(e){}
-  /* 灵光模式：带上全部设定、未回收伏笔与更多前文（studio.js） */
   if(chapter){
-    try{ if(window.TWSLux&&window.TWSLux.on()) sys+=window.TWSLux.extra(chapter); }catch(e){}
-    try{ if(window.TWS&&window.TWS.memory) sys+=window.TWS.memory.prompt(chapter); }catch(e){}
-    sys+='\n\n'+Writing.chapterContext(chapter,4000);
+    var tws=window.TWS||{}, lux=window.TWSLux&&window.TWSLux.on();
+    var draftMemory=mode==='draft'&&tws.flow&&tws.flow.memOn();
+    var latestUser=conv.msgs.slice().reverse().find(function(item){ return item.r==='me'; });
+    try{ if(lux) sys+=window.TWSLux.extra(chapter,draftMemory); }catch(e){}
+    try{
+      if(tws.memory) sys+=tws.memory.prompt(chapter,{
+        draft:mode==='draft', lux:lux, request:latestUser&&latestUser.c, skipLatestEnding:lux&&!draftMemory
+      });
+    }catch(e){}
+    sys+='\n\n'+Writing.chapterContext(chapter,lux&&draftMemory?8000:4000);
   }
   sys+='\n\n'+Writing.instruction(mode);
   msgs.push({role:'system',content:sys});
@@ -2815,7 +2823,7 @@ function send(){
   var text=ta.value.trim();
   if(!text) return;
   var c=ensureConv();
-  c.msgs.push({r:'me',c:text,t:Date.now(),writingMode:Writing.intent(currentWritingMode,text)});
+  c.msgs.push({r:'me',c:text,t:Date.now(),writingMode:Writing.intent(currentWritingMode,text,writingChapter(c))});
   c.updated=Date.now();
   ta.value=''; autosize();
   save();
@@ -2838,8 +2846,9 @@ function stopGen(){
 
 function reply(conv,previousReply){
   var previous=conv.msgs.slice().reverse().find(function(item){ return item.r==='me'; });
-  var mode=Writing.intent(previous&&previous.writingMode,previous&&previous.c);
   var chapter=writingChapter(conv);
+  var mode=Writing.intent(previous&&previous.writingMode,previous&&previous.c,chapter);
+  if(chapter&&mode==='draft'&&window.TWS&&window.TWS.flushSave) window.TWS.flushSave();
   var message={r:'ai',c:'',stream:true,phase:'构思中',
     writing:{kind:'pending',id:Writing.id(),target:writingTarget(chapter),replaces:previousReply&&previousReply.writing&&previousReply.writing.id}};
   conv.msgs.push(message);
@@ -4054,14 +4063,14 @@ window.TWSApiSettings({
 <script src="terminal-redesign.js?v=3.5.3"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
-<script src="js/tws-views.js?v=4.0.0&amp;rev=chat-follow"></script>
+<script src="js/tws-views.js?v=4.0.0&amp;rev=chapter-continuity"></script>
 <script src="js/tws-define.js?v=3.8.12&amp;rev=characters-documents"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8&amp;art=feature-entrance"></script>
 <script src="js/tws-fun.js?v=3.8.13&amp;art=feature-entrance"></script>
 <script src="js/tws-persona.js?v=3.8.8&amp;rev=characters-documents"></script>
 <script src="js/tws-backup.js?v=3.8.14"></script>
-<script src="js/tws-flow.js?v=4.0.0"></script>
+<script src="js/tws-flow.js?v=4.0.0&amp;rev=chapter-continuity"></script>
 <script src="js/tws-search.js?v=3.8.8"></script>
 <script src="js/tws-kit.js?v=4.0.0&amp;rev=characters-documents"></script>
 <script src="js/tws-io.js?v=3.5.0&amp;rev=characters-documents"></script>
@@ -4074,6 +4083,6 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=4.0.2&amp;ui=welcome&amp;art=studio"></script>
+<script src="studio.js?v=4.0.2&amp;ui=welcome&amp;art=studio&amp;rev=chapter-continuity"></script>
 </body>
 </html>

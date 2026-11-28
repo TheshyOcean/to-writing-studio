@@ -291,6 +291,7 @@
         onOk: function (w) {
           var n = w.querySelector('#mCh').value.trim();
           if (!n) { toast('请填章节标题'); return false; }
+          flushSave();
           var c = D.addChapter(w.querySelector('#mVol').value, n);
           ui.chapterId = c.id;
           renderTree(); toast('已创建');
@@ -355,10 +356,11 @@
           '</span>' +
         '</div>' +
       '</div>' +
-      '<textarea class="tws-content" id="twsContent" spellcheck="false" placeholder="从这里开始写……"></textarea>';
+      '<textarea class="tws-content" id="twsContent" data-chapter-id="' + esc(c.id) + '" spellcheck="false" placeholder="从这里开始写……"></textarea>';
 
     var ta = $('twsContent');
     ta.value = c.content || '';
+    ta.savedValue = ta.value;
     autosize(ta);
 
     ta.addEventListener('input', function () {
@@ -411,10 +413,11 @@
   function flushSave() {
     clearTimeout(ui.saveTimer); ui.saveTimer = null;
     var ta = $('twsContent');
-    if (!ta || !ui.chapterId) return;
-    var c = D.getChapter(ui.chapterId);
-    if (!c || c.content === ta.value) return;
-    D.saveChapterContent(ui.chapterId, ta.value, '编辑前');
+    if (!ta || ta.value === ta.savedValue) return;
+    var c = D.getChapter(ta.dataset.chapterId);
+    if (!c) return;
+    if (c.content !== ta.value) D.saveChapterContent(c.id, ta.value, '编辑前');
+    ta.savedValue = ta.value;
     var w = $('twsWords');
     if (w) w.textContent = (c.words || 0) + ' 字';
     renderGoalChip();
