@@ -33,7 +33,7 @@
     var trashN = pid ? d.listTrash(pid).length : 0;
     var items = [
       ['导入与整理'],
-      ['import', '导入书稿', '.txt / .docx / .md，自动切章', function () { T.io && T.io.openImport(); }],
+      ['import', '导入文档', 'DOCX / PDF / TXT / Markdown，导入前预览分章', function () { T.io && T.io.openImport(); }],
       ['trash', '回收站' + (trashN ? '（' + trashN + '）' : ''), '删掉的卷和章，30 天内可恢复', openTrash],
       ['move', '移动本章', '换个位置，或挪到别的卷', function () { openMove(T.currentChapter()); }],
       ['写的时候'],

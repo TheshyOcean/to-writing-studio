@@ -85,6 +85,7 @@
         '<span class="sec-right">' +
           '<button type="button" class="tws-ib tws-head-goal" id="twsGoalChip" aria-label="今日写作进度" data-tip="今日写作进度"></button>' +
           '<button type="button" class="tws-ib" id="twsBtnKit" aria-label="工具" data-tip="工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.2a4.1 4.1 0 0 0-5.1 5.1l-5.8 5.8a2 2 0 0 0 2.8 2.8l5.8-5.8a4.1 4.1 0 0 0 5.1-5.1l-2.6 2.1-2-2z"/></svg></button>' +
+          '<button type="button" class="tws-ib tws-import-button" id="twsBtnImportDocument" aria-label="导入文档" data-tip="导入 DOCX、PDF、TXT 或 Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 16.5v2A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg><span>导入</span></button>' +
           '<button type="button" class="tws-ib" id="twsBtnExport" aria-label="导出" data-tip="导出书稿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 16.5v2A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg></button>' +
           '<button type="button" class="tws-ib" id="twsBtnNewCh" aria-label="新建章节" data-tip="新建章节"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H6.7A1.7 1.7 0 0 0 5 5.2v13.6a1.7 1.7 0 0 0 1.7 1.7h10.6a1.7 1.7 0 0 0 1.7-1.7V9z"/><path d="M13 3.5v5.8h6M9 15h6M12 12v6"/></svg></button>' +
         '</span>' +
@@ -135,11 +136,12 @@
       box.innerHTML =
         '<div class="tws-empty">' +
           '<b>还没有作品</b>' +
-          '<p>先建一本，之后按「卷 → 章」组织内容。</p>' +
-          '<button class="tws-btn primary" id="twsCreateProj">新建作品</button>' +
+          '<p>新建作品，或导入已有的 DOCX、PDF、TXT 或 Markdown 文档。</p>' +
+          '<div class="tws-empty-import-actions"><button class="tws-btn primary" id="twsCreateProj">新建作品</button>' +
+          '<button class="tws-btn" id="twsImportFirst">导入文档</button></div>' +
         '</div>';
-      var b = $('twsCreateProj');
-      if (b) b.addEventListener('click', promptNewProject);
+      $('twsCreateProj').addEventListener('click', promptNewProject);
+      $('twsImportFirst').addEventListener('click', openDocumentImport);
       renderEditor();
       return;
     }
@@ -192,6 +194,8 @@
     box.addEventListener('click', onTreeClick);
     renderEditor();
   }
+
+  function openDocumentImport() { if (T.io) T.io.openImport(); }
 
   function onTreeClick(e) {
     var t = e.target;
@@ -1636,6 +1640,7 @@
       var vols = D.listVolumes(pid2);
       promptNewChapter(vols[0] && vols[0].id);
     });
+    $('twsBtnImportDocument').addEventListener('click', openDocumentImport);
     $('twsBtnExport').addEventListener('click', function () {
       // 长按/右键走 txt，点击走 docx 面板
       openExport();

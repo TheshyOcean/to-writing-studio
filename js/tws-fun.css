@@ -102,20 +102,37 @@ textarea.fn-fld{height:auto;min-height:38px;padding:8px 12px;resize:none;line-he
 .pz-x{width:32px;height:32px;border-radius:16px;font-size:20px;color:var(--mut);background:none;border:0;cursor:pointer}
 .pz-x:hover{background:var(--soft)}
 .pz-body{flex:1;min-height:0;overflow:auto}
-.pz-start{max-width:680px;margin:0 auto;padding:44px 28px 60px;display:flex;flex-direction:column;gap:16px}
-.pz-eye{font-family:var(--zh);font-size:12px;letter-spacing:.38em;color:var(--zhu)}
-.pz-eye .lat{font-family:var(--disp);font-style:italic;letter-spacing:.06em;font-size:15px;color:var(--mut)}
-.pz-start h2,.pr-top h2{margin:0;font-family:var(--zh);font-size:30px;font-weight:500;letter-spacing:.18em;color:var(--fg)}
-.pz-start p{margin:0;font-family:var(--zh);font-size:14px;line-height:1.9;color:var(--fg2)}
+.pz-start{max-width:900px;margin:0 auto;padding:clamp(22px,4vh,48px) clamp(16px,4vw,36px) 52px;display:grid;gap:clamp(18px,3vh,28px)}
+.pz-intro{display:grid;gap:9px}
+.pz-eye{font-size:12.5px;letter-spacing:.08em;color:var(--ink);overflow-wrap:anywhere}
+.pz-start h2,.pr-top h2{margin:0;font-family:var(--zh);font-size:clamp(25px,3vw,34px);font-weight:500;letter-spacing:.04em;color:var(--fg)}
+.pz-start p{margin:0;font-family:var(--zh);font-size:14px;line-height:1.7;color:var(--fg2)}
 .pz-l{font-family:var(--zh);font-size:12.5px;color:var(--mut)}
 .pz-note{font-size:13px!important;color:var(--mut)!important}
-.pz-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.pz-role{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;transition:border-color .3s,transform .4s var(--ez)}
-button.pz-role:hover{border-color:var(--zhu);transform:translateY(-2px)}
-.pz-role b{font-family:var(--zh);font-size:15px;font-weight:600;color:var(--fg)}
-.pz-role span{font-family:var(--zh);font-size:12.5px;color:var(--mut);line-height:1.6}
-.pz-new{border-style:dashed;cursor:default}
-.pz-new .fn-fld{height:34px;font-size:13px}
+.pz-section-title{margin:0 0 11px;color:var(--fg);font-size:14px;font-weight:600}
+.pz-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.pz-option{padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pz-option summary{padding:10px 0;color:var(--fg2);font-size:13px;line-height:1.4;cursor:pointer}
+.pz-option summary span{margin-left:6px;color:var(--mut);font-size:11.5px}
+.pz-option summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pz-option label{display:block;margin:3px 0 6px}
+.pz-option input{display:block;width:100%}
+.pz-option>#pzScene,.pz-new-form{margin-bottom:14px}
+.pz-new-form{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-width:470px}
+#pzStage .pz-new-form #pzNewGo{justify-self:start;margin-top:7px!important}
+.pz-role-portrait{display:block;width:58px;height:64px;border-radius:9px;overflow:hidden}
+.pz-role-copy{min-width:0;display:grid;gap:3px;text-align:left;overflow-wrap:anywhere}
+.pz-role-copy b{font-size:16px;font-weight:600;line-height:1.28;color:var(--fg)}
+.pz-role-copy span,.pz-role-copy small{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:13px;line-height:1.45;color:var(--fg2);
+}
+.pz-role-copy small{color:var(--mut);font-size:12px;-webkit-line-clamp:1}
+.pz-role-arrow{align-self:start;color:var(--mut);font-size:15px;transition:transform .25s var(--ez),color .2s}
+.pz-role:is(:hover,:focus-visible) .pz-role-arrow{color:var(--ink);transform:translate(2px,-2px)}
+.pz-role-portrait>svg{display:block;width:100%;height:100%}
+@media(max-width:440px){.pz-role-portrait{width:50px;height:56px}}
+@media(prefers-reduced-motion:reduce){.pz-role-arrow{transition:none;transform:none!important}}
 .pz-spare{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:16px}
 .pz-spare button{text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;font-family:var(--zh);cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .pz-spare b{font-size:13px;font-weight:600;color:var(--fg)}
@@ -225,11 +242,17 @@ button.pz-role:hover{border-color:var(--zhu);transform:translateY(-2px)}
 /* 正式版里有通用按钮样式（自动外边距、竖排），入戏里统一复位 */
 #pzStage button{margin:0!important}
 #pzStage button.pz-pick{display:inline-flex!important;flex-direction:row!important;align-items:center!important}
-#pzStage .pz-role{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
-/* 选角卡是 button，会被通用按钮规则改成胶囊形；还原成圆角卡片 */
-#pzStage .pz-role{border-radius:18px!important;width:auto!important;height:auto!important;min-height:0!important;padding:14px!important;text-align:left!important;justify-content:flex-start!important;white-space:normal!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important}
-#pzStage button.pz-role:hover{border-color:var(--zhu)!important}
-#pzStage .pz-new{border-style:dashed!important}
+#pzStage button.pz-role{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) 17px;align-items:center!important;
+  gap:12px!important;width:100%!important;height:auto!important;min-height:82px!important;padding:10px 12px!important;
+  border-radius:13px!important;white-space:normal!important;text-align:left!important;
+  background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;
+  transition:border-color .25s var(--ez),background .25s var(--ez);
+}
+#pzStage button.pz-role:hover{
+  border-color:var(--line2)!important;background:color-mix(in srgb,var(--card) 84%,var(--soft))!important;
+}
+#pzStage button.pz-role:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 #pzStage [hidden]{display:none!important}
 #pzStage .pr-out .seg button,#pzStage .fn-btn{white-space:nowrap!important;flex:none!important;width:auto!important}
 

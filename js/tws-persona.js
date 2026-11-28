@@ -74,8 +74,12 @@
     $('pzEnd').addEventListener('click', distill);
     $('pzBody').addEventListener('click', function (e) {
       var r = e.target.closest('[data-role]'); if (r) { start(r.dataset.role); return; }
-      var n = e.target.closest('#pzNewGo'); if (n) { start($('pzNewName').value.trim() || '外乡人', true, $('pzNewWho').value.trim()); return; }
       var sp = e.target.closest('[data-spare]'); if (sp) { var it = spare()[+sp.dataset.spare]; if (it && navigator.clipboard) navigator.clipboard.writeText(it.t).then(function () { F.toast('已复制这段素材'); }); }
+    });
+    $('pzBody').addEventListener('submit', function (e) {
+      if (e.target.id !== 'pzNewRole') return;
+      e.preventDefault();
+      start($('pzNewName').value.trim() || '外乡人', true, $('pzNewWho').value.trim());
     });
     return el;
   }
@@ -97,18 +101,46 @@
 
   /* ---------------- 选角 ---------------- */
   function spare() { var m = F.store.my(); return m.spare || (m.spare = []); }
+  function identity(c) {
+    return T.define && T.define.identityPortrait ? T.define.identityPortrait(c) : F.portrait(c.name);
+  }
+  function playerPortrait(name) { return identity(card(name) || { name: name }); }
+  function roleCard(c) {
+    var role = String((c.attrs || {})['身份'] || '').trim();
+    var bio = String(c.body || '').trim().replace(/\s+/g, ' ');
+    var subtitle = role || bio || '还没有角色简介';
+    return '<button type="button" class="pz-role" data-role="' + esc(c.name) + '">' +
+      '<span class="pz-role-portrait">' + identity(c) + '</span>' +
+      '<span class="pz-role-copy"><b>' + esc(c.name) + '</b><span>' + esc(subtitle) + '</span>' +
+      (role && bio && bio !== role ? '<small>' + esc(bio) + '</small>' : '') + '</span>' +
+      '<span class="pz-role-arrow" aria-hidden="true">↗</span></button>';
+  }
   function pick() {
     var cs = D.listCards(pid(), 'character');
-    body().innerHTML = '<div class="pz-start"><div class="pz-eye">入戏 <span class="lat">Persona</span></div><h2>这一场，你是谁？</h2>' +
-      '<p>选一个角色进入《' + esc(F.bookName()) + '》。你对谁说话，谁就用自己的口吻回你；旁白只在你需要时推进。演完点「结束并提纯」，挑出精华再决定写到哪里——入戏的内容不会直接进书稿。</p>' +
-      '<label class="pz-l" for="pzScene">这一场从哪里开始（可不填，默认接着当前章节）</label><input class="fn-fld" id="pzScene" placeholder="例如：深夜，灯塔顶层，雨很大" autocomplete="off">' +
-      '<div class="pz-roles">' + cs.map(function (c) {
-        return '<button type="button" class="pz-role" data-role="' + esc(c.name) + '"><div class="fn-por">' + F.portrait(c.name) + '</div><b>' + esc(c.name) + '</b><span>' + esc(((c.attrs || {})['身份'] || String(c.body || '').slice(0, 30)) || '设定库里的人物') + '</span></button>';
-      }).join('') +
-      '<div class="pz-role pz-new"><b>＋ 新角色</b><label class="fn-sr" for="pzNewName">新角色名字</label><input class="fn-fld" id="pzNewName" placeholder="名字，例如：外乡人" autocomplete="off"><label class="fn-sr" for="pzNewWho">一句话身份</label><input class="fn-fld" id="pzNewWho" placeholder="一句话身份（可不填）" autocomplete="off"><button type="button" class="fn-btn on" id="pzNewGo">用这个身份入戏</button></div>' +
-      '</div>' + (cs.length ? '' : '<p class="pz-note">设定库里还没有人物，可以先用「新角色」入戏。</p>') +
-      (spare().length ? '<div class="pz-spare"><div class="pz-l">备用素材（点一下复制）</div>' + spare().slice(-6).reverse().map(function (x, i) { var idx = spare().length - 1 - i; return '<button type="button" data-spare="' + idx + '"><b>' + esc(x.title) + '</b><span>' + esc(x.t.slice(0, 60)) + '…</span></button>'; }).join('') + '</div>' : '') +
+    var saved = spare();
+    body().innerHTML = '<div class="pz-start">' +
+      '<header class="pz-intro"><span class="pz-eye">《' + esc(F.bookName()) + '》</span><h2>这一场，你是谁？</h2>' +
+      '<p>选一个角色进入故事。你来决定怎么行动，旁白和其他角色会接住你的选择。</p></header>' +
+      '<details class="pz-option"><summary>设置开场 <span>可选</span></summary>' +
+      '<label class="pz-l" for="pzScene">这一场从哪里开始？留空就接着当前章节。</label>' +
+      '<input class="fn-fld" id="pzScene" placeholder="例如：深夜，灯塔顶层，雨很大" autocomplete="off"></details>' +
+      (cs.length ? '<section aria-labelledby="pzRoleTitle"><h3 id="pzRoleTitle" class="pz-section-title">选择角色</h3><div class="pz-roles">' +
+        cs.map(roleCard).join('') + '</div></section>' : '<p class="pz-note">设定库里还没有人物，可以先用临时角色入戏。</p>') +
+      '<details class="pz-option pz-new"' + (cs.length ? '' : ' open') + '><summary>创建临时角色</summary>' +
+      '<form class="pz-new-form" id="pzNewRole"><label class="pz-l" for="pzNewName">角色名字</label>' +
+      '<input class="fn-fld" id="pzNewName" placeholder="例如：外乡人" autocomplete="off">' +
+      '<label class="pz-l" for="pzNewWho">角色身份（可选）</label>' +
+      '<input class="fn-fld" id="pzNewWho" placeholder="一句话身份" autocomplete="off">' +
+      '<button class="fn-btn on" type="submit" id="pzNewGo">用这个身份入戏</button></form></details>' +
+      (saved.length ? '<div class="pz-spare"><div class="pz-l">备用素材（点一下复制）</div>' + saved.slice(-6).reverse().map(function (x, i) { var idx = saved.length - 1 - i; return '<button type="button" data-spare="' + idx + '"><b>' + esc(x.title) + '</b><span>' + esc(x.t.slice(0, 60)) + '…</span></button>'; }).join('') + '</div>' : '') +
       '</div>';
+    var roles = body().querySelector('.pz-roles');
+    if (roles && T.define && T.define.whenPortraitsReady) T.define.whenPortraitsReady().then(function () {
+      if (!roles.isConnected) return;
+      roles.querySelectorAll('.pz-role-portrait').forEach(function (element, index) {
+        if (!element.querySelector('img')) element.innerHTML = identity(cs[index]);
+      });
+    });
     $('pzWho').innerHTML = '<b>入戏</b>'; chrome(false);
   }
 
@@ -229,7 +261,7 @@
 
   function start(name, isNew, newWho) {
     st = { who: name, isNew: !!isNew, newWho: newWho || '', scene: ($('pzScene') && $('pzScene').value.trim()) || '', log: [], cast: [], target: '', joined: {}, seen: {}, hist: {}, extra: {}, save: null, dice: 0, off: false, auto: false, chId: T.currentChapter ? T.currentChapter() : D.D.activeChapter };
-    $('pzWho').innerHTML = '<div class="fn-por">' + F.portrait(name) + '</div><div><b>' + esc(name) + '</b><small>《' + esc(F.bookName()) + '》 · 你在扮演' + esc(name) + '</small></div>';
+    $('pzWho').innerHTML = '<div class="fn-por">' + playerPortrait(name) + '</div><div><b>' + esc(name) + '</b><small>《' + esc(F.bookName()) + '》 · 你在扮演' + esc(name) + '</small></div>';
     body().innerHTML = '<div class="pz-log" id="pzLog"></div>'; chrome(true); $('pzAuto').checked = false;
     sys('入戏 · 你是' + name + '。点下方头像或用 @名字 选择对谁说；（）里写动作');
     paintCast();
@@ -257,7 +289,7 @@
       d.className = 'pz-cg'; d.style.setProperty('--hue', hue(e.who));
       d.innerHTML = (e.segs || []).map(function (s) {
         return s.a ? '<div class="pz-pill"><b>' + esc(e.who) + '</b> ' + esc(s.a) + '</div>'
-          : '<div class="pz-c"><div class="pz-cpor">' + F.portrait(e.who) + '</div><div class="pz-cb"><span class="pz-cn">' + esc(e.who) + '</span><span class="pz-ct">' + esc(s.s) + '</span></div></div>';
+          : '<div class="pz-c"><div class="pz-cpor">' + playerPortrait(e.who) + '</div><div class="pz-cb"><span class="pz-cn">' + esc(e.who) + '</span><span class="pz-ct">' + esc(s.s) + '</span></div></div>';
       }).join('');
     }
     else { d.className = 'pz-sys'; d.textContent = e.t; }
@@ -266,7 +298,7 @@
   function sys(t) { line({ k: 'sys', t: t }); }
   function typing(who) {
     var L = $('pzLog'), d = document.createElement('div');
-    if (who) { d.className = 'pz-c pz-wait'; d.style.setProperty('--hue', hue(who)); d.innerHTML = '<div class="pz-cpor">' + F.portrait(who) + '</div><div class="pz-cb"><span class="pz-cn">' + esc(who) + '</span><span class="pz-ct fn-typing"></span></div>'; }
+    if (who) { d.className = 'pz-c pz-wait'; d.style.setProperty('--hue', hue(who)); d.innerHTML = '<div class="pz-cpor">' + playerPortrait(who) + '</div><div class="pz-cb"><span class="pz-cn">' + esc(who) + '</span><span class="pz-ct fn-typing"></span></div>'; }
     else { d.className = 'pz-n pz-wait'; d.innerHTML = '<span class="fn-typing">旁白正在落笔</span>'; }
     L.appendChild(d); scroll(); return d;
   }
@@ -277,7 +309,7 @@
   function paintCast() {
     var el = $('pzCast'); if (!el || !st) return;
     el.innerHTML = '<span class="pz-castl">在场</span>' + (st.cast.length ? st.cast.map(function (n) {
-      return '<button type="button" class="pz-pick' + (n === st.target ? ' on' : '') + '" data-t="' + esc(n) + '" style="--hue:' + hue(n) + '" title="对 ' + esc(n) + ' 说"><span class="pz-mini">' + F.portrait(n) + '</span>' + esc(n) + '</button>';
+      return '<button type="button" class="pz-pick' + (n === st.target ? ' on' : '') + '" data-t="' + esc(n) + '" style="--hue:' + hue(n) + '" title="对 ' + esc(n) + ' 说"><span class="pz-mini">' + playerPortrait(n) + '</span>' + esc(n) + '</button>';
     }).join('') : '<span class="pz-castl">（暂时没有别人）</span>') +
       '<button type="button" class="pz-pick' + (st.target === '' ? ' on' : '') + '" data-t="">只做动作 / 对环境</button>';
   }

@@ -4,22 +4,31 @@
    ========================================================================== */
 :root .rail .rail-btn.df-merged,:root[data-shell] .rail .rail-btn.df-merged{display:none!important}
 /* 全站按钮是胶囊玻璃样式，这里的卡片、页签、进度条要按自己的样子画 */
-:root[data-shell] #v-def .df-card,:root[data-shell] #v-def .df-lore,:root #v-def .df-card,:root #v-def .df-lore{border-radius:20px!important;border:0!important;background:var(--card)!important;box-shadow:var(--shadow)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .45s var(--ez)!important;color:var(--fg)!important}
-:root[data-shell] #v-def .df-card,:root #v-def .df-card{padding:0!important}
-:root[data-shell] #v-def .df-lore,:root #v-def .df-lore{padding:16px 18px!important}
-:root[data-shell] #v-def .df-tabs button,:root #v-def .df-tabs button{border:0!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--fg2)!important}
-:root[data-shell] #v-def .df-tabs button:hover,:root #v-def .df-tabs button:hover{color:var(--ink)!important}
-:root[data-shell] #v-def .df-tabs button.on,:root #v-def .df-tabs button.on{background:var(--card)!important;box-shadow:var(--shadow)!important;color:var(--ink)!important}
+:root #v-def .df-lore{border-radius:20px!important;border:0!important;background:var(--card)!important;box-shadow:var(--shadow)!important;padding:16px 18px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .45s var(--ez)!important;color:var(--fg)!important}
 :root[data-shell] #v-def .df-prog button,:root #v-def .df-prog button{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;min-height:0!important}
 #v-def{overflow-y:auto}
-#v-def .df-body{padding:0 clamp(28px,4vw,52px) 80px;display:flex;flex-direction:column;gap:18px;max-width:1040px}
+#v-def > .sec-head,#v-def .df-body{max-width:1040px}
+#v-def .df-body{padding:0 clamp(28px,4vw,52px) 80px;display:flex;flex-direction:column;gap:20px}
 #v-def .df-body.df-none>:not(#dfEmpty){display:none}
-#v-def .df-lead{margin:0;font-family:var(--zh);font-size:14px;line-height:1.9;color:var(--mut)}
-#v-def .df-tabs{display:flex;flex-wrap:wrap;gap:4px;align-self:flex-start;padding:4px;border-radius:22px;background:var(--soft)}
-#v-def .df-tabs button{height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;font-family:var(--zh);font-size:13.5px;color:var(--fg2);cursor:pointer;transition:background .35s var(--ez),color .35s,box-shadow .35s}
-#v-def .df-tabs button i{font-family:var(--disp);font-size:13px;opacity:.7;margin-left:2px}
-#v-def .df-tabs button:hover{color:var(--ink)}
-#v-def .df-tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+#v-def .df-add-character{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;
+  padding:0 14px!important;border:1px solid var(--line2)!important;border-radius:10px!important;
+  background:var(--card)!important;color:var(--ink)!important;white-space:nowrap;font-size:13px;cursor:pointer
+}
+#v-def .df-add-character:hover{background:var(--soft)!important;border-color:var(--ac)!important}
+#v-def .df-add-character span{font-size:17px;line-height:1}
+#v-def .df-tabs{display:flex;align-items:stretch;flex-wrap:wrap;gap:0 6px;border-bottom:1px solid var(--line2)}
+#v-def .df-tabs button{
+  position:relative;min-height:44px;padding:0 13px!important;border:0!important;border-radius:9px 9px 0 0!important;
+  background:transparent!important;color:var(--fg2)!important;box-shadow:none!important;
+  font-size:14px;line-height:1.35;white-space:nowrap;cursor:pointer
+}
+#v-def .df-tabs button:hover{color:var(--ink)!important;background:var(--soft)!important}
+#v-def .df-tabs button.on{color:var(--ink)!important;background:var(--soft)!important;font-weight:600}
+#v-def .df-tabs button.on::after{
+  content:'';position:absolute;inset-inline:12px;bottom:0;height:2px;background:var(--ac);border-radius:2px 2px 0 0
+}
+#v-def :is(.df-add-character,.df-tabs button,.df-card):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #v-def .df-pane{display:none;flex-direction:column;gap:14px}
 #v-def .df-pane.on{display:flex;animation:dfRise .55s var(--ez) both}
 @keyframes dfRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -36,15 +45,26 @@
 #v-def .df-ta:focus,.df-ced .df-ta:focus,#v-def .df-in:focus,.df-ced .df-in:focus,#v-def .df-sel:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--soft)}
 
 /* 角色 */
-#v-def .df-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
-#v-def .df-card{border:0;padding:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;text-align:left;cursor:pointer;color:inherit;animation:dfRise .55s var(--ez) both;transition:transform .45s var(--ez)}
-#v-def .df-card:hover{transform:translateY(-3px)}
-#v-def .df-info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
-#v-def .df-info b{font-family:var(--zh);font-size:16.5px;font-weight:600;letter-spacing:.08em}
-#v-def .df-role{font-family:var(--zh);font-size:12.5px;color:var(--mut)}
-#v-def .df-tags{display:flex;flex-wrap:wrap;gap:5px}
-#v-def .df-tags span,#v-def .df-off{height:22px;padding:0 9px;border-radius:11px;background:var(--soft);color:var(--ink);font-family:var(--zh);font-size:11.5px;display:inline-flex;align-items:center}
-#v-def .df-off{align-self:flex-start;background:transparent;border:1px solid var(--line2);color:var(--mut)}
+#v-def .df-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+#v-def .df-card{
+  display:grid;grid-template-columns:auto minmax(0,1fr) 12px;align-items:start;gap:14px;
+  min-width:0;min-height:106px;padding:15px!important;text-align:left;cursor:pointer;
+  border:1px solid var(--line2)!important;border-radius:15px!important;
+  background:var(--card)!important;box-shadow:none!important;color:var(--fg)!important
+}
+#v-def .df-card:hover{border-color:var(--ac)!important;transform:translateY(-1px)}
+#v-def .df-card .df-portrait{width:60px;height:60px;aspect-ratio:1;border-radius:11px}
+#v-def .df-info{display:grid;gap:4px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#v-def .df-info b{font-family:var(--zh)!important;font-size:18px;font-weight:600;letter-spacing:.025em;line-height:1.35}
+#v-def .df-role{font-size:12.5px;color:var(--ink);line-height:1.55}
+#v-def .df-bio{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--fg2);font-size:12.5px;line-height:1.7}
+#v-def .df-tags,#v-def .df-off{color:var(--mut);font-size:11.5px;line-height:1.55}
+#v-def .df-tags{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-def .df-off{border-inline-start:1px solid var(--line2);padding-inline-start:6px}
+#v-def .df-card-arrow{
+  display:block;width:6px;height:6px;margin-top:8px;justify-self:center;
+  border-top:1px solid var(--mut);border-right:1px solid var(--mut);transform:rotate(45deg)
+}
 .df-portrait{position:relative;aspect-ratio:4/3;background:var(--track);overflow:hidden}
 .df-portrait img,.df-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .df-portrait.big{aspect-ratio:3/4;border-radius:18px;box-shadow:var(--shadow)}
@@ -145,6 +165,14 @@
 #v-def .df-sh .df-ta{font-size:13px;line-height:1.75}
 
 @media (max-width:760px){.df-ced-in{grid-template-columns:1fr}.df-ced .df-row2{grid-template-columns:1fr}.df-shot .df-pf{width:34%}.df-fcap{width:52%}}
+@media (max-width:530px){
+  #v-def .df-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #v-def .df-tabs button{padding:0 4px!important;font-size:13px}
+  #v-def .df-card{gap:12px;min-height:88px;padding:12px!important}
+  #v-def .df-card .df-portrait{width:51px;height:51px;border-radius:9px}
+  html:root[data-device="phone"][data-shell] #v-def>.sec-head .sec-meta{flex:1 1 auto}
+  html:root[data-device="phone"][data-shell] #v-def>.sec-head .sec-right{flex:0 0 auto}
+}
 @media (prefers-reduced-motion:reduce){.df-shot .df-fog,.df-shot .df-pf>svg,.df-shot .df-pf>img{animation:none}}
 
 #v-def .df-dup{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}

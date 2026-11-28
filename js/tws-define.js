@@ -35,7 +35,7 @@
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('浏览器存储满了，智能定义的改动没能保存'); } }
 
   /* ---------------- 形象图：IndexedDB ---------------- */
-  var imgs = {};
+  var imgs = {}, imagesReady = Promise.resolve();
   var idb = null;
   function openIdb() {
     if (idb) return idb;
@@ -93,54 +93,60 @@
     };
   }
   function chars() { return pid() ? D.listCards(pid(), 'character').map(cv) : []; }
-  function genPortrait(c, seed) {
-    var h = hash((c.name || '?') + (seed || '')), hue = 230 + h % 60, hue2 = hue + 30 + (h >> 4) % 40, sx = 40 + (h >> 7) % 20, stars = '';
-    for (var i = 0; i < 14; i++) { var k = hash(c.name + i + (seed || '')); stars += '<circle cx="' + (k % 300) + '" cy="' + ((k >> 5) % 140) + '" r="' + (0.6 + (k % 3) * 0.5) + '" fill="#fff" opacity="' + (0.3 + (k % 5) / 10) + '"/>'; }
-    var gid = 'dfg' + h + '_' + (seed ? hash(seed) % 997 : 0);
-    return '<svg class="df-gen" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + hue + ' 55% 72%)"/><stop offset="1" stop-color="hsl(' + hue2 + ' 60% 42%)"/></linearGradient></defs><rect width="300" height="400" fill="url(#' + gid + ')"/>' + stars +
-      '<ellipse cx="150" cy="' + (150 + sx / 4) + '" rx="' + (46 + sx / 4) + '" ry="' + (56 + sx / 5) + '" fill="hsl(' + hue2 + ' 40% 22%)" opacity=".85"/><path d="M40 400c8-90 52-130 110-130s102 40 110 130z" fill="hsl(' + hue2 + ' 40% 20%)" opacity=".9"/><circle cx="' + (200 + sx) + '" cy="70" r="22" fill="#fff" opacity=".18"/></svg>';
-  }
-  function portrait(c, override) {
+  var portraitHues = [264, 191, 28, 338, 220, 153, 58, 282];
+  function identityPortrait(c, override, seed) {
+    var name = String(c.name || '?').trim() || '?';
+    var words = name.split(/\s+/);
+    var mark = /^[A-Za-z]/.test(name)
+      ? (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase()
+      : Array.from(name)[0];
+    var hue = portraitHues[hash(name + (seed || '')) % portraitHues.length];
     var src = override !== undefined ? override : imgs[c.id];
-    return src ? '<img src="' + esc(src) + '" alt="' + esc(c.name) + '的形象">' : genPortrait(c);
+    var photo = typeof src === 'string' && /^(?:data:image\/|https?:\/\/)/i.test(src)
+      ? '<img src="' + esc(src) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '';
+    return '<span class="tws-character-portrait" style="--portrait-hue:' + hue + '" aria-hidden="true">' +
+      '<span class="tws-character-monogram">' + esc(mark) + '</span>' + photo + '</span>';
   }
+  function portrait(c) { return identityPortrait(c); }
 
   /* ---------------- 页面骨架 ---------------- */
-  var TABS = [['chars', '角色', 'Personae'], ['rel', '关系图', 'Nexus'], ['plot', '情节图', 'Fabula'], ['film', '预告', 'Praevisio'], ['tpl', '故事模板', 'Exempla'], ['world', '世界设定', 'Mundus']];
+  var TABS = [['chars', '角色'], ['rel', '关系图'], ['plot', '情节图'], ['film', '预告'], ['tpl', '故事模板'], ['world', '世界设定']];
   var HTML =
     '<section class="view" id="v-def">' +
       '<div class="sec-head">' +
         '<span class="sec-no">00</span>' +
-        '<span class="sec-meta"><span class="st-eye">Definitio</span><span class="sec-en">// Definitio</span><span class="sec-cn">智能定义</span></span>' +
-        '<span class="sec-right"><button class="mini-btn" id="dfNewChar" type="button">新建角色</button></span>' +
+        '<span class="sec-meta"><span class="sec-cn">故事设定</span></span>' +
+        '<span class="sec-right"><button class="df-add-character" id="dfNewChar" type="button"><span aria-hidden="true">＋</span>新建角色</button></span>' +
       '</div>' +
       '<div class="df-body">' +
-        '<p class="df-lead">给角色写人设、配形象，让 AI 画出人物关系和情节走向。原来的设定库已并到这里，勾选「带进对话」的会自动写进 AI 的提示里。</p>' +
-        '<div class="df-tabs" id="dfTabs" role="tablist">' + TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + ' <i>' + t[2] + '</i></button>'; }).join('') + '</div>' +
-        '<div class="df-pane on" id="df-chars"><p class="df-note" id="dfCount"></p><div class="df-cgrid" id="dfGrid"></div></div>' +
-        '<div class="df-pane" id="df-rel">' +
+        '<div class="df-tabs" id="dfTabs" role="tablist" aria-label="故事设定">' + TABS.map(function (t, i) {
+          return '<button type="button" role="tab" id="df-tab-' + t[0] + '" data-define-tab="' + t[0] + '" aria-controls="df-' + t[0] + '"' +
+            (i ? ' aria-selected="false" tabindex="-1"' : ' aria-selected="true" class="on"') + '>' + t[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="df-pane on" id="df-chars" role="tabpanel" aria-labelledby="df-tab-chars"><p class="df-note" id="dfCount"></p><div class="df-cgrid" id="dfGrid"></div></div>' +
+        '<div class="df-pane" id="df-rel" role="tabpanel" aria-labelledby="df-tab-rel">' +
           '<label class="df-lab" for="dfRelIn">用几句话描述人物关系，AI 会画成关系图</label><textarea class="df-ta" id="dfRelIn" rows="3" placeholder="例如：沈未晞和守灯人是旧识；守灯人暗中保护沈未晞"></textarea>' +
           '<div class="df-bar"><span class="df-note" id="dfRelNote"></span><span class="df-sp"></span><button type="button" class="tws-btn primary" id="dfRelGo">✦ 生成关系图</button></div>' +
           '<div class="df-dup" id="dfRelDup" hidden></div>' +
           '<div class="df-relwrap"><svg id="dfRelSvg" viewBox="0 0 720 440" role="img" aria-label="人物关系图"></svg></div>' +
         '</div>' +
-        '<div class="df-pane" id="df-plot">' +
+        '<div class="df-pane" id="df-plot" role="tabpanel" aria-labelledby="df-tab-plot">' +
           '<label class="df-lab" for="dfPlotIn">写下这本书的核心冲突或一句话梗概</label><textarea class="df-ta" id="dfPlotIn" rows="2" placeholder="例如：她在雾港收到一封二十年前的信，信里的名字把她拉回一桩被所有人刻意遗忘的海难。"></textarea>' +
           '<div class="df-bar"><label class="df-note" for="dfPlotTpl">结构</label><select class="df-sel" id="dfPlotTpl"></select><span class="df-note" id="dfPlotNote"></span><span class="df-sp"></span><button type="button" class="tws-btn primary" id="dfPlotGo">✦ 生成情节图</button></div>' +
           '<div class="df-plot" id="dfPlot"></div>' +
         '</div>' +
-        '<div class="df-pane" id="df-film">' +
+        '<div class="df-pane" id="df-film" role="tabpanel" aria-labelledby="df-tab-film">' +
           '<div class="df-bar"><label class="df-note" for="dfFilmTitle">片名</label><input class="df-in" id="dfFilmTitle" autocomplete="off" style="width:220px"><span class="df-sp"></span><label class="df-note df-chk"><input type="checkbox" id="dfVoice"> 旁白朗读</label><button type="button" class="mini-btn" id="dfFilmRe">按情节图重新生成</button></div>' +
           '<div class="df-film df-paused" id="dfFilm" role="img" aria-label="剧情预告短片"></div>' +
           '<div class="df-bar"><button type="button" class="tws-btn primary" id="dfPlay">▶ 播放</button><button type="button" class="mini-btn" id="dfRestart">从头</button><div class="df-prog" id="dfProg"></div><span class="df-note" id="dfTime"></span></div>' +
           '<p class="df-note">现在是用网页动画模拟的预告：镜头来自情节图，人物和形象来自角色卡。接入视频模型后，下面每个镜头的画面提示词会送去生成真实片段，再按这个顺序拼起来。</p>' +
           '<div class="df-slist" id="dfShots"></div>' +
         '</div>' +
-        '<div class="df-pane" id="df-tpl">' +
+        '<div class="df-pane" id="df-tpl" role="tabpanel" aria-labelledby="df-tab-tpl">' +
           '<div class="df-bar"><input class="df-in" id="dfTplQ" placeholder="搜索故事模板，例如：悬疑、成长、复仇" aria-label="搜索故事模板" style="flex:1;width:auto"><button type="button" class="mini-btn" id="dfTplWeb">联网搜索</button></div>' +
           '<p class="df-note" id="dfTplNote"></p><div class="df-tgrid" id="dfTpl"></div>' +
         '</div>' +
-        '<div class="df-pane" id="df-world">' +
+        '<div class="df-pane" id="df-world" role="tabpanel" aria-labelledby="df-tab-world">' +
           '<div class="df-bar"><span class="df-note">地点、名词、关系卡片。人物在「角色」里编辑。</span><span class="df-sp"></span><button type="button" class="mini-btn" id="dfToLore">在设定库里管理</button></div>' +
           '<div class="df-wgrid" id="dfWorld"></div>' +
         '</div>' +
@@ -171,7 +177,12 @@
   var tab = 'chars';
   function setTab(k) {
     tab = k;
-    document.querySelectorAll('#dfTabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === k); });
+    document.querySelectorAll('#dfTabs button').forEach(function (button) {
+      var selected = button.dataset.defineTab === k;
+      button.classList.toggle('on', selected);
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
     document.querySelectorAll('#v-def .df-pane').forEach(function (p) { p.classList.toggle('on', p.id === 'df-' + k); });
     if (k !== 'film') filmPause();
     renderTab();
@@ -212,8 +223,17 @@
       $('dfGrid').querySelector('[data-new]').onclick = function () { openCed(null); };
       return;
     }
-    $('dfGrid').innerHTML = list.map(function (c, i) {
-      return '<button type="button" class="df-card" data-id="' + c.id + '" style="animation-delay:' + (i * 50) + 'ms"><div class="df-portrait">' + portrait(c) + '</div><div class="df-info"><b>' + esc(c.name) + '</b><span class="df-role">' + esc(c.role || '未写身份') + '</span><span class="df-tags">' + c.tags.slice(0, 4).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' + (c.on ? '' : '<span class="df-off">不带进对话</span>') + '</div></button>';
+    $('dfGrid').innerHTML = list.map(function (c) {
+      var bio = Array.from(String(c.bio).replace(/\s+/g, ' ').trim());
+      var brief = bio.length > 150 ? bio.slice(0, 149).join('') + '…' : bio.join('');
+      return '<button type="button" class="df-card" data-id="' + esc(c.id) + '">' +
+        '<span class="df-portrait" aria-hidden="true">' + identityPortrait(c) + '</span>' +
+        '<span class="df-info"><b>' + esc(c.name) + '</b>' +
+        (c.role ? '<span class="df-role">' + esc(c.role) + '</span>' : '') +
+        (brief ? '<span class="df-bio">' + esc(brief) + '</span>' : '') +
+        (c.tags.length ? '<span class="df-tags">' + esc(c.tags.slice(0, 4).join(' · ')) + '</span>' : '') +
+        (c.on ? '' : '<span class="df-off">不带进对话</span>') + '</span>' +
+        '<span class="df-card-arrow" aria-hidden="true"></span></button>';
     }).join('');
     $('dfGrid').querySelectorAll('.df-card').forEach(function (b) { b.addEventListener('click', function () { openCed(b.dataset.id); }); });
   }
@@ -237,7 +257,7 @@
     setTimeout(function () { $('dfName').focus(); }, 250);
   }
   function closeCed() { $('dfCed').classList.remove('on'); $('dfCed').setAttribute('aria-hidden', 'true'); }
-  function paintCedPic() { $('dfCedPic').innerHTML = draft.img ? '<img src="' + esc(draft.img) + '" alt="">' : genPortrait({ name: draft.name || '?' }, draft.seed); }
+  function paintCedPic() { $('dfCedPic').innerHTML = identityPortrait({ name: draft.name }, draft.img, draft.seed); }
   function readForm() {
     draft.name = $('dfName').value.trim(); draft.role = $('dfRole').value.trim();
     draft.tags = $('dfTags').value.trim().split(/[\s、，,]+/).filter(Boolean);
@@ -596,7 +616,23 @@
     (function tryNav(n) { if (!addNav() && n < 40) setTimeout(function () { tryNav(n + 1); }, 150); })(0);
 
     $('dfPlotTpl').innerHTML = TPL.map(function (t) { return '<option value="' + t.k + '">' + t.n + '</option>'; }).join('');
-    document.querySelectorAll('#dfTabs button').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.t); }); });
+    var tabButtons = Array.from($('dfTabs').querySelectorAll('button'));
+    tabButtons.forEach(function (button, index) {
+      button.addEventListener('click', function () { setTab(button.dataset.defineTab); });
+      button.addEventListener('keydown', function (event) {
+        var next = index;
+        switch (event.key) {
+          case 'ArrowLeft': next = (index + tabButtons.length - 1) % tabButtons.length; break;
+          case 'ArrowRight': next = (index + 1) % tabButtons.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabButtons.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        tabButtons[next].focus();
+        setTab(tabButtons[next].dataset.defineTab);
+      });
+    });
     $('dfNewChar').addEventListener('click', function () { if (!pid()) { toast('先在书稿里建一部作品'); return; } setTab('chars'); openCed(null); });
     $('dfCancel').addEventListener('click', closeCed);
     $('dfSave').addEventListener('click', saveCed);
@@ -634,10 +670,12 @@
         render();
       } else filmPause();
     };
-    loadImgs().then(function () { if ($('v-def').classList.contains('active')) renderTab(); });
+    imagesReady = loadImgs().then(function () { if ($('v-def').classList.contains('active')) renderTab(); });
   }
 
   T.define = {
+    identityPortrait: identityPortrait,
+    whenPortraitsReady: function () { return imagesReady; },
     show: function () { window.showView('v-def'); },
     /* 故事大脑写关系用：返回 true 表示真的加上了 */
     rels: function () { return (my().rels || []).slice(); },

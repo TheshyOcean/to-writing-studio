@@ -9,7 +9,7 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-v4.0.0-feature-entrance';
+var CACHE = 'tws-v4.0.0-characters-documents';
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
   'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg',
@@ -22,6 +22,10 @@ var CORE = [
   'js/tws-fun.js', 'js/tws-persona.js', 'js/tws-backup.js', 'js/tws-flow.js', 'js/tws-search.js',
   'js/tws-kit.js', 'js/tws-io.js', 'js/tws-craft.js', 'js/tws-meter.js', 'js/tws-sync.js', 'js/tws-finis.js', 'js/tws-account.js',
   'js/tws-entrance.js', 'js/tws-entrance.css',
+  'js/tws-pdf.js', 'vendor/pdfjs/asset-index.json',
+  'vendor/pdfjs/pdf.min.mjs.gz', 'vendor/pdfjs/pdf.worker.min.mjs.gz',
+  'vendor/pdfjs/assets-0.bin.gz', 'vendor/pdfjs/assets-1.bin.gz',
+  'vendor/pdfjs/assets-2.bin.gz', 'vendor/pdfjs/assets-3.bin.gz',
   'js/tws-action-icons.js',
   'js/tws-revision.js', 'js/tws-revision.css', 'js/tws-desk.js', 'js/tws-desk.css', 'js/tws-ask.js', 'js/tws-ask.css',
   'logo/to-feather.png', 'logo/to-wordmark.png', 'logo/to-app-32.png',

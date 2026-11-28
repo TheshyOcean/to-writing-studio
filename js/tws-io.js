@@ -1,9 +1,10 @@
 /* ============================================================
    To Writing Studio · 导入与导出（V3.5.0）
    ------------------------------------------------------------
-   - 导入书稿：.txt / .md / .docx，按「第X章」「第X卷」或标题样式自动切章
+   - 导入书稿：.txt / .md / .docx / .pdf，按「第X章」「第X卷」或标题样式自动切章
      · .txt 自动识别 UTF-8 / UTF-16 / GBK（记事本、老小说站常见）
      · .docx 在浏览器里直接解压（不上传），读 Word 的标题样式
+     · .pdf 在浏览器里读取文本层，不上传文件
      · 导入的字数不算进「今日字数」
    - 导出 .epub（电子书）和 .md（Markdown）
    - 发布格式：段首缩进 / 空行 / 标点修正，一键复制本章
@@ -15,6 +16,7 @@
   function U() { return T.ui; }
   function esc(s) { return D().esc(s); }
 
+  var FILE_LIMIT = 40 * 1024 * 1024;
   var NUM = '零〇一二三四五六七八九十百千万两0-9０-９';
   var RE_CH = new RegExp('^(第\\s*[' + NUM + ']+\\s*[章节回集话幕]|序章|序幕|楔子|引子|尾声|终章|后记|番外[' + NUM + ']*|Chapter\\s+\\d+|CHAPTER\\s+\\d+)(?:[\\s　:：、.．·\\-—]+.*)?$');
   var RE_VOL = new RegExp('^(第\\s*[' + NUM + ']+\\s*[卷部篇]|卷\\s*[' + NUM + ']+)(?:[\\s　:：、.．·\\-—]+.*)?$');
@@ -44,32 +46,59 @@
   }
 
   /* ---- 解 ZIP：只取需要的那一个文件 ---- */
-  function unzipOne(buf, want) {
-    var b = new Uint8Array(buf), dv = new DataView(buf);
+  async function unzipOne(buf, want) {
+    var bytes = new Uint8Array(buf), view = new DataView(buf);
     var eocd = -1;
-    for (var i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) {
-      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-    }
-    if (eocd < 0) return Promise.reject(new Error('这不是有效的 .docx 文件'));
-    var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true);
-    for (var k = 0; k < n; k++) {
-      if (p + 46 > b.length || dv.getUint32(p, true) !== 0x02014b50) break;
-      var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
-      var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-      var off = dv.getUint32(p + 42, true);
-      var name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
-      if (name === want) {
-        var lnl = dv.getUint16(off + 26, true), lel = dv.getUint16(off + 28, true);
-        var data = b.subarray(off + 30 + lnl + lel, off + 30 + lnl + lel + csize);
-        if (method === 0) return Promise.resolve(data);
-        if (method !== 8) return Promise.reject(new Error('这个 .docx 用了不支持的压缩方式'));
-        if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('这个浏览器太旧，读不了 .docx。请在 Word 里另存为 .txt 再导入'));
-        var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        return new Response(stream).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50 && i + 22 + view.getUint16(i + 20, true) === bytes.length) {
+        eocd = i; break;
       }
-      p += 46 + nl + el + cl;
     }
-    return Promise.reject(new Error('这个 .docx 里没有找到正文'));
+    if (eocd < 0) throw new Error('这不是有效的 DOCX 文件');
+    var corrupt = '这个 DOCX 的正文读不出来，请检查文件是否完整';
+    var count = view.getUint16(eocd + 10, true), offset = view.getUint32(eocd + 16, true);
+    for (var k = 0; k < count; k++) {
+      if (offset + 46 > eocd || view.getUint32(offset, true) !== 0x02014b50) throw new Error(corrupt);
+      var nameLength = view.getUint16(offset + 28, true);
+      var next = offset + 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+      if (next > eocd) throw new Error(corrupt);
+      var name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
+      if (name !== want) { offset = next; continue; }
+      if (view.getUint16(offset + 8, true) & 1) throw new Error('这个 DOCX 有密码保护，请解锁后再导入');
+      var method = view.getUint16(offset + 10, true);
+      var packedSize = view.getUint32(offset + 20, true), size = view.getUint32(offset + 24, true);
+      if (size > FILE_LIMIT) throw new Error('DOCX 解压后的正文超过 40 MB');
+      var local = view.getUint32(offset + 42, true);
+      if (local + 30 > eocd || view.getUint32(local, true) !== 0x04034b50) throw new Error(corrupt);
+      var start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      if (start + packedSize > eocd) throw new Error(corrupt);
+      var data = bytes.subarray(start, start + packedSize);
+      if (method === 0 && data.length === size) return data;
+      if (method !== 8) throw new Error('这个 DOCX 的压缩方式无法读取');
+      var inflater;
+      try { inflater = new DecompressionStream('deflate-raw'); }
+      catch (error) { throw new Error('当前浏览器无法读取 DOCX，请用较新的浏览器重试'); }
+      var reader = new Blob([data]).stream().pipeThrough(inflater).getReader();
+      var output = new Uint8Array(size);
+      var written = 0;
+      try {
+        while (true) {
+          var chunk = await reader.read();
+          if (chunk.done) break;
+          if (written + chunk.value.length > size) throw new Error(corrupt);
+          output.set(chunk.value, written);
+          written += chunk.value.length;
+        }
+      } catch (error) {
+        await reader.cancel().catch(function () {});
+        throw new Error(corrupt);
+      } finally {
+        reader.releaseLock();
+      }
+      if (written !== size) throw new Error(corrupt);
+      return output;
+    }
+    throw new Error('这个 DOCX 里没有找到正文');
   }
   /* ---- .docx → 行（带标题级别） ---- */
   function docxLines(buf) {
@@ -77,7 +106,9 @@
       var xml = new TextDecoder('utf-8').decode(bytes);
       var doc = new DOMParser().parseFromString(xml, 'application/xml');
       if (doc.getElementsByTagName('parsererror').length) throw new Error('这个 .docx 的正文读不出来');
-      var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      var W = doc.documentElement.namespaceURI;
+      if (W !== 'http://schemas.openxmlformats.org/wordprocessingml/2006/main' &&
+          W !== 'http://purl.oclc.org/ooxml/wordprocessingml/main') throw new Error('这个 DOCX 的正文读不出来');
       var ps = doc.getElementsByTagNameNS(W, 'p'), lines = [];
       for (var i = 0; i < ps.length; i++) {
         var pEl = ps[i], text = '', h = 0;
@@ -173,14 +204,18 @@
   /* ============================================================
      写进数据
      ============================================================ */
-  function commit(book, target, name) {
+  function commit(book, target, name, projectId) {
     var d = D(), S = d.D;
     var keep = { projects: S.projects.length, volumes: S.volumes.length, chapters: S.chapters.length, ap: S.activeProject, ac: S.activeChapter };
     var pid, now = Date.now(), first = null;
     if (target === 'new') {
       var p = { id: d.uid('p'), name: name || '未命名作品', genre: '', desc: '', created: now };
       S.projects.push(p); pid = p.id; S.activeProject = pid;
-    } else pid = S.activeProject;
+    } else {
+      pid = projectId || S.activeProject;
+      if (!d.getProject(pid)) return null;
+      S.activeProject = pid;
+    }
     var vord = S.volumes.filter(function (v) { return v.projectId === pid; }).length;
     book.vols.forEach(function (v, vi) {
       if (!v.chs.length) return;
@@ -210,34 +245,50 @@
   /* ============================================================
      导入弹窗
      ============================================================ */
+  var importBusy = false;
   function openImport() {
+    if (importBusy) { U().toast('正在读取上一份文档'); return; }
     var inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = '.txt,.md,.markdown,.docx,text/plain'; inp.style.display = 'none';
+    inp.type = 'file';
+    inp.accept = '.txt,.md,.markdown,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    inp.style.display = 'none';
     document.body.appendChild(inp);
+    inp.addEventListener('cancel', function () { inp.remove(); }, { once: true });
     inp.addEventListener('change', function () {
-      var f = inp.files && inp.files[0];
+      var file = inp.files && inp.files[0];
       inp.remove();
-      if (!f) return;
-      if (f.size > 40 * 1024 * 1024) { U().toast('文件太大了（超过 40 MB）'); return; }
-      var ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '';
-      ext = ext.toLowerCase();
-      if (ext === 'doc') { U().toast('老版 .doc 读不了，请在 Word 里另存为 .docx 或 .txt'); return; }
-      readBuf(f).then(function (buf) {
+      if (!file || importBusy) return;
+      if (file.size > FILE_LIMIT) { U().toast('文件太大了（超过 40 MB）'); return; }
+      var ext = ((file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();
+      if (!ext && file.type === 'text/plain') ext = 'txt';
+      if (ext === 'pdf' && window.location.protocol === 'file:') {
+        U().toast('请通过 To 写作工作台的网页地址打开，再导入 PDF'); return;
+      }
+      if (ext === 'doc') { U().toast('老版 DOC 请在 Word 中另存为 DOCX 后再导入'); return; }
+      if (['txt', 'md', 'markdown', 'docx', 'pdf'].indexOf(ext) < 0) {
+        U().toast('请选择 DOCX、PDF、TXT 或 Markdown 文档'); return;
+      }
+      importBusy = true;
+      if (ext === 'pdf') U().toast('正在本机读取 PDF 文字…');
+      readBuf(file).then(function (buf) {
+        if (ext === 'pdf') return import('./tws-pdf.js').then(function (pdf) { return pdf.readPdf(buf); });
         if (ext === 'docx') return docxLines(buf);
-        return textLines(decodeText(buf), ext === 'md' || ext === 'markdown');
+        return textLines(decodeText(buf), ext !== 'txt');
       }).then(function (lines) {
-        if (!lines.some(function (l) { return clean(l.text); })) { U().toast('这个文件里没有文字'); return; }
-        previewImport(lines, f.name.replace(/\.[^.]+$/, ''));
-      }).catch(function (e) { U().toast(e.message || '导入失败'); });
-    });
+        if (!lines.some(function (line) { return clean(line.text); })) throw new Error('这个文件里没有文字');
+        previewImport(lines, file.name.replace(/\.[^.]+$/, ''), ext);
+      }).catch(function (error) {
+        U().toast(error.message || '导入失败');
+      }).finally(function () { importBusy = false; });
+    }, { once: true });
     inp.click();
   }
 
-  function previewImport(lines, fileName) {
+  function previewImport(lines, fileName, extension) {
     var d = D();
     var byTitle = splitByTitles(lines);
     var hasTitles = byTitle.found.ch > 0;
-    var mode = hasTitles ? 'title' : 'size', target = d.D.activeProject ? 'new' : 'new';
+    var mode = hasTitles ? 'title' : 'size', target = 'new';
     var cur = d.D.activeProject && d.getProject(d.D.activeProject);
     var m = U().modal('导入书稿',
       '<label class="tws-l">怎么分章</label><div class="tws-chips" id="imMode">' +
@@ -245,16 +296,22 @@
         '<span class="chip" data-m="size">每 3000 字一章</span><span class="chip" data-m="whole">整篇作为一章</span></div>' +
       '<div class="tws-bk-card" id="imStat" style="margin-top:12px"></div>' +
       '<div class="tws-im-list" id="imList"></div>' +
+      '<details class="tws-im-sample"><summary>查看提取的正文</summary><p id="imSample"></p></details>' +
       '<label class="tws-l">导入到</label><div class="tws-chips" id="imTarget">' +
         '<span class="chip" data-t="new">新建一部作品</span>' +
         (cur ? '<span class="chip" data-t="cur">追加到《' + esc(cur.name) + '》</span>' : '') + '</div>' +
       '<div id="imNameBox"><label class="tws-l">作品名</label><input class="tws-i" id="imName"></div>' +
-      '<p class="tws-p tws-kit-dim" style="margin-top:10px">文件只在这台设备上读取，不会上传。导入的字数不计入「今日字数」。</p>',
+      '<p class="tws-p tws-kit-dim" style="margin-top:10px">文件在本机读取，导入的字数不计入「今日字数」。' +
+        (extension === 'pdf' ? ' PDF 按页提取文字，请查看预览确认断行。' : '') + '</p>',
       {
         okText: '导入',
         onOk: function (w) {
+          if (target === 'cur' && (!cur || !d.getProject(cur.id))) {
+            U().toast('这部作品已不存在，请选择新建作品'); return false;
+          }
           var name = w.querySelector('#imName').value.trim() || book.title || fileName;
-          var first = commit(book, target, target === 'new' ? name : fileName);
+          if (T.flushSave) T.flushSave();
+          var first = commit(book, target, target === 'new' ? name : fileName, cur && cur.id);
           if (!first) { U().toast('浏览器存储空间不够，放不下这份书稿。原来的数据没有动'); return false; }
           U().setChapter(first.id);
           T.refreshViews();
@@ -264,6 +321,13 @@
         }
       });
     var book = byTitle;
+    var sample = [];
+    var sampleLength = 0;
+    for (var index = 0; index < lines.length && sampleLength < 260; index++) {
+      var line = clean(lines[index].text);
+      if (line) { sample.push(line.slice(0, 260 - sampleLength)); sampleLength += line.length; }
+    }
+    m.el.querySelector('#imSample').textContent = sample.join('\n');
     function paint() {
       book = mode === 'title' ? byTitle : (mode === 'size' ? splitBySize(lines, 3000) : splitWhole(lines));
       var st = bookStat(book);
