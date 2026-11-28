@@ -71,6 +71,16 @@ test('in-band asides, action blocks, duplicate markers and truncated drafts requ
   assert.equal(writing.kindOf({ r: 'ai', c: '**请求失败**：HTTP 401' }), 'error');
 });
 
+test('obvious decoder damage and run-on repetition are excluded, including old unmarked replies', () => {
+  const { writing } = setup();
+  const repeated = '门外的灯再次响了她把抽屉掩好以后站在雨里。'.repeat(4);
+  assert.equal(writing.complete('draft', body(repeated)).kind, 'excluded');
+  assert.equal(writing.complete('discussion', '门开了，出现�两个替代�字符。').kind, 'excluded');
+  assert.equal(writing.kindOf({ r: 'ai', c: repeated }), 'excluded');
+  assert.equal(writing.kindOf({ r: 'ai', c: '读得出来的字。', excluded: true, writing: { kind: 'discussion' } }), 'excluded');
+  assert.equal(writing.complete('draft', body('窗沿下的蜃影一晃，她低声念了一遍同样的词。「回来，回来。」')).kind, 'candidate');
+});
+
 function makeChapter(data) {
   const project = data.addProject('测试作品', '');
   const volume = data.addVolume(project.id, '卷一');

@@ -1335,8 +1335,9 @@
       var m = conv && conv.msgs && conv.msgs[+i];
       var kind = window.TWSWriting.kindOf(m);
       if (['pending','error','empty','stopped','demo'].indexOf(kind) >= 0) return;
-      if (['candidate','review','legacy'].indexOf(kind) >= 0 && !act.querySelector('.tws-adopt, .writing-undo')) {
+      if (['candidate','review','legacy','excluded'].indexOf(kind) >= 0 && !act.querySelector('.tws-adopt, .writing-undo')) {
         var id = writingId(conv, m, i), edit = D.writingEdit(id);
+        if (kind === 'excluded' && (!edit || edit.undone)) return;
         var btn = document.createElement('button');
         btn.type = 'button';
         if (edit && !edit.undone) {

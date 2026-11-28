@@ -187,18 +187,26 @@
       return Object.assign({}, message, { finish_reason: choice.finish_reason });
     }
 
-    var reader = response.body.getReader(), decoder = new TextDecoder(), buffer = '';
-    var result = { content: '', reasoning_content: '' }, received = false;
+    var reader = response.body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true }), buffer = '';
+    var result = { content: '', reasoning_content: '' }, received = false, finished = false;
+    function decode(bytes, options) {
+      try { return decoder.decode(bytes, options); }
+      catch (e) { throw new Error('INVALID_STREAM'); }
+    }
     function consume(line) {
       line = line.trim();
       if (line.indexOf('data:') !== 0) return;
       var payload = line.slice(5).trim();
-      if (payload === '[DONE]') return;
+      if (!payload) return;
+      if (payload === '[DONE]') { finished = true; return; }
       var chunk;
-      try { chunk = JSON.parse(payload); } catch (e) { return; }
+      try { chunk = JSON.parse(payload); } catch (e) { throw new Error('INVALID_STREAM'); }
       if (chunk && chunk.error) throw new Error('INVALID_RESPONSE');
       var choice = chunk && chunk.choices && chunk.choices[0];
-      if (choice && typeof choice.finish_reason === 'string') result.finish_reason = choice.finish_reason;
+      if (choice && typeof choice.finish_reason === 'string' && choice.finish_reason) {
+        result.finish_reason = choice.finish_reason;
+        finished = true;
+      }
       var delta = choice && choice.delta;
       if (!delta) return;
       received = true;
@@ -210,14 +218,15 @@
       while (true) {
         var item = await reader.read();
         if (item.done) break;
-        buffer += decoder.decode(item.value, { stream: true });
+        buffer += decode(item.value, { stream: true });
         var lines = buffer.split('\n');
         buffer = lines.pop();
         lines.forEach(consume);
       }
-      consume(buffer + decoder.decode());
+      consume(buffer + decode());
     } finally { reader.releaseLock(); }
     if (!received) throw new Error('INVALID_RESPONSE');
+    if (!finished) throw new Error('INVALID_STREAM');
     return result;
   }
 
@@ -237,6 +246,7 @@
     if (error.message === 'INVALID_MODELS') return '接口未返回有效的模型列表。可手填模型 ID，再单独测试生成。';
     if (error.message === 'EMPTY_MODELS') return '接口返回空模型列表。可手填模型 ID，再单独测试生成。';
     if (error.message === 'INVALID_RESPONSE') return '接口未返回有效的 Chat Completions 响应。';
+    if (error.message === 'INVALID_STREAM') return '流式响应损坏或提前结束。点「重生成」可用同一模型尝试普通输出。';
     if (error.message === 'EMPTY_REPLY') return '接口已响应，但没有返回正文。请检查模型或输出设置。';
     if (/^https:\/\/api\.kimi\.(?:com|ai)\/coding(?:\/|$)/.test(normalizeBase(s.baseUrl))) {
       return 'Kimi Code 官方接口的浏览器直连可能被 CORS 拦截。可使用对应地区的 Kimi 开放平台接口和密钥。';

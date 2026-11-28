@@ -2169,8 +2169,8 @@ html.kb-open .chat{padding-bottom:2px;}
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="js/tws-writing.js?v=4.0.0&amp;rev=chapter-continuity"></script>
-<script src="js/tws-api.js?v=4.0.0"></script>
+<script src="js/tws-writing.js?v=4.0.0&amp;rev=reply-validation"></script>
+<script src="js/tws-api.js?v=4.0.0&amp;rev=reply-validation"></script>
 <script src="js/tws-api-settings.js?v=3.8.14"></script>
 <script src="js/tws-chat-scroll.js?rev=chat-follow"></script>
 <script>
@@ -2518,7 +2518,7 @@ function renderChat(followLatest){
     var isMe=m.r==='me';
     var kind=Writing.kindOf(m);
     var annoHere=(!isMe && S.anno && S.anno.mi===idx && !!m.c && !m.stream && kind!=='error');
-    var badge=kind==='candidate'?'正文候选':kind==='review'?'需选段确认':kind==='discussion'?'讨论':'';
+    var badge=kind==='candidate'?'正文候选':kind==='review'?'需选段确认':kind==='discussion'?'讨论':kind==='excluded'?'已排除 · 不带入下轮':'';
     var notes=m.writing&&m.writing.notes;
     var aside=notes?'<details class="writing-notes"><summary>写作说明</summary>'+md(notes)+'</details>':'';
     var body=isMe?md(m.c):(m.c?md(m.c):'');
@@ -2539,7 +2539,7 @@ function renderChat(followLatest){
             '<button data-act="copy" data-i="'+idx+'">复制</button>'+
             (isMe
               ? '<button data-act="again" data-i="'+idx+'">重发</button><button data-act="edit" data-i="'+idx+'">编辑</button>'
-              : ((kind==='error'||kind==='stopped'||kind==='empty'?'':'<button data-act="anno" data-i="'+idx+'">批注修改</button>')+'<button data-act="regen" data-i="'+idx+'">重生成</button>'))+
+              : ((['error','stopped','empty','excluded'].indexOf(kind)>=0?'':'<button data-act="anno" data-i="'+idx+'">批注修改</button>'+(!m.stream&&kind!=='demo'?'<button data-act="exclude" data-i="'+idx+'">标为异常</button>':''))+'<button data-act="regen" data-i="'+idx+'">重生成</button>'))+
           '</div>')+
         '</div>'+
       '</div>';
@@ -2802,7 +2802,7 @@ function buildMessages(conv, mode, chapter){
   var history=[], budget=12000;
   for(var i=conv.msgs.length-1;i>=0&&history.length<12;i--){
     var m=conv.msgs[i], kind=Writing.kindOf(m);
-    if(m.stream||!m.c||['error','stopped','empty','demo'].indexOf(kind)>=0) continue;
+    if(m.stream||!m.c||['error','stopped','empty','demo','excluded'].indexOf(kind)>=0) continue;
     if(m.r!=='me'&&mode==='draft'&&kind!=='candidate') continue;
     if(history.length&&m.c.length>budget) break;
     var message={role:m.r==='me'?'user':'assistant',content:m.c};
@@ -2859,7 +2859,7 @@ function reply(conv,previousReply){
 
   /* 有密钥 → 真流式；否则 → 模拟流式 */
   if(S.apiKey){
-    realReply(conv,message,mode,chapter);
+    realReply(conv,message,mode,chapter,previousReply);
   }else{
     message.writing.kind='demo';
     simReply(conv,message);
@@ -2923,8 +2923,10 @@ function writingRequest(messages){
   return body;
 }
 
-function realReply(conv,last,mode,chapter){
+function realReply(conv,last,mode,chapter,previousReply){
   var body=writingRequest(buildMessages(conv,mode,chapter));
+  if(previousReply&&previousReply.writing&&previousReply.writing.failure==='stream') body.stream=false;
+  if(Writing.kindOf(previousReply)==='excluded') body.temperature=Math.min(body.temperature,0.7);
   var ctrl=new AbortController();
   S.abort=ctrl;
   var keepsReasoning=API.keepsReasoning(S,body.model);
@@ -2949,12 +2951,13 @@ function realReply(conv,last,mode,chapter){
     last.c=result.text||'（空响应）'; last.stream=false;
     activeReply=null; pending=null; S.abort=null;
     setGen(false); renderChat(); renderDrawer(); save();
-    if(S.apiKey===connection.apiKey&&S.baseUrl===connection.baseUrl) genTitle(conv);
+    if(result.kind!=='excluded'&&S.apiKey===connection.apiKey&&S.baseUrl===connection.baseUrl) genTitle(conv);
   }).catch(function(err){
     if(ctrl.signal.aborted) return;
     var hint='POST '+API.diagnosticTarget(connection,'chat/completions')+' · '+API.explain(err,connection);
     last.c='**请求失败**：'+hint;
     last.stream=false; last.writing.kind='error';
+    if(err.message==='INVALID_STREAM') last.writing.failure='stream';
     activeReply=null; pending=null; S.abort=null;
     setGen(false); renderChat(); save();
     toast('请求失败 · '+hint);
@@ -3733,6 +3736,12 @@ $('chat').addEventListener('click',function(e){
   else if(act==='regen') regenFrom(i);
   else if(act==='quote') quoteModify(i,null);
   else if(act==='anno') startAnnotate(i,null);
+  else if(act==='exclude'&&m.r==='ai'&&!m.stream){
+    m.excluded=true;
+    if(S.anno&&S.anno.mi===i) S.anno=null;
+    save(); renderChat();
+    toast('已排除这条回复，接下来的写作会跳过它');
+  }
 });
 
 /* 划词浮条：选中气泡文字后出现「复制 / 指定修改」 */
@@ -4063,7 +4072,7 @@ window.TWSApiSettings({
 <script src="terminal-redesign.js?v=3.5.3"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
-<script src="js/tws-views.js?v=4.0.0&amp;rev=chapter-continuity"></script>
+<script src="js/tws-views.js?v=4.0.0&amp;rev=reply-validation"></script>
 <script src="js/tws-define.js?v=3.8.12&amp;rev=characters-documents"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8&amp;art=feature-entrance"></script>

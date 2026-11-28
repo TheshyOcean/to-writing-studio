@@ -122,6 +122,27 @@ test('the common response reader supports JSON, streamed reasoning and incomplet
   await assert.rejects(api.readChat(new Response('<html>'), false), /INVALID_RESPONSE/);
 });
 
+test('SSE preserves split Chinese UTF-8 and rejects incomplete or broken response frames', async () => {
+  const api = loadApi();
+  const encoder = new TextEncoder();
+  const prefix = 'data: {"choices":[{"delta":{"content":"';
+  const suffix = '"}}]}\n\ndata: [DONE]\n\n';
+  function stream(chunks) {
+    return new Response(new ReadableStream({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(chunk);
+        controller.close();
+      }
+    }));
+  }
+  const bytes = encoder.encode(prefix + '门开了。' + suffix);
+  const split = encoder.encode(prefix).length + 1;
+  assert.equal((await api.readChat(stream([bytes.slice(0, split), bytes.slice(split)]), true)).content, '门开了。');
+  await assert.rejects(api.readChat(stream([encoder.encode(prefix + '门开了。"}}]}\n')]), true), /INVALID_STREAM/);
+  await assert.rejects(api.readChat(stream([encoder.encode(prefix), Uint8Array.of(255), encoder.encode(suffix)]), true), /INVALID_STREAM/);
+  await assert.rejects(api.readChat(stream([encoder.encode(prefix + '门开了。"}}]}\n\ndata: {"broken"\n')]), true), /INVALID_STREAM/);
+});
+
 test('HTTP and CORS feedback does not expose raw server text or credentials', async () => {
   const api = loadApi(async () => new Response('mock-secret echoed upstream', { status: 401 }));
   const state = { baseUrl: 'https://api.moonshot.cn/v1', apiKey: 'mock-secret' };

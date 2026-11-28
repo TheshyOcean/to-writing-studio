@@ -46,9 +46,17 @@
     });
   }
 
+  function isDamaged(value) {
+    var text = String(value || '');
+    if ((text.match(/[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g) || []).length >= 2) return true;
+    var loop = /(.{16,80})\1{3}/s;
+    return loop.test(text.slice(0, 4000)) || (text.length > 4000 && loop.test(text.slice(-4000)));
+  }
+
   function complete(mode, raw, finishReason) {
     var text = String(raw || '').replace(/\r\n?/g, '\n').trim();
     if (!text) return { kind: 'empty', text: '', notes: '' };
+    if (isDamaged(text)) return { kind: 'excluded', text: plain(text), notes: '' };
     if (mode !== 'draft') return { kind: 'discussion', text: plain(text), notes: '' };
     var tokens = markers(text);
     if (tokens.length === 2 && tokens[0][0].trim() === OPEN && tokens[1][0].trim() === CLOSE) {
@@ -63,7 +71,10 @@
 
   function kindOf(message) {
     if (!message || message.r !== 'ai' || message.stream) return 'pending';
-    if (message.writing) return message.writing.kind;
+    if (message.excluded) return 'excluded';
+    var kind = message.writing && message.writing.kind;
+    if ((!kind || ['candidate', 'discussion', 'review'].indexOf(kind) >= 0) && isDamaged(message.c)) return 'excluded';
+    if (kind) return kind;
     if (!message.c || /^\s*(?:\*{0,2}请求失败\*{0,2}[:：]|（已停止）|（空响应）)/.test(message.c)) return 'error';
     return 'legacy';
   }
