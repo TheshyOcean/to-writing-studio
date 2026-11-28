@@ -36,50 +36,86 @@
   #stTools .fn-headbtn .fn-feature-icon,
   #stTools .fn-headbtn:is(:hover,:focus-visible,:active) .fn-feature-icon{animation:none;transition:none;transform:none}
 }
-.en-running{overflow:hidden}
-.en-portal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;color:var(--fg);isolation:isolate;cursor:pointer}
-.en-panel{position:absolute;inset-block:0;width:50.2%;background:var(--paper,#f7f4ee);will-change:transform;z-index:-1}
-.en-panel-left{left:0;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 3%,var(--paper)),var(--paper))}
-.en-panel-right{right:0;background:linear-gradient(260deg,color-mix(in srgb,var(--ac) 3%,var(--paper)),var(--paper))}
-.en-seam{position:absolute;top:12%;bottom:12%;left:50%;width:1px;background:linear-gradient(transparent,var(--line2),transparent);pointer-events:none}
-.en-composition{position:relative;width:min(440px,85vw);display:flex;align-items:center;flex-direction:column;pointer-events:none;gap:0}
-.en-overline{font:10px var(--la);letter-spacing:.22em;color:var(--mut);margin-bottom:36px}
-.en-overline span{padding:0 12px;color:var(--mut2)}
-.en-object{width:min(300px,68vw);transform-origin:center;will-change:transform,opacity}
-.en-mask-art{display:block;width:100%;overflow:visible}
-.en-half{transform-box:fill-box;transform-origin:center}
-.en-surface{fill:color-mix(in srgb,var(--ink) 3%,var(--paper));opacity:.8}
-.en-draw{stroke:color-mix(in srgb,var(--fg2) 75%,var(--ac));stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
-.en-eye{stroke-width:.85;opacity:.7}.en-detail{stroke:var(--mut);stroke-width:.65;opacity:.65}
-.en-caption{display:flex;align-items:center;flex-direction:column;gap:12px;margin-top:24px}
-.en-caption em{font-family:var(--disp,var(--la));font-size:clamp(40px,5vw,56px);line-height:1;font-weight:400;letter-spacing:-.035em;color:var(--fg)}
-.en-caption span{font-family:var(--zh);font-size:12px;letter-spacing:.2em;color:var(--mut)}
-.en-skip{position:absolute;right:28px;bottom:25px;display:flex;gap:12px;align-items:center;border:0;background:transparent;font-family:var(--ui);font-size:12px;color:var(--mut);padding:10px;cursor:pointer}
-.en-skip span{font-family:var(--la);opacity:.6}.en-skip:focus-visible{outline:1px solid var(--ac);border-radius:8px}
-@media(max-width:600px){.en-skip{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.en-overline{font-size:9px;letter-spacing:.16em;margin-bottom:28px}.en-caption{margin-top:18px}}
-@media(prefers-reduced-motion:reduce){.en-portal{display:none}}
 
-/* 发牌和洗牌共用抽牌台，背景与牌背从开始到结束保持一致。 */
-#fnTarot.tr-arriving .fn-box{transform:none!important;transition:none;overflow:visible}
-#fnTarot.tr-arriving .tr-stage{overflow:visible}
+/* 入戏：错版色层合拢以后，斜边纸幕向两侧退出。 */
+.en-portal{
+  --en-paper:#f2eced;--en-ink:#3c3160;--en-cyan:#61b9b9;--en-violet:#9a70c7;
+  position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;
+  isolation:isolate;color:var(--fg);
+}
+:root[data-theme="dark"] .en-portal{
+  --en-paper:#181624;--en-ink:#d4c7f4;--en-cyan:#599fa9;--en-violet:#a277d7;
+}
+.en-sheet{
+  position:absolute;inset-block:0;width:57%;z-index:-1;
+  background-color:var(--en-paper);
+  background-image:
+    linear-gradient(116deg,transparent 62%,color-mix(in srgb,var(--en-violet) 9%,transparent)),
+    repeating-linear-gradient(0deg,transparent 0 63px,color-mix(in srgb,var(--en-ink) 10%,transparent) 64px,transparent 65px 128px);
+}
+.en-sheet-left{left:0;clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+.en-sheet-right{right:0;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+.en-composition{display:grid;justify-items:center;gap:19px;pointer-events:none}
+.en-register{
+  position:relative;display:grid;place-items:center;overflow:hidden;
+  width:min(214px,54vw,44vh);aspect-ratio:1;
+  border:1px solid color-mix(in srgb,var(--en-ink) 31%,transparent);
+  background:linear-gradient(90deg,transparent 49.8%,color-mix(in srgb,var(--en-ink) 13%,transparent) 50%,transparent 50.2%);
+}
+.en-register::before{
+  content:"";position:absolute;inset:8px;pointer-events:none;
+  border:1px dashed color-mix(in srgb,var(--en-ink) 17%,transparent);
+}
+.en-art{position:relative;width:68%;aspect-ratio:1}
+.en-art img{position:relative;display:block;width:100%;height:100%;opacity:0}
+.en-ink{
+  position:absolute;inset:0;opacity:0;
+  -webkit-mask:url("../logo/feature-persona.png") center / contain no-repeat;
+  mask:url("../logo/feature-persona.png") center / contain no-repeat;
+}
+.en-ink-cyan{background:var(--en-cyan)}
+.en-ink-violet{background:var(--en-violet)}
+.en-scan{
+  position:absolute;top:0;inset-inline:0;height:1px;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--en-cyan),transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--en-cyan) 65%,transparent);
+}
+.en-caption{display:grid;justify-items:center;gap:6px;color:var(--en-ink);text-align:center}
+.en-caption strong{
+  font-family:var(--zh,serif)!important;font-size:clamp(28px,4.6vw,48px);font-weight:500;line-height:1.15;
+  letter-spacing:.17em;padding-inline-start:.17em;
+}
+.en-caption span{font-size:13px;letter-spacing:.12em}
+.en-skip,
+.tr-enter-skip{
+  position:absolute;min-height:40px;padding:7px 12px;border:1px solid var(--line2);
+  border-radius:9px;background:var(--paper);color:var(--fg2);font-size:12px;cursor:pointer;
+}
+.en-skip{right:max(16px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
+.en-skip span{opacity:.7;margin-inline-start:5px}
+.en-skip:focus-visible,.tr-enter-skip:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* 塔罗：星印落在抽牌台上，实际可点的七张牌从这里展开。 */
 #fnTarot.tr-arriving .tr-card{transition:none!important;pointer-events:none}
-#fnTarot.tr-arriving .tr-in{transition:none!important;will-change:transform,opacity}
+#fnTarot.tr-arriving .tr-in{transition:none!important}
 #fnTarot.tr-arriving .tr-hint{opacity:0}
-.tr-enter-skip{position:absolute;right:12px;bottom:12px;border:0;background:transparent;color:var(--mut);font:12px var(--ui);padding:8px;cursor:pointer;z-index:30}
-.tr-enter-skip:focus-visible{outline:1px solid var(--ac);border-radius:8px}
+.tr-imprint{
+  position:absolute;z-index:20;pointer-events:none;opacity:0;
+  width:clamp(66px,17vw,106px);aspect-ratio:1;
+  inset-block-start:calc(48% - clamp(33px,8.5vw,53px));
+  inset-inline-start:calc(50% - clamp(33px,8.5vw,53px));
+  display:grid;place-items:center;
+}
+.tr-imprint img{display:block;width:79%;height:auto}
+.tr-imprint i{
+  position:absolute;inset:1px;border:1px solid color-mix(in srgb,#e48276 81%,var(--paper));
+  border-radius:50%;box-shadow:0 0 0 6px color-mix(in srgb,#e48276 17%,transparent);
+}
+.tr-enter-skip{right:10px;bottom:10px;z-index:30}
+#fnTarot .tr-stage[data-phase="fan"] .tr-card:hover,
+#fnTarot .tr-stage[data-phase="fan"] .tr-card:focus-visible{z-index:20!important}
 
-#fnTarot .tr-stage[data-phase="fan"] .tr-card:hover,#fnTarot .tr-stage[data-phase="fan"] .tr-card:focus-visible{z-index:20!important}
-
-/* 入戏过场的蓝金喜悲双面具。 */
-.en-object:has(.en-duet){width:min(270px,62vw)}
-.en-duet .en-surface{opacity:1}
-.en-duet .en-draw{stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.en-mask-blue .en-draw{stroke:#275b70}.en-mask-gold .en-draw{stroke:#88632f}
-.en-duet .en-eye{opacity:1;stroke-width:3}
-.en-duet .en-brow{stroke-width:2.3;opacity:.7}
-.en-duet .en-nose{stroke-width:1.5;opacity:.38}
-.en-duet .en-rim{stroke-width:1;opacity:.22}
-.en-duet .en-mouth{fill:#e6f3f3;stroke:#397082;stroke-width:1.1}
-.en-duet .en-mouth-line{stroke-width:3}
-.en-duet .en-shine{stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.22}
-.en-composition:has(.en-duet) .en-caption{margin-top:14px}
+@media (max-height:420px){
+  .en-composition{gap:9px}
+  .en-caption strong{font-size:27px}
+}

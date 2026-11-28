@@ -13,7 +13,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
   function pid() { return D.D.activeProject; }
   function S() { return (window.__ENDF__ && window.__ENDF__.S) || {}; }
   function hasKey() { return !!S().apiKey; }
@@ -87,11 +87,14 @@
   function openModal(id) {
     var g = $(id); lastFocus = document.activeElement; g.hidden = false;
     requestAnimationFrame(function () { g.classList.add('on'); });
-    var f = g.querySelector('.fn-focus') || g.querySelector('button:not([data-close])'); if (f) setTimeout(function () { f.focus(); }, 60);
+    var f = g.querySelector('.fn-focus') || g.querySelector('button:not([data-close])');
+    if (f) setTimeout(function () {
+      if (!g.hidden && g.classList.contains('on') && !g.contains(document.activeElement)) f.focus();
+    }, 60);
   }
   function closeModal(id) {
     var g = $(id); if (!g) return; g.classList.remove('on');
-    setTimeout(function () { g.hidden = true; }, 350);
+    setTimeout(function () { if (!g.classList.contains('on')) g.hidden = true; }, 350);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function portrait(name) {
@@ -225,7 +228,35 @@
   function shuffled() { var a = ARC.map(function (_, i) { return i; }); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function cards() { return Array.prototype.slice.call($('trStage').querySelectorAll('.tr-card')); }
   function pose(el, x, y, a, s, z) { el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px'); el.style.setProperty('--a', a + 'deg'); el.style.setProperty('--s', s == null ? 1 : s); if (z != null) el.style.zIndex = z; }
-  function stack() { cards().forEach(function (el, i) { el.className = 'tr-card'; pose(el, i * 0.8, -i * 0.8, (i % 2 ? 1 : -1) * (i * 0.6), 1, i); }); }
+  function stack() {
+    cards().forEach(function (el, i) {
+      el.className = 'tr-card'; el.tabIndex = -1;
+      pose(el, i * 0.8, -i * 0.8, (i % 2 ? 1 : -1) * (i * 0.6), 1, i);
+    });
+  }
+  function fanLayout() {
+    var width = $('trStage').clientWidth;
+    var scale = width < 560 ? .76 : 1;
+    var halfDeck = (NCARD - 1) / 2;
+    var radius = Math.min(360, Math.max(120, (width / 2 - 12 - 82 * scale) / Math.sin(26 * Math.PI / 180)));
+    return cards().map(function (card, index) {
+      var angle = (index - halfDeck) / halfDeck * 26;
+      var radians = angle * Math.PI / 180;
+      return { card: card, x: radius * Math.sin(radians), y: radius * (1 - Math.cos(radians)) - 8,
+        angle: angle, scale: scale, z: NCARD - Math.abs(index - halfDeck) };
+    });
+  }
+  function placeFanCard(position) {
+    pose(position.card, position.x, position.y, position.angle, position.scale, position.z);
+  }
+  function finishFan() {
+    $('trStage').dataset.phase = 'fan'; tphase = 'fan';
+    setHint('凭直觉，选一张'); $('trGo').textContent = '重新洗牌'; $('trGo').disabled = false; tbusy = false;
+    var els = cards();
+    els.forEach(function (el) { el.tabIndex = 0; });
+    var dialog = $('fnTarot');
+    if (!dialog.hidden && dialog.classList.contains('on')) els[Math.floor(NCARD / 2)].focus({ preventScroll: true });
+  }
   function setHint(t) { var h = $('trHint'); h.classList.remove('on'); setTimeout(function () { h.textContent = t; h.classList.add('on'); }, 220); }
 
   function openDice() {
@@ -252,16 +283,24 @@
         inp.dispatchEvent(new Event('input', { bubbles: true })); closeModal('fnTarot'); setTimeout(function () { inp.focus(); }, 380);
       });
     }
-    if (!tbusy) { tphase = 'idle'; $('trStage').dataset.phase = 'idle'; $('trRead').classList.remove('on'); $('trGo').textContent = '洗牌'; $('trUse').disabled = true; $('trHint').textContent = '牌已备好'; $('trHint').classList.add('on'); stack(); }
-    paintDex(); openModal('fnTarot'); g.classList.add('on');
-    if (T.entrance && T.entrance.tarot) T.entrance.tarot(g, function () {
-      if (!g.hidden && g.classList.contains('on') && !tbusy) { tdeal = []; roll(); }
-    });
+    tphase = 'idle'; tcur = null; $('trStage').dataset.phase = 'idle';
+    $('trRead').classList.remove('on'); $('trGo').textContent = '洗牌'; $('trUse').disabled = true;
+    $('trHint').textContent = '牌已备好'; $('trHint').classList.add('on');
+    stack(); paintDex(); openModal('fnTarot'); g.classList.add('on');
+    tdeal = shuffled().slice(0, NCARD);
+    var fan = fanLayout();
+    fan.forEach(placeFanCard);
+    function ready() {
+      fanLayout().forEach(placeFanCard);
+      finishFan();
+    }
+    if (T.entrance && T.entrance.tarot) T.entrance.tarot(g, fan, ready);
+    else ready();
   }
 
   function roll() {
     if (tbusy) return Promise.resolve(); tbusy = true; tcur = null;
-    var st = $('trStage'), go = $('trGo'), els = cards(), T0 = reduce ? 0 : 1;
+    var st = $('trStage'), go = $('trGo'), els = cards(), T0 = motion.matches ? 0 : 1;
     go.disabled = true; $('trUse').disabled = true; $('trRead').classList.remove('on');
     st.dataset.phase = 'shuffle'; tphase = 'shuffle'; setHint('洗牌中……');
     var p = wait(0);
@@ -273,22 +312,18 @@
     });
     /* 展开成扇形 */
     return p.then(function () {
-      var ids = shuffled(); tdeal = ids.slice(0, NCARD);
-      els.forEach(function (el, i) {
-        var t = (i - (NCARD - 1) / 2) / ((NCARD - 1) / 2), a = t * 26, S = st.clientWidth < 560 ? .76 : 1, R = Math.min(360, Math.max(120, (st.clientWidth / 2 - 12 - 82 * S) / Math.sin(26 * Math.PI / 180))), r = a * Math.PI / 180;
-        el.querySelector('.tr-f').innerHTML = ''; el.tabIndex = 0;
-        setTimeout(function () { pose(el, R * Math.sin(r), R * (1 - Math.cos(r)) - 8, a, S, NCARD - Math.abs(i - (NCARD - 1) / 2)); }, i * 70 * T0);
+      tdeal = shuffled().slice(0, NCARD);
+      fanLayout().forEach(function (position, index) {
+        position.card.querySelector('.tr-f').innerHTML = '';
+        setTimeout(function () { placeFanCard(position); }, index * 70 * T0);
       });
       return wait((NCARD * 70 + 700) * T0);
-    }).then(function () {
-      st.dataset.phase = 'fan'; tphase = 'fan'; setHint('凭直觉，选一张'); go.textContent = '重新洗牌'; go.disabled = false; tbusy = false;
-      var first = els[Math.floor(NCARD / 2)]; if (first) first.focus({ preventScroll: true });
-    });
+    }).then(finishFan);
   }
 
   function pick(i) {
     if (tbusy) return; tbusy = true; tphase = 'reveal';
-    var st = $('trStage'), els = cards(), el = els[i], idx = tdeal[i], c = ARC[idx], rev = Math.random() < 0.3, T0 = reduce ? 0 : 1;
+    var st = $('trStage'), els = cards(), el = els[i], idx = tdeal[i], c = ARC[idx], rev = Math.random() < 0.3, T0 = motion.matches ? 0 : 1;
     tcur = { c: c, i: idx, rev: rev, ai: '' }; dex()[idx] = 1; save();
     $('trGo').disabled = true; st.dataset.phase = 'reveal'; setHint('');
     els.forEach(function (o, j) { if (j !== i) { o.classList.add('gone'); o.tabIndex = -1; pose(o, (j - i) * 30, 120, (j - i) * 8, .8); } });
@@ -324,7 +359,7 @@
   }
   function type(el, txt) {
     if (!el) return Promise.resolve(); var k = 0;
-    return new Promise(function (res) { (function step() { el.textContent = txt.slice(0, ++k); if (k < txt.length) setTimeout(step, reduce ? 0 : 34); else res(); })(); });
+    return new Promise(function (res) { (function step() { el.textContent = txt.slice(0, ++k); if (k < txt.length) setTimeout(step, motion.matches ? 0 : 34); else res(); })(); });
   }
 
   /* ============================================================
@@ -392,7 +427,7 @@
       .then(function (ans) {
         ans = String(ans || '').trim(); h.push({ role: 'assistant', content: ans }); ivLast = ans;
         var k = 0; return new Promise(function (res) {
-          (function step() { tx.textContent = ans.slice(0, ++k); $('fnIvLog').scrollTop = 1e9; if (k < ans.length) setTimeout(step, reduce ? 0 : 30); else res(); })();
+          (function step() { tx.textContent = ans.slice(0, ++k); $('fnIvLog').scrollTop = 1e9; if (k < ans.length) setTimeout(step, motion.matches ? 0 : 30); else res(); })();
         });
       }).catch(function (e) { tx.textContent = '（' + (e.message === 'NO_KEY' ? '先在系统配置填 API Key' : '没接上话：' + e.message) + '）'; h.pop(); })
       .then(function () { tx.classList.remove('fn-typing'); $('fnIvSave').disabled = !ivLast; ivBusy = false; });

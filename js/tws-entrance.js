@@ -1,97 +1,228 @@
-/* 入戏 / 塔罗的纸面过场。只动 transform / opacity，不调用 AI。 */
+/* 入戏套印与塔罗发牌都在本地完成。 */
 (function () {
   'use strict';
-  var T=window.TWS=window.TWS||{}, active=null;
-  var maskIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5C5.5 5.6 8.6 6.6 12 9c3.4-2.4 6.5-3.4 9.5-1.5l-1.2 5.8c-1.4 3.2-4.5 3.4-6.7.8L12 12.5l-1.6 1.6c-2.2 2.6-5.3 2.4-6.7-.8z"/><path d="M5.8 10.1q2-.8 3.5 1.3M18.2 10.1q-2-.8-3.5 1.3"/></svg>';
-  var cardIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 3 4-3 4-3-4zM9 5.5h6M9 18.5h6"/></svg>';
-  function maskArt(){
-    return '<svg class="en-mask-art en-duet" viewBox="0 0 300 235" fill="none" aria-hidden="true"><defs>' +
-      '<linearGradient id="enBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5d3dc"/><stop offset="1" stop-color="#659bb5"/></linearGradient>' +
-      '<linearGradient id="enAmber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3d79a"/><stop offset="1" stop-color="#d9aa58"/></linearGradient></defs>' +
-      '<g transform="translate(30 24) rotate(-17 60 75)"><g class="en-half en-half-left en-mask-blue">' +
-      '<path class="en-surface" style="fill:url(#enBlue)" d="M9 18Q60 2 111 18L106 81C103 113 85 138 60 148C35 138 17 113 14 81Z"/>' +
-      '<path class="en-draw en-rim" d="M15 23Q60 10 105 23"/>' +
-      '<path class="en-draw en-eye" d="M28 58Q37 49 47 56M74 56Q84 49 93 58"/>' +
-      '<path class="en-draw en-brow" d="M25 44Q37 34 50 42M71 42Q84 34 96 44"/>' +
-      '<path class="en-mouth" d="M33 87Q60 102 87 87Q81 117 60 120Q39 117 33 87Z"/>' +
-      '<path class="en-draw en-nose" d="M60 58 55 78 63 80"/>' +
-      '<path class="en-shine" d="M22 71Q24 106 44 123"/></g></g>' +
-      '<g transform="translate(137 62) rotate(15 60 75)"><g class="en-half en-half-right en-mask-gold">' +
-      '<path class="en-surface" style="fill:url(#enAmber)" d="M9 18Q60 2 111 18L106 81C103 113 85 138 60 148C35 138 17 113 14 81Z"/>' +
-      '<path class="en-draw en-rim" d="M15 23Q60 10 105 23"/>' +
-      '<path class="en-draw en-eye" d="M27 60Q37 68 47 61M74 61Q84 68 94 60"/>' +
-      '<path class="en-draw en-brow" d="M25 48Q38 49 48 39M73 39Q84 49 97 48"/>' +
-      '<path class="en-draw en-mouth-line" d="M38 108Q60 91 83 108"/>' +
-      '<path class="en-draw en-nose" d="M60 61 55 81 63 83"/>' +
-      '<path class="en-shine" d="M22 71Q24 106 44 123"/></g></g></svg>';
+  var T = window.TWS = window.TWS || {};
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  var active = null;
+  var easeOut = 'cubic-bezier(.22,1,.36,1)';
+  var easeOpen = 'cubic-bezier(.76,0,.24,1)';
+
+  function canAnimate() {
+    return !document.hidden && !motion.matches && !!Element.prototype.animate && !!motion.addEventListener;
   }
-  function play(kind,next) {
-    if(kind !== 'persona'){next();return;}
-    if(active)return;
-    if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate){next();return;}
-    var previous=document.activeElement,layer=document.createElement('div'),animations=[],timer,revealTimer,finished=false,revealed=false;
-    layer.className='en-portal en-persona';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','入戏：走入故事');
-    layer.innerHTML='<div class="en-panel en-panel-left" aria-hidden="true"></div><div class="en-panel en-panel-right" aria-hidden="true"></div><div class="en-seam" aria-hidden="true"></div><div class="en-composition"><div class="en-overline">TO WRITING STUDIO <span> / </span> PERSONA</div><div class="en-object">'+maskArt()+'</div><div class="en-caption"><em>Persona</em><span>借一个身份，走进故事。</span></div></div><button type="button" class="en-skip">跳过 <span>Esc</span></button>';
-    document.body.appendChild(layer);document.documentElement.classList.add('en-running');
-    var states=Array.from(document.body.children).filter(function(el){return el!==layer&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE';}).map(function(el){var old=el.inert;el.inert=true;return [el,old];});
-    function reveal(){if(revealed)return;revealed=true;next();}
-    function finish(){if(finished)return;finished=true;clearTimeout(timer);clearTimeout(revealTimer);animations.forEach(function(a){a.cancel();});layer.remove();document.documentElement.classList.remove('en-running');states.forEach(function(x){x[0].inert=x[1];});document.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('resize',finish);active=null;if(!revealed&&previous&&previous.isConnected)previous.focus({preventScroll:true});reveal();var focus=document.querySelector('#pzStage.on button:not([hidden])');if(focus)focus.focus({preventScroll:true});}
-    function key(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish();}else if(e.key==='Tab'){e.preventDefault();layer.querySelector('button').focus();}}
-    function hidden(){if(document.hidden)finish();}
-    document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',hidden);window.addEventListener('resize',finish);
-    layer.addEventListener('click',finish);layer.querySelector('button').focus({preventScroll:true});active=finish;
-    function animate(el,frames,opt){var a=el.animate(frames,opt);animations.push(a);return a;}
-    animate(layer,[{opacity:0},{opacity:1}],{duration:160,fill:'both'});
-    ['left','right'].forEach(function(side){var sign=side==='left'?-1:1;
-      animate(layer.querySelector('.en-half-'+side),[{opacity:0,transform:'translate('+sign*65+'px,24px) rotate('+sign*12+'deg) scale(.85)'},{opacity:1,transform:'translate(0,0) rotate(0deg) scale(1)'}],{duration:720,delay:side==='left'?50:130,fill:'both',easing:'cubic-bezier(.16,1,.3,1)'});
-      animate(layer.querySelector('.en-panel-'+side),[{transform:'translateX(0)'},{transform:'translateX('+sign*101+'%)'}],{duration:800,delay:950,fill:'both',easing:'cubic-bezier(.76,0,.24,1)'});
+  function animate(element, frames, duration, delay, easing) {
+    return element.animate(frames, {
+      duration: duration,
+      delay: delay,
+      fill: 'both',
+      easing: easing || easeOut
     });
-    layer.querySelectorAll('.en-draw').forEach(function(path,i){var length=path.getTotalLength();path.style.strokeDasharray=length;
-      animate(path,[{strokeDashoffset:length},{strokeDashoffset:0}],{duration:650,delay:80+i*35,fill:'both',easing:'cubic-bezier(.22,.61,.36,1)'});
-    });
-    animate(layer.querySelector('.en-object'),[{transform:'perspective(900px) rotateY(-12deg) translateY(10px) scale(.9)',opacity:1},{transform:'perspective(900px) rotateY(0deg) translateY(0) scale(1)',opacity:1,offset:.58},{transform:'perspective(900px) rotateY(0deg) translateY(0) scale(1.5)',opacity:0}],{duration:1240,fill:'both',easing:'cubic-bezier(.22,.61,.36,1)'});
-    animate(layer.querySelector('.en-caption'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)',offset:.3},{opacity:1,offset:.68},{opacity:0,transform:'translateY(-8px)'}],{duration:1100,delay:110,fill:'both'});
-    animate(layer.querySelector('.en-overline'),[{opacity:0},{opacity:.65,offset:.3},{opacity:.65,offset:.7},{opacity:0}],{duration:1150,fill:'both'});
-    animate(layer.querySelector('.en-seam'),[{opacity:0,transform:'scaleY(.1)'},{opacity:.5,transform:'scaleY(1)',offset:.55},{opacity:0}],{duration:1200,fill:'both'});
-    animate(layer.querySelector('.en-skip'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.8},{opacity:0}],{duration:1700,fill:'both'});
-    revealTimer=setTimeout(reveal,910);timer=setTimeout(finish,1780);
   }
-  /* 动画用抽牌台里原来的七张牌。落定后同一组节点继续洗牌、翻牌。 */
-  function tarot(g,next) {
-    if(active)return;
-    if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate){next();return;}
-    var stage=g.querySelector('.tr-stage'), cards=Array.from(stage.querySelectorAll('.tr-in'));
-    var anims=[],timer,done=false,skip=document.createElement('button');
-    skip.type='button';skip.className='tr-enter-skip';skip.textContent='跳过动画';skip.setAttribute('aria-label','跳过发牌动画');
-    var go=g.querySelector('#trGo');go.disabled=true;
-    g.classList.add('tr-arriving','on');stage.appendChild(skip);
-    function finish(proceed) {
-      if(done)return;done=true;clearTimeout(timer);observer.disconnect();
-      anims.forEach(function(a){a.cancel();});skip.remove();g.classList.remove('tr-arriving');go.disabled=false;
-      document.removeEventListener('keydown',key,true);window.removeEventListener('resize',resized);active=null;
-      if(proceed && !g.hidden && g.classList.contains('on')) next();
+
+  function play(kind, next) {
+    if (kind !== 'persona' || !canAnimate()) { next(); return; }
+    if (active) return;
+    var layer = document.createElement('div');
+    layer.className = 'en-portal';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
+    layer.setAttribute('aria-label', '入戏过场');
+    layer.innerHTML =
+      '<div class="en-sheet en-sheet-left" aria-hidden="true"></div>' +
+      '<div class="en-sheet en-sheet-right" aria-hidden="true"></div>' +
+      '<div class="en-composition"><div class="en-register" aria-hidden="true"><div class="en-art">' +
+        '<i class="en-ink en-ink-cyan"></i><i class="en-ink en-ink-violet"></i>' +
+        '<img src="logo/feature-persona.png" width="128" height="128" alt="">' +
+      '</div><i class="en-scan"></i></div>' +
+      '<div class="en-caption"><strong>入戏</strong><span>借一个身份，走进故事。</span></div></div>' +
+      '<button class="en-skip" type="button">跳过动画 <span aria-hidden="true">Esc</span></button>';
+    var skip = layer.querySelector('.en-skip');
+    var sheets = layer.querySelectorAll('.en-sheet');
+    var inks = layer.querySelectorAll('.en-ink');
+    var art = layer.querySelector('.en-art img');
+    var states = Array.from(document.body.children).filter(function (element) {
+      return !element.matches('script, style, link');
+    }).map(function (element) {
+      var wasInert = element.inert;
+      element.inert = true;
+      return [element, wasInert];
+    });
+    document.body.appendChild(layer);
+
+    var revealed = false, animations = [];
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      next();
     }
-    function key(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish(true);}}
-    function resized(){finish(true);}
-    skip.addEventListener('click',function(e){e.stopPropagation();finish(true);});
-    document.addEventListener('keydown',key,true);window.addEventListener('resize',resized);
-    var observer=new MutationObserver(function(){if(g.hidden||!g.classList.contains('on'))finish(false);});
-    observer.observe(g,{attributes:true,attributeFilter:['hidden','class']});
-    active=function(){finish(true);};
-    anims.push(g.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out',fill:'both'}));
-    // Read the final layout once; animate each card's inner surface to preserve the existing pose rules.
-    var rects=cards.map(function(card){return card.getBoundingClientRect();});
-    cards.forEach(function(card,i){
-      var r=rects[i],spread=i-(cards.length-1)/2;
-      var x=spread*Math.min(70,innerWidth/9), y=Math.min(innerHeight*.24,190),scale=innerWidth<600?1.15:1.7;
-      var startX=spread*Math.min(130,innerWidth/6), startY=innerHeight-r.top+100;
-      anims.push(card.animate([
-        {opacity:0,transform:'translate('+startX+'px,'+startY+'px) rotate('+spread*12+'deg) scale(.65)'},
-        {opacity:1,transform:'translate('+x+'px,'+(-y*.25)+'px) rotate('+spread*10+'deg) scale('+scale+')',offset:.48},
-        {opacity:1,transform:'translate(0,0) rotate(0deg) scale(1)'}
-      ],{duration:1100,delay:i*60,fill:'both',easing:'cubic-bezier(.22,.68,.25,1)'}));
+    function finish() {
+      if (active !== finish) return;
+      active = null;
+      clearTimeout(revealTimer);
+      clearTimeout(fallback);
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('visibilitychange', visibility);
+      motion.removeEventListener('change', preference);
+      animations.forEach(function (animation) { animation.cancel(); });
+      states.forEach(function (state) { state[0].inert = state[1]; });
+      layer.remove();
+      reveal();
+      var close = document.querySelector('#pzStage.on #pzClose');
+      if (close) close.focus({ preventScroll: true });
+    }
+    function key(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        finish();
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        skip.focus({ preventScroll: true });
+      }
+    }
+    function visibility() { if (document.hidden) finish(); }
+    function preference() { if (motion.matches) finish(); }
+    active = finish;
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('visibilitychange', visibility);
+    motion.addEventListener('change', preference);
+    skip.addEventListener('click', finish);
+    skip.focus({ preventScroll: true });
+
+    animations.push(animate(layer, [{ opacity: 0 }, { opacity: 1 }], 220, 0));
+    animations.push(animate(layer.querySelector('.en-register'), [
+      { opacity: 0, transform: 'scale(.92)', easing: easeOut },
+      { opacity: 1, transform: 'none', offset: .27 },
+      { opacity: 1, transform: 'none', offset: .79 },
+      { opacity: 0, transform: 'scale(1.06)' }
+    ], 1490, 70, 'linear'));
+    inks.forEach(function (ink, index) {
+      var x = index ? 32 : -32;
+      animations.push(animate(ink, [
+        { opacity: 0, transform: 'translate(' + x + '%,13%)', easing: easeOut },
+        { opacity: .78, transform: 'translate(' + x * .48 + '%,-3%)', offset: .30 },
+        { opacity: .56, transform: 'translate(' + x * .22 + '%,-1%)', offset: .58 },
+        { opacity: 0, transform: 'translate(0,0)' }
+      ], 940, index * 75 + 120, 'linear'));
     });
-    timer=setTimeout(function(){finish(true);},1100+(cards.length-1)*60+30);
+    animations.push(animate(art, [
+      { opacity: 0, transform: 'translateY(12px) scale(.95)', easing: easeOut },
+      { opacity: 1, transform: 'none', offset: .77 },
+      { opacity: 1, transform: 'none' }
+    ], 760, 310, 'linear'));
+    animations.push(animate(layer.querySelector('.en-scan'), [
+      { opacity: 0, transform: 'translateY(0)' },
+      { opacity: .72, offset: .24 },
+      { opacity: .42, offset: .76 },
+      { opacity: 0, transform: 'translateY(210px)' }
+    ], 670, 320));
+    animations.push(animate(layer.querySelector('.en-caption'), [
+      { opacity: 0, transform: 'translateY(8px)', easing: easeOut },
+      { opacity: 1, transform: 'none', offset: .28 },
+      { opacity: 1, transform: 'none', offset: .79 },
+      { opacity: 0, transform: 'translateY(-8px)' }
+    ], 1170, 405, 'linear'));
+    sheets.forEach(function (sheet, index) {
+      animations.push(animate(sheet, [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(' + (index ? 104 : -104) + '%)' }
+      ], 690, 1220, easeOpen));
+    });
+    var revealTimer = setTimeout(reveal, 1010);
+    var fallback = setTimeout(finish, 2160);
+    animations[animations.length - 1].finished.then(finish, function () {});
   }
-  T.entrance={play:play,tarot:tarot,skip:function(){if(active)active();},maskIcon:maskIcon,cardIcon:cardIcon};
+
+  /* 将牌内层的位移换算到最终牌位的坐标系，落定时外层留在扇形的真实位置。 */
+  function cardOffset(position, x, y, angle, scale) {
+    var radians = position.angle * Math.PI / 180;
+    var dx = (x - position.x) / position.scale;
+    var dy = (y - position.y) / position.scale;
+    var localX = Math.cos(radians) * dx + Math.sin(radians) * dy;
+    var localY = Math.cos(radians) * dy - Math.sin(radians) * dx;
+    return 'translate3d(' + localX.toFixed(2) + 'px,' + localY.toFixed(2) + 'px,0)' +
+      ' rotate(' + (angle - position.angle) + 'deg) scale(' + scale / position.scale + ')';
+  }
+
+  function tarot(dialog, positions, next) {
+    if (!canAnimate() || active) { next(); return; }
+    var stage = dialog.querySelector('.tr-stage');
+    var go = dialog.querySelector('#trGo');
+    var imprint = document.createElement('div');
+    imprint.className = 'tr-imprint';
+    imprint.setAttribute('aria-hidden', 'true');
+    imprint.innerHTML = '<i></i><img src="logo/feature-arcana.png" width="128" height="128" alt="">';
+    var skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'tr-enter-skip';
+    skip.textContent = '跳过动画';
+    skip.setAttribute('aria-label', '跳过发牌动画');
+    stage.append(imprint, skip);
+    dialog.classList.add('tr-arriving');
+    go.disabled = true;
+    skip.focus({ preventScroll: true });
+
+    var animations = [];
+    var observer = new MutationObserver(function () {
+      if (!isOpen()) finish();
+    });
+    function isOpen() { return !dialog.hidden && dialog.classList.contains('on'); }
+    function finish() {
+      if (active !== finish) return;
+      active = null;
+      clearTimeout(fallback);
+      observer.disconnect();
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('resize', finish);
+      motion.removeEventListener('change', preference);
+      animations.forEach(function (animation) { animation.cancel(); });
+      imprint.remove();
+      skip.remove();
+      dialog.classList.remove('tr-arriving');
+      go.disabled = false;
+      if (isOpen()) next();
+    }
+    function key(event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      finish();
+    }
+    function visibility() { if (document.hidden) finish(); }
+    function preference() { if (motion.matches) finish(); }
+    active = finish;
+    observer.observe(dialog, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    skip.addEventListener('click', finish);
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('resize', finish);
+    motion.addEventListener('change', preference);
+
+    animations.push(animate(imprint, [
+      { opacity: 0, transform: 'rotate(-10deg) scale(.76)', easing: easeOut },
+      { opacity: 1, transform: 'rotate(0) scale(1)', offset: .35 },
+      { opacity: 1, transform: 'rotate(0) scale(1)', offset: .59 },
+      { opacity: 0, transform: 'rotate(4deg) scale(1.20)' }
+    ], 915, 0, 'linear'));
+    animations.push(animate(imprint.querySelector('i'), [
+      { opacity: 0, transform: 'scale(.55)' },
+      { opacity: .82, offset: .26 },
+      { opacity: 0, transform: 'scale(1.82)' }
+    ], 910, 70));
+    positions.forEach(function (position, index) {
+      var side = index % 2 ? -1 : 1;
+      var inner = position.card.querySelector('.tr-in');
+      animations.push(animate(inner, [
+        { opacity: 0, transform: cardOffset(position, 0, 112, side * 12, .63), easing: easeOut },
+        { opacity: 1, transform: cardOffset(position, side * 31, 8, side * -12, .95), offset: .43, easing: easeOpen },
+        { opacity: 1, transform: cardOffset(position, side * 9, -9, side * -3, .96), offset: .67, easing: easeOut },
+        { opacity: 1, transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' }
+      ], 1400, 315 + index * 31, 'linear'));
+    });
+    var fallback = setTimeout(finish, 2150);
+    animations[animations.length - 1].finished.then(finish, function () {});
+  }
+
+  T.entrance = { play: play, tarot: tarot, skip: function () { if (active) active(); } };
 })();
