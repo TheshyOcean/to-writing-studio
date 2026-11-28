@@ -1,4 +1,4 @@
-# To Writing Studio 写作工作台 · Beta V4.0.1
+# To Writing Studio 写作工作台 · Beta V4.0.2
 
 > **English** · An AI-powered novel-writing workbench that helps people who have never used AI write a whole book with it.
 > Purely static — no Node, no server, no build step. Open `index.html` (or the [live demo](https://theshyocean.github.io/to-writing-studio/)) and start writing.
@@ -25,6 +25,10 @@
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.0.2 · 2026-11-28**
+
+发送消息后自动定位到 AI 的生成状态，并跟随回复。向上翻阅时保留阅读位置，点「回到底部」即可恢复跟随。
 
 **Beta V4.0.1 · 2026-11-28**。更新「入戏」选角和「故事设定」人物卡，显示已保存的形象图或姓名字标。「书稿」新增可见的文档导入入口，支持预览、分章以及导入 DOCX 和带可选文字的 PDF。
 
