@@ -20,7 +20,7 @@ var CORE = [
   'js/tws.css', 'js/tws-define.css', 'js/tws-fun.css', 'js/tws-kit.css', 'js/tws-account.css',
   'js/tws-chat-scroll.js', 'js/tws-writing.js', 'js/tws-api.js', 'js/tws-api-settings.js', 'js/tws-data.js', 'js/tws-features.js', 'js/tws-views.js', 'js/tws-define.js', 'js/tws-brain.js',
   'js/tws-fun.js', 'js/tws-persona.js', 'js/tws-backup.js', 'js/tws-flow.js', 'js/tws-search.js',
-  'js/tws-kit.js', 'js/tws-io.js', 'js/tws-craft.js', 'js/tws-meter.js', 'js/tws-sync.js', 'js/tws-finis.js', 'js/tws-account.js',
+  'js/tws-kit.js', 'js/tws-io.js', 'js/tws-craft.js', 'js/tws-meter.js', 'js/tws-sync.js', 'js/tws-finis.js', 'js/tws-account.js', 'js/tws-cloud.js',
   'js/tws-entrance.js', 'js/tws-entrance.css',
   'js/tws-pdf.js', 'vendor/pdfjs/asset-index.json',
   'vendor/pdfjs/pdf.min.mjs.gz', 'vendor/pdfjs/pdf.worker.min.mjs.gz',

@@ -189,9 +189,9 @@
   }
 
   /* ---------------- 导出 ---------------- */
-  function build() {
+  function build(options) {
     /* 先让页面把内存里的最新内容落盘，再读 */
-    flush();
+    if (!options || options.flush !== false) flush();
     return readImages().then(function (images) {
       var ls = stripSecrets(currentLs());
       return {
@@ -247,7 +247,7 @@
   }
 
   /* ---------------- 恢复 ---------------- */
-  function restore(pack) {
+  function restore(pack, afterRestore) {
     flush();   // 先落盘，下面才读得到本机现在的 API Key
     var ls = keepLocalSecrets(Object.assign({}, pack.ls));
     var old = currentLs();                       // 写失败时用来还原
@@ -270,6 +270,7 @@
       lsSet(LAST_KEY, JSON.stringify({ t: pack.exported || Date.now(), w: pack.summary.words }));
       /* 页面关闭前会把内存里的旧数据再存一遍（beforeunload），
          那样会把刚恢复的内容盖掉。刷新前先把写入关掉 */
+      if (afterRestore) afterRestore();
       Storage.prototype.setItem = function () {};
       Storage.prototype.removeItem = function () {};
       location.reload();
@@ -324,7 +325,7 @@
     inp.click();
   }
 
-  function confirmRestore(pack, name) {
+  function confirmRestore(pack, name, options) {
     readImages().then(function (curImgs) {
       var cur = summarize(currentLs(), curImgs);
       var hasCur = cur.projects > 0 || cur.chapters > 0;
@@ -346,7 +347,8 @@
       });
       goBtn.addEventListener('click', function () {
         goBtn.disabled = true; goBtn.textContent = '正在恢复…';
-        restore(pack).catch(function (e) { goBtn.disabled = false; goBtn.textContent = '恢复'; toast(e.message); });
+        if (options && options.guard && !options.guard()) { goBtn.disabled = false; goBtn.textContent = '恢复'; return toast('登录账号已切换'); }
+        restore(pack, options && options.afterRestore).catch(function (e) { goBtn.disabled = false; goBtn.textContent = '恢复'; toast(e.message); });
       });
     });
   }

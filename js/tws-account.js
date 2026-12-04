@@ -28,9 +28,8 @@
   /* ============================================================
      与服务器通信
      ============================================================ */
-  var DEFAULT_SERVER = 'https://to-account-production.up.railway.app';
-  var access = null, accessExp = 0;
-  function server() { return String(load().server || DEFAULT_SERVER).replace(/\/+$/, ''); }
+  var access = null, accessExp = 0, accessSession = null;
+  function server() { return String(load().server || '').replace(/\/+$/, ''); }
   function normServer(s) {
     s = String(s || '').trim().replace(/\/+$/, '');
     if (!s) return '';
@@ -60,6 +59,7 @@
     });
   }
   function take(j) {
+    accessSession = j.session_id;
     access = j.access_token; accessExp = Date.now() + (j.expires_in || 900) * 1000 - 30000;
     patch({ rt: j.refresh_token, sid: j.session_id, user: j.user });
     paintEntry();
@@ -75,18 +75,22 @@
   function refresh() {
     if (refreshing) return refreshing;
     var run = function () {
-      var rt = load().rt;
+      var session = load(), rt = session.rt, host = server();
+      function keep(j) {
+        if (load().sid !== session.sid || server() !== host) throw new Error('登录账号已切换');
+        return take(j);
+      }
       if (!rt) return Promise.reject(Object.assign(new Error('未登录'), { status: 401 }));
-      return raw('/v1/token/refresh', { body: { refresh_token: rt } }).then(take).catch(function (e) {
+      return raw('/v1/token/refresh', { base: host, body: { refresh_token: rt } }).then(keep).catch(function (e) {
         if (e.code === 'rotated') {
           /* 别的标签页刚换过：等它存好，读它的 */
           return wait(700).then(function () {
             var now = load().rt;
-            if (now && now !== rt) return raw('/v1/token/refresh', { body: { refresh_token: now } }).then(take);
+            if (load().sid === session.sid && server() === host && now && now !== rt) return raw('/v1/token/refresh', { base: host, body: { refresh_token: now } }).then(keep);
             throw e;
           });
         }
-        if (e.status === 401) signOutLocal();
+        if (e.status === 401 && load().sid === session.sid && server() === host) signOutLocal();
         throw e;
       });
     };
@@ -96,11 +100,20 @@
   }
   function authed(path, opt) {
     opt = opt || {};
-    var go = function () { return raw(path, Object.assign({}, opt, { token: access })); };
-    var ready = access && Date.now() < accessExp ? Promise.resolve() : refresh();
+    var session = load().sid, host = server();
+    function assertSession() {
+      if (session !== load().sid || host !== server()) throw new Error('登录账号已切换');
+    }
+    var go = function () {
+      assertSession();
+      if (accessSession !== session) throw new Error('登录账号已切换');
+      return raw(path, Object.assign({}, opt, { token: access, base: host }));
+    };
+    var ready = access && accessSession === session && Date.now() < accessExp ? Promise.resolve() : refresh();
     return ready.then(go).catch(function (e) {
       if (e.status !== 401 || opt._retried) throw e;
-      return refresh().then(function () { return authed(path, Object.assign({}, opt, { _retried: true })); });
+      assertSession();
+      return refresh().then(function () { assertSession(); return authed(path, Object.assign({}, opt, { _retried: true })); });
     });
   }
   function loggedIn() { return !!load().rt; }
