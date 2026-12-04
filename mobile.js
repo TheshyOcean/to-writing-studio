@@ -154,6 +154,18 @@
     if (col) {
       var ver = col.querySelector('.ver');
       if (ver && !/手机版/.test(ver.textContent)) ver.textContent += ' · 手机版';
+      if (window.TWSAndroid && window.TWSAndroid.checkUpdate && !$('mUpdateBtn')) {
+        var updBtn = document.createElement('button');
+        updBtn.type = 'button';
+        updBtn.id = 'mUpdateBtn';
+        updBtn.className = 'm-update-btn';
+        updBtn.textContent = '检查更新';
+        updBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          try { window.TWSAndroid.checkUpdate(); } catch (_) {}
+        });
+        col.appendChild(updBtn);
+      }
       body.appendChild(col);
     }
 

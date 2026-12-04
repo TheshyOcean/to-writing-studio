@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var container: FrameLayout
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
+    private lateinit var updater: AppUpdater
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportBytes: ByteArray? = null
@@ -48,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private var bottomInsetDp: Int = 0
     private var imeOpen: Boolean = false
     private var lastBackAt: Long = 0L
+    private var autoCheckScheduled: Boolean = false
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -99,6 +101,7 @@ class MainActivity : AppCompatActivity() {
             .setDomain(APP_HOST)
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
+        updater = AppUpdater(this)
 
         container = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#141317"))
@@ -181,6 +184,10 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 injectInsets()
                 injectBridgeHelpers()
+                if (!autoCheckScheduled) {
+                    autoCheckScheduled = true
+                    view.postDelayed({ updater.checkForUpdate(manual = false) }, 2500L)
+                }
             }
         }
 
@@ -381,6 +388,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updater.onHostResume()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
@@ -392,6 +404,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun checkUpdate() {
+            updater.checkForUpdate(manual = true)
+        }
+
+        @JavascriptInterface
+        fun appVersion(): String {
+            return BuildConfig.VERSION_LABEL
+        }
+
         @JavascriptInterface
         fun setTheme(theme: String) {
             runOnUiThread {

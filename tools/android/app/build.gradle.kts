@@ -5,6 +5,11 @@ plugins {
 
 val appVersionName = (findProperty("appVersionName") as String?) ?: "4.1.1"
 val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 40101
+val appVersionLabel = (findProperty("appVersionLabel") as String?) ?: "Beta V$appVersionName"
+val appCommit = (findProperty("appCommit") as String?) ?: "local"
+val appBuildTime = (findProperty("appBuildTime") as String?)?.toLongOrNull() ?: 0L
+val updateFeedUrl = (findProperty("updateFeedUrl") as String?)
+    ?: "https://github.com/TheshyOcean/to-writing-studio/releases/download/android-latest/android-update.json"
 
 android {
     namespace = "com.towritingstudio.app"
@@ -16,6 +21,15 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
+
+        buildConfigField("String", "VERSION_LABEL", "\"$appVersionLabel\"")
+        buildConfigField("String", "GIT_COMMIT", "\"$appCommit\"")
+        buildConfigField("long", "BUILD_TIME", "${appBuildTime}L")
+        buildConfigField("String", "UPDATE_FEED_URL", "\"$updateFeedUrl\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {

@@ -5,14 +5,19 @@ on:
   push:
     branches: [main]
     paths:
+      - "index.html"
       - "mobile.html"
       - "mobile.css"
       - "mobile.js"
       - "studio.js"
       - "studio.css"
+      - "README.md"
       - "js/**"
       - "tools/android/**"
       - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -21,7 +26,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Read app version from studio.js
+      - name: Read app version and build metadata
         id: ver
         run: |
           VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
@@ -31,13 +36,17 @@ jobs:
           IFS='.' read -r MAJ MIN PAT <<< "$SEMVER"
           VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
           SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          BUILD_TIME="$(date +%s)"
           echo "label=$VERSION_LABEL" >> "$GITHUB_OUTPUT"
           echo "safe=$SAFE_LABEL" >> "$GITHUB_OUTPUT"
           echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
           echo "code=$VCODE" >> "$GITHUB_OUTPUT"
+          echo "commit=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -83,16 +92,89 @@ jobs:
           gradle assembleRelease \
             -PappVersionName="${{ steps.ver.outputs.semver }}" \
             -PappVersionCode="${{ steps.ver.outputs.code }}" \
+            -PappVersionLabel="${{ steps.ver.outputs.label }}" \
+            -PappCommit="${{ steps.ver.outputs.commit }}" \
+            -PappBuildTime="${{ steps.ver.outputs.build_time }}" \
             --no-daemon
 
-      - name: Rename APK artifact
+      - name: Package APK and update manifest
+        env:
+          VER_LABEL: ${{ steps.ver.outputs.label }}
+          VER_SAFE: ${{ steps.ver.outputs.safe }}
+          VER_SEMVER: ${{ steps.ver.outputs.semver }}
+          VER_CODE: ${{ steps.ver.outputs.code }}
+          VER_COMMIT: ${{ steps.ver.outputs.commit }}
+          VER_BUILD_TIME: ${{ steps.ver.outputs.build_time }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p dist
-          OUT_APK="dist/ToWritingStudio-${{ steps.ver.outputs.safe }}-Android.apk"
-          cp tools/android/app/build/outputs/apk/release/app-release.apk "$OUT_APK"
-          ls -lh "$OUT_APK"
-          echo "apk_path=$OUT_APK" >> "$GITHUB_ENV"
-          echo "apk_name=ToWritingStudio-${{ steps.ver.outputs.safe }}-Android.apk" >> "$GITHUB_ENV"
+          VERSIONED_APK="dist/ToWritingStudio-${VER_SAFE}-Android.apk"
+          LATEST_APK="dist/ToWritingStudio-Android-latest.apk"
+          cp tools/android/app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
+          cp "$VERSIONED_APK" "$LATEST_APK"
+          SHA256="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/android-latest/ToWritingStudio-Android-latest.apk"
+
+          python3 - "$SHA256" "$APK_URL" <<'PY'
+          import datetime, json, os, re, sys
+
+          sha256, apk_url = sys.argv[1], sys.argv[2]
+          notes = ""
+          if os.path.isfile("README.md"):
+              with open("README.md", "r", encoding="utf-8") as f:
+                  readme = f.read()
+              m = re.search(r"\*\*Beta V[0-9.]+\s*·[^*]+\*\*\s*\n+([^\n]+)", readme)
+              if m:
+                  notes = m.group(1).strip()
+          if not notes:
+              notes = (os.environ.get("COMMIT_MSG") or "常规优化与问题修复").splitlines()[0].strip()
+
+          manifest = {
+              "versionName": os.environ["VER_SEMVER"],
+              "versionLabel": os.environ["VER_LABEL"],
+              "versionCode": int(os.environ["VER_CODE"]),
+              "commit": os.environ["VER_COMMIT"],
+              "buildTime": int(os.environ["VER_BUILD_TIME"]),
+              "apkUrl": apk_url,
+              "sha256": sha256,
+              "notes": notes,
+              "publishedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          with open("dist/android-update.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
+
+          ls -lh dist/
+          echo "apk_path=$VERSIONED_APK" >> "$GITHUB_ENV"
+          echo "apk_name=ToWritingStudio-${VER_SAFE}-Android.apk" >> "$GITHUB_ENV"
+
+      - name: Publish rolling android-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER_LABEL: ${{ steps.ver.outputs.label }}
+          VER_COMMIT: ${{ steps.ver.outputs.commit }}
+          VER_SAFE: ${{ steps.ver.outputs.safe }}
+        run: |
+          TITLE="Android 客户端 · ${VER_LABEL} (${VER_COMMIT})"
+          NOTES="$(python3 -c 'import json; print(json.load(open("dist/android-update.json"))["notes"])')"
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release edit android-latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release upload android-latest \
+              "dist/ToWritingStudio-Android-latest.apk" \
+              "dist/ToWritingStudio-${VER_SAFE}-Android.apk" \
+              "dist/android-update.json" \
+              --clobber
+          else
+            gh release create android-latest \
+              "dist/ToWritingStudio-Android-latest.apk" \
+              "dist/ToWritingStudio-${VER_SAFE}-Android.apk" \
+              "dist/android-update.json" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --prerelease \
+              --target "$GITHUB_SHA"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

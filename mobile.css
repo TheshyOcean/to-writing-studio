@@ -589,6 +589,12 @@ html:root[data-device="phone"][data-shell] .m-sheet #stMargin>*{
 html:root[data-device="phone"][data-shell] .m-sheet .st-colophon{
   position:static!important;margin:2px 0 0!important;padding:12px 4px 0!important;
   border-top:1px solid var(--m-hair)!important;
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;
+}
+html:root[data-device="phone"][data-shell] .m-update-btn{
+  margin-left:auto;height:30px!important;padding:0 12px!important;border-radius:999px!important;
+  background:var(--soft)!important;color:var(--ink)!important;
+  border:1px solid var(--m-ac-border)!important;font-size:12px!important;box-shadow:none!important;
 }
 
 /* ---------- 6. 二级视图（书稿 / 设定 / 伏笔 / 设置）清爽页头与底部留白 ---------- */
