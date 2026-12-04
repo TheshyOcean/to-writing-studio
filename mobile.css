@@ -597,6 +597,10 @@ html:root[data-device="phone"][data-shell] .m-update-card{
   border:1px solid var(--m-ac-border)!important;box-shadow:none!important;
   display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
   color:var(--fg)!important;font-size:14px!important;font-weight:500!important;
+  transition:transform .12s ease,opacity .12s ease;
+}
+html:root[data-device="phone"][data-shell] .m-update-card:active{
+  transform:scale(.985);opacity:.86;
 }
 html:root[data-device="phone"][data-shell] .m-update-card .m-uc-l{
   display:inline-flex;align-items:center;gap:10px;color:var(--fg);

@@ -191,7 +191,7 @@
       updCard.id = 'mUpdateCard';
       updCard.className = 'm-update-card';
       updCard.innerHTML =
-        '<span class="m-uc-l">' + svg('update') + '<span>检查更新</span></span>' +
+        '<span class="m-uc-l">' + svg('update') + '<span>检查更新 · 极速热更</span></span>' +
         '<span class="m-uc-r" id="mUpdateCardMeta">' + getMobileVerLabel() + '</span>';
       updCard.addEventListener('click', function (e) {
         e.stopPropagation();
