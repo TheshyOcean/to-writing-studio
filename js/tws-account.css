@@ -134,6 +134,35 @@
   margin-top:1px;color:#66523a;font-family:var(--disp,serif);font-size:11px;
   font-style:italic;line-height:1.05;letter-spacing:.12em;padding-inline-start:.12em;
 }
+.ac-nameplate[data-design="morning-mist"]{background:#e3ebef}
+[data-design="morning-mist"] .ac-nameplate-title{color:#283a49;letter-spacing:.22em;font-weight:400}
+[data-design="morning-mist"] .ac-nameplate-latin{color:#455d6b}
+.ac-nameplate[data-design="ink-bamboo"]{background:#dbe9df}
+[data-design="ink-bamboo"] .ac-nameplate-title{color:#223c2d;font-family:"Kaiti SC","STKaiti",var(--zh,serif);font-size:15px}
+[data-design="ink-bamboo"] .ac-nameplate-latin{color:#365848;font-family:Georgia,serif}
+.ac-nameplate[data-design="warm-paper"]{background:#f0dfc6}
+[data-design="warm-paper"] .ac-nameplate-title{color:#4f2f21;font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;letter-spacing:.11em}
+[data-design="warm-paper"] .ac-nameplate-latin{color:#67422a;font-family:"Baskerville",Georgia,serif}
+.ac-nameplate[data-design="moon-tide"]{background:#152643}
+[data-design="moon-tide"] .ac-nameplate-title{color:#f4faff;font-family:"PingFang SC","Noto Sans SC",sans-serif;font-weight:500;letter-spacing:.26em}
+[data-design="moon-tide"] .ac-nameplate-latin{color:#d6e6f8;font-family:"Avenir Next",sans-serif;font-size:8px;font-style:normal;text-transform:uppercase}
+.ac-nameplate[data-design="star-ridge"]{background:#34304d}
+[data-design="star-ridge"] .ac-nameplate-title{color:#fff7e6;font-family:"Songti SC","Noto Serif SC",serif;font-weight:600;letter-spacing:.26em}
+[data-design="star-ridge"] .ac-nameplate-latin{color:#f4dbb8;font-family:"Courier New",monospace;font-size:9px;font-style:normal;letter-spacing:.28em;text-transform:uppercase}
+.ac-nameplates summary{width:fit-content;color:var(--fg,#1f1b33);font-size:14px;letter-spacing:.17em;cursor:pointer}
+.ac-nameplates-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;margin:18px 0 8px}
+.ac-nameplate-choice{min-width:0;text-align:center}
+.ac-nameplate-choice .ac-nameplate{width:100%;min-height:40px;margin:0 auto;transition:box-shadow .25s var(--ez)}
+.ac-nameplate-choice[aria-pressed="true"] .ac-nameplate{outline:1.5px solid var(--ink,#4c42c4);outline-offset:2px}
+:root .ac-layer .ac-nameplate-choice:disabled{cursor:default}
+.ac-nameplate-choice:not(:disabled):hover .ac-nameplate{box-shadow:0 6px 15px -7px #3b30248c}
+.ac-nameplate-caption{display:block;margin-top:5px;color:var(--mut,#7a7495);font-size:11px;line-height:1.45}
+.ac-nameplate-message{min-height:0;margin:6px 0 0;text-align:left}
+.ac-nameplate-message:empty{display:none}
+@media(max-width:520px){
+  .ac-nameplates-grid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+  .ac-nameplate-choice .ac-nameplate{max-width:232px}
+}
 .ac-stage.welcome .ac-ava.xl{animation:acPop .9s var(--ez) both}
 @keyframes acPop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.04)}to{transform:none;opacity:1}}
 

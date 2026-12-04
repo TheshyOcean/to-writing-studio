@@ -284,14 +284,47 @@
   }
 
   /* ---------------- 用户页 ---------------- */
+  var STUDIO_NAMEPLATE = { id: 'creator-nameplate-glass', title: '官方制作组', latin: 'Officina' };
+  var NAMEPLATES = [
+    { id: 'morning-mist', name: '雾汀', title: '雾岸拾字人', latin: 'Ripa' },
+    { id: 'ink-bamboo', name: '竹影', title: '竹间记事者', latin: 'Umbra' },
+    { id: 'warm-paper', name: '灯笺', title: '灯下写作者', latin: 'Lucerna' },
+    { id: 'moon-tide', name: '月海', title: '月海引航员', latin: 'Mare Lunae' },
+    { id: 'star-ridge', name: '星岚', title: '星图绘师', latin: 'Astra' }
+  ];
+  function nameplateCard(item) {
+    return '<span class="ac-nameplate" data-design="' + item.id + '">' +
+      '<img class="ac-nameplate-art" src="logo/' + (item === STUDIO_NAMEPLATE ? '' : 'nameplates/') + item.id + '.webp" alt="" width="720" height="145">' +
+      '<span class="ac-nameplate-title">' + item.title + '</span><span class="ac-nameplate-latin" lang="la">' + item.latin + '</span></span>';
+  }
+  function nameplateOptions(u) { return Array.isArray(u.nameplate_options) ? u.nameplate_options : []; }
+  function canWearNameplate(u, id) { return id === '' || nameplateOptions(u).includes(id); }
+  function hasStudioNameplate(u) {
+    return u.official === true && u.id === 2 && server() === 'https://to-account-production.up.railway.app';
+  }
+  function paintNameplates(wardrobe, u) {
+    wardrobe.hidden = !Array.isArray(u.nameplate_options);
+    if (wardrobe.hidden) return;
+    var active = u.nameplate || '';
+    var previewOnly = hasStudioNameplate(u);
+    wardrobe.querySelector('.ac-nameplates-grid').innerHTML = NAMEPLATES.map(function (item) {
+      var unlocked = canWearNameplate(u, item.id);
+      var caption = item.name + ' · ' + (unlocked ? (previewOnly ? '预览' : active === item.id ? '佩戴中' : '可佩戴') : '稀有 · 待任务开放');
+      if (previewOnly) return '<div class="ac-nameplate-choice">' + nameplateCard(item) + '<span class="ac-nameplate-caption">' + caption + '</span></div>';
+      var attrs = unlocked ? ' data-nameplate="' + item.id + '" aria-pressed="' + (active === item.id) + '"' : ' disabled';
+      return '<button type="button" class="ac-nameplate-choice"' + attrs + '>' +
+        nameplateCard(item) + '<span class="ac-nameplate-caption">' + caption + '</span></button>';
+    }).join('');
+    wardrobe.querySelector('.ac-nameplate-clear').hidden = previewOnly || !active;
+  }
   function profileIdentity(u) {
     // 账号 ID 在各账号服务器内独立，专属名牌只属于正式服务上的这个账号。
-    var nameplate = u.official === true && u.id === 2 &&
-      server() === 'https://to-account-production.up.railway.app';
+    var nameplate = hasStudioNameplate(u);
     var name = u.nick || u.name || '';
-    var badge = nameplate ? '<div class="ac-nameplate">' +
-      '<img class="ac-nameplate-art" src="logo/creator-nameplate-glass.webp" alt="" width="720" height="145">' +
-      '<span class="ac-nameplate-title">官方制作组</span><span class="ac-nameplate-latin" lang="la">Officina</span></div>' : '';
+    var selected = nameplate ? STUDIO_NAMEPLATE : NAMEPLATES.find(function (item) {
+      return item.id === u.nameplate && canWearNameplate(u, item.id);
+    });
+    var badge = selected ? nameplateCard(selected) : '';
     return '<h1 class="ac-nick">' + esc(name) + '</h1>' + badge +
       '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' +
       (u.created ? '<i></i><span>' + joined(u.created) + '</span>' : '') +
@@ -311,6 +344,10 @@
           '<div class="ac-emoji" aria-label="选一个表情当头像">' + ['🪶', '📖', '🌙', '🦊', '🐋', '🌿', '🍵', '🌸'].map(function (x) { return '<button type="button" data-e="' + x + '">' + x + '</button>'; }).join('') +
             '<button type="button" data-a="upload" class="ac-up">上传图片</button><input type="file" accept="image/*" hidden id="acFile"></div>' +
         '</section>' +
+        '<section class="ac-sec ac-nameplates" hidden><details><summary>名牌</summary>' +
+          '<div class="ac-nameplates-grid"></div>' +
+          '<button type="button" class="ac-link ac-nameplate-clear" data-nameplate="" hidden>摘下名牌</button>' +
+          '<p class="ac-nameplate-message ac-msg" role="status"></p></details></section>' +
         '<section class="ac-sec" data-s="pw"><h2>密码<em>Clavis</em></h2>' +
           '<button type="button" class="ac-link ac-open" data-a="pwopen">修改密码</button>' +
           '<form class="ac-pw" hidden novalidate>' + field('acOld', '当前密码', 'password', { ac: 'current-password' }) + field('acNew', '新密码（至少 8 位）', 'password', { ac: 'new-password' }) +
@@ -326,6 +363,8 @@
         '<p class="ac-srvline">' + esc(server().replace(/^https?:\/\//, '')) + '</p>' +
       '</div>', 'user' + (welcome ? ' welcome' : ''));
     var msg = st.querySelector('.ac-umsg');
+    var wardrobe = st.querySelector('.ac-nameplates');
+    var savingNameplate = false;
 
     /* 打开时先刷新一下自己的资料（顺便验证还在登录） */
     authed('/v1/me').then(function (me) {
@@ -333,6 +372,7 @@
       if (layer && st.isConnected) {
         var u2 = user();
         st.querySelector('.ac-identity').innerHTML = profileIdentity(u2);
+        paintNameplates(wardrobe, u2);
         if (!welcome) st.querySelector('.ac-ava-btn').innerHTML = avatarHtml(u2, 'xl') + '<i>更换</i>';
       }
     }, function (e) { if (e.status === 401 && layer) viewSign(); });
@@ -348,6 +388,30 @@
     st.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       var a = t.dataset.a;
+      if (t.dataset.nameplate !== undefined) {
+        var current = user() || {};
+        var choice = t.dataset.nameplate;
+        if (savingNameplate || choice === (current.nameplate || '') || !canWearNameplate(current, choice)) return;
+        savingNameplate = true;
+        var session = load().sid;
+        var status = wardrobe.querySelector('.ac-nameplate-message');
+        wardrobe.setAttribute('aria-busy', 'true');
+        say(status, '正在保存…');
+        authed('/v1/me', { method: 'PATCH', body: { nameplate: choice } }).then(function (me) {
+          if (session !== load().sid) return;
+          patch({ user: Object.assign({}, user(), { nameplate: me.nameplate, nameplate_options: me.nameplate_options }) });
+          if (!wardrobe.isConnected) return;
+          st.querySelector('.ac-identity').innerHTML = profileIdentity(user());
+          paintNameplates(wardrobe, user());
+          var selected = choice && wardrobe.querySelector('[aria-pressed="true"]');
+          (selected || wardrobe.querySelector('summary')).focus({ preventScroll: true });
+          say(status, choice ? '名牌已佩戴' : '名牌已摘下', true);
+        }, function (err) { say(status, err.message); }).finally(function () {
+          savingNameplate = false;
+          wardrobe.removeAttribute('aria-busy');
+        });
+        return;
+      }
       if (t.classList.contains('ac-ava-btn')) { st.querySelector('[data-s="profile"]').classList.add('flash'); setTimeout(function () { st.querySelector('[data-s="profile"]').classList.remove('flash'); }, 900); st.querySelector('.ac-emoji').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (t.dataset.e) { setAvatar(t.dataset.e); return; }
       if (a === 'upload') { $('acFile').click(); return; }
