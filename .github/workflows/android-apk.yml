@@ -30,9 +30,9 @@ jobs:
         id: ver
         run: |
           VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
-          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.1}"
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.3}"
           SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
-          SEMVER="${SEMVER:-4.1.1}"
+          SEMVER="${SEMVER:-4.1.3}"
           IFS='.' read -r MAJ MIN PAT <<< "$SEMVER"
           VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
           SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"

@@ -28,8 +28,9 @@
   /* ============================================================
      与服务器通信
      ============================================================ */
+  var DEFAULT_SERVER = 'https://to-account-production.up.railway.app';
   var access = null, accessExp = 0;
-  function server() { return String(load().server || '').replace(/\/+$/, ''); }
+  function server() { return String(load().server || DEFAULT_SERVER).replace(/\/+$/, ''); }
   function normServer(s) {
     s = String(s || '').trim().replace(/\/+$/, '');
     if (!s) return '';

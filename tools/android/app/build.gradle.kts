@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val appVersionName = (findProperty("appVersionName") as String?) ?: "4.1.1"
-val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 40101
+val appVersionName = (findProperty("appVersionName") as String?) ?: "4.1.3"
+val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 40103
 val appVersionLabel = (findProperty("appVersionLabel") as String?) ?: "Beta V$appVersionName"
 val appCommit = (findProperty("appCommit") as String?) ?: "local"
 val appBuildTime = (findProperty("appBuildTime") as String?)?.toLongOrNull() ?: 0L
