@@ -3562,9 +3562,15 @@ function computeViewport(){
   var kb=focused?Math.max(0,baseH-visual-off):0;
   if(kb<90) kb=0;                     /* 候选栏/地址栏的小幅变化不算键盘 */
   kbNow=kb;
+  /* 安卓 App（adjustResize + 原生按 IME 高度给 WebView 加 padding）以及部分安卓浏览器：
+     键盘弹出时布局视口本身已经变矮（innerHeight 跟着缩），系统已经让过位了。
+     这时再锁定 baseH 并上移 --kb 会把键盘高度扣两次 → 对话区和输入框被压没（红米/HyperOS 上复现）。
+     所以：布局视口已缩小时，直接用当前高度、--kb 归零，只保留 kb-open 状态。 */
+  var layoutH=Math.round(window.innerHeight||visual);
+  var resized=kb>0&&(baseH-layoutH)>=90;
   var root=document.documentElement;
-  root.style.setProperty('--vvh',baseH+'px');
-  root.style.setProperty('--kb',kb+'px');
+  root.style.setProperty('--vvh',(resized?layoutH:baseH)+'px');
+  root.style.setProperty('--kb',(resized?0:kb)+'px');
   root.classList.toggle('kb-open',kb>0);
   if(kb>0){ autosize(); }
 }
@@ -4095,8 +4101,8 @@ window.TWSApiSettings({
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
 <script src="studio.js?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=temp-guard"></script>
 <!-- 手机版外壳：只改布局与手势，功能模块与电脑版共用 -->
-<link rel="stylesheet" href="mobile.css?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=mobile-refresh">
-<script src="mobile.js?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=mobile-refresh"></script>
+<link rel="stylesheet" href="mobile.css?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=mobile-kbfix">
+<script src="mobile.js?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=mobile-kbfix"></script>
 <script src="js/tws-cloud.js"></script>
 </body>
 </html>

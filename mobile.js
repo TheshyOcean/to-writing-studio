@@ -521,7 +521,13 @@
   /* ---------- 5. 尺寸联动（兼容 iOS + 安卓软键盘与旧版 WebView 视口高度） ---------- */
   function measure() {
     var head = $('stHead'), comp = document.querySelector('#v-chat .composer'), stage = $('stage');
+    /* --vvh / --kb / .kb-open 统一由 mobile.html 内联的「视口 v3」脚本维护：
+       键盘弹出时锁定布局高度、用 --kb 让 .stage 让出键盘空间。
+       这里不能再把 --vvh 写成 visualViewport.height，否则键盘高度会被扣两次
+       （body 先缩成键盘以上高度，.stage 再 bottom:--kb），对话区和输入框被压没。 */
     function syncViewport() {
+      if (typeof window.syncViewport === 'function') { window.syncViewport(); return; }
+      if (root.classList.contains('kb-open')) return;
       var vv = window.visualViewport;
       var h = vv && vv.height ? Math.round(vv.height) : window.innerHeight;
       if (h > 200) root.style.setProperty('--vvh', h + 'px');
