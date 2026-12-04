@@ -292,6 +292,7 @@
           '<button type="button" class="ac-ava-btn" aria-label="更换头像">' + avatarHtml(u, 'xl') + '<i>更换</i></button>' +
           '<h1 class="ac-nick">' + esc(u.nick || u.name || '') + '</h1>' +
           '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' + (u.created ? '<i></i><span>' + joined(u.created) + '</span>' : '') +
+            (u.official === true ? '<i></i><span class="ac-badge">✦ 官方创作者</span>' : '') +
             (u.admin ? '<i></i><span class="ac-badge">管理员</span>' : '') + '</p>' +
         '</div>' +
         '<section class="ac-sec" data-s="profile"><h2>资料<em>Persona</em></h2>' +
