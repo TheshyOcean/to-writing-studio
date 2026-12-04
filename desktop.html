@@ -15,11 +15,11 @@
 <link rel="manifest" href="manifest.webmanifest?art=studio">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/font-002.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/font-001.woff2">
-<title>To写作工作台 · To Writing Studio</title>
+<title>To Writing Studio</title>
 <!-- fonts.css 不存在，已移除（iOS 上用系统 PingFang SC / HarmonyOS Sans 回落）-->
 <style>
 /* ==========================================================================
-   TO WRITING STUDIO · To写作工作台
+   TO WRITING STUDIO
    纸与墨是主体，强调色是信号。
    全直角 / 切角 / 等宽数字 / 工程网格 / L形角标 / CRT扫描线
    ========================================================================== */
@@ -1814,7 +1814,7 @@ html.kb-open .chat{padding-bottom:2px;}
     <div class="brand">
       <span class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M0 0h25.5L32 6.5V32H6.5L0 25.5Z" fill="#101110"/><path d="M2.6 2.6h21.7l5.1 5.1v21.7H7.7L2.6 24.3Z" stroke="#fff500" stroke-opacity=".32"/><rect x="5.1" y="8.2" width="15.2" height="3.8" fill="#fff500"/><rect x="10.8" y="8.2" width="3.8" height="14" fill="#fff500"/><circle cx="22.3" cy="19.2" r="3.4" stroke="#00E5FF" stroke-width="2.4"/></svg></span>
       <span class="name">To Writing Studio</span>
-      <span class="cn" title="To写作工作台"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M1.1 1.1h23.6L30.9 7.3v23.6H7.3L1.1 24.7Z" stroke="currentColor" stroke-width="1.8"/><rect x="5.1" y="9.4" width="12" height="3" fill="currentColor"/><rect x="9.6" y="9.4" width="3" height="12.4" fill="currentColor"/><circle cx="22.7" cy="18.4" r="2.9" stroke="currentColor" stroke-width="2.2"/></svg></span>
+      <span class="cn" title="To Writing Studio"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M1.1 1.1h23.6L30.9 7.3v23.6H7.3L1.1 24.7Z" stroke="currentColor" stroke-width="1.8"/><rect x="5.1" y="9.4" width="12" height="3" fill="currentColor"/><rect x="9.6" y="9.4" width="3" height="12.4" fill="currentColor"/><circle cx="22.7" cy="18.4" r="2.9" stroke="currentColor" stroke-width="2.2"/></svg></span>
     </div>
 
     <div class="top-right">
@@ -2002,6 +2002,14 @@ html.kb-open .chat{padding-bottom:2px;}
               <button class="mini-btn" id="btnImport">导入</button>
             </div>
             <div class="row" style="margin-top:8px">
+              <span class="ico" style="--c:var(--i7)" data-ico="sync">版</span>
+              <span class="row-main">
+                <span class="row-ttl">版本与更新</span>
+                <span class="row-sub">Beta V4.1.6</span>
+              </span>
+              <button class="mini-btn" id="btnVersionUpdate">查看</button>
+            </div>
+            <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i7)" data-ico="book">备</span>
               <span class="row-main">
                 <span class="row-ttl">全书备份 / Backup</span>
@@ -2078,8 +2086,8 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="sb hide-sm">MODEL <b id="sbModel">deepseek-chat</b></span>
     <span class="sp"></span>
     <span class="hz"></span>
-    <span class="sb hide-sm">BUILD <b>Beta V4.1.3</b></span>
-    <span class="sb">© To写作工作台</span>
+    <span class="sb hide-sm">BUILD <b>Beta V4.1.6</b></span>
+    <span class="sb">© To Writing Studio</span>
   </footer>
 </div>
 
@@ -2228,7 +2236,7 @@ var S={
     {id:'a1',name:'默认助手',desc:'通用写作协作',ico:'默',sig:'--sig-cyan',active:true,
      prompt:'以通用写作协作的方式工作：先确认写作意图与文体，再给出可执行的修改建议；任何改动都要说明理由，不用空泛评价凑数。'}
   ],
-  persona:'你是「To写作工作台」的写作协作智能体。你的职责是协助用户完成长篇小说创作：把握人物、节奏、伏笔与语感。回答要具体、可执行，避免空泛评价。保持对用户既有文风的尊重，改动需说明理由。'
+  persona:'你是「To Writing Studio」的写作协作智能体。你的职责是协助用户完成长篇小说创作：把握人物、节奏、伏笔与语感。回答要具体、可执行，避免空泛评价。保持对用户既有文风的尊重，改动需说明理由。'
 };
 
 /* ============================================================
@@ -4088,12 +4096,13 @@ window.TWSApiSettings({
 <script src="js/tws-meter.js?v=3.7.1"></script>
 <script src="js/tws-sync.js?v=3.5.0"></script>
 <script src="js/tws-finis.js?v=3.8.13"></script>
-<script src="js/tws-account.js?v=4.1.3&amp;art=studio&amp;rev=default-server"></script>
+<script src="js/tws-account.js?v=4.1.6&amp;art=studio"></script>
 <script src="js/tws-revision.js?v=3.8.8"></script>
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=4.1.3&amp;ui=welcome&amp;art=studio&amp;rev=temp-guard"></script>
+<script src="studio.js?v=4.1.6&amp;ui=welcome&amp;art=studio"></script>
+<script src="js/tws-updates.js"></script>
 <script src="js/tws-cloud.js"></script>
 </body>
 </html>

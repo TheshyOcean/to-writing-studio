@@ -6,10 +6,15 @@ DIST_DIR="$ROOT_DIR/dist"
 WORK_DIR="$(mktemp -d "/tmp/tws-macos-build.XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-APP_NAME="To写作工作台"
+APP_NAME="To Writing Studio"
 EXEC_NAME="ToWritingStudio"
 BUNDLE_ID="com.towritingstudio.app"
 MIN_MACOS="12.0"
+SPARKLE_DIST="${TWS_SPARKLE_DIST:?Set TWS_SPARKLE_DIST to the unpacked official Sparkle distribution}"
+UPDATE_KEY="${TWS_UPDATE_PUBLIC_KEY:?Set TWS_UPDATE_PUBLIC_KEY to the Sparkle public key}"
+UPDATE_FEED="https://theshyocean.github.io/to-writing-studio/updates/macos-arm64.xml"
+[[ "$UPDATE_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]] || { echo "Invalid Sparkle public key." >&2; exit 1; }
+[[ -d "$SPARKLE_DIST/Sparkle.framework" ]] || { echo "Sparkle.framework is missing." >&2; exit 1; }
 
 VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" "$ROOT_DIR/studio.js" | head -n 1)"
 if [[ -z "$VERSION_LABEL" ]]; then
@@ -22,7 +27,7 @@ fi
 SAFE_VERSION="$(echo "$VERSION_LABEL" | tr ' ' '-')"
 
 APP_BUNDLE="$DIST_DIR/${APP_NAME}.app"
-DMG_PATH="$DIST_DIR/ToWritingStudio-${SAFE_VERSION}-macOS.dmg"
+DMG_PATH="$DIST_DIR/ToWritingStudio-${SAFE_VERSION}-macOS-arm64.dmg"
 
 echo "==> Building ${APP_NAME} (${VERSION_LABEL})..."
 mkdir -p "$DIST_DIR"
@@ -59,22 +64,15 @@ with open(out_path, 'wb') as f:
     f.write(b'icns' + struct.pack('>I', 8 + len(body)) + body)
 PY
 
-# 2. Compile Swift WKWebView wrapper (universal arm64 + x86_64 when possible)
+# 2. Compile the Apple Silicon build for its dedicated update feed.
 SWIFT_SRC="$ROOT_DIR/tools/macos/main.swift"
 BIN_OUT="$APP_BUNDLE/Contents/MacOS/$EXEC_NAME"
-ARM_BIN="$WORK_DIR/${EXEC_NAME}-arm64"
-X64_BIN="$WORK_DIR/${EXEC_NAME}-x86_64"
-
-if swiftc -O -target "arm64-apple-macos${MIN_MACOS}" -framework AppKit -framework WebKit "$SWIFT_SRC" -o "$ARM_BIN" 2>/dev/null \
-   && swiftc -O -target "x86_64-apple-macos${MIN_MACOS}" -framework AppKit -framework WebKit "$SWIFT_SRC" -o "$X64_BIN" 2>/dev/null; then
-  lipo -create "$ARM_BIN" "$X64_BIN" -output "$BIN_OUT"
-  echo "    Built universal binary (arm64 + x86_64)"
-else
-  HOST_ARCH="$(uname -m)"
-  swiftc -O -target "${HOST_ARCH}-apple-macos${MIN_MACOS}" -framework AppKit -framework WebKit "$SWIFT_SRC" -o "$BIN_OUT"
-  echo "    Built native binary (${HOST_ARCH})"
-fi
+swiftc -O -target "arm64-apple-macos${MIN_MACOS}" -framework AppKit -framework WebKit \
+  -F "$SPARKLE_DIST" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
+  "$SWIFT_SRC" -o "$BIN_OUT"
 chmod +x "$BIN_OUT"
+mkdir -p "$APP_BUNDLE/Contents/Frameworks"
+ditto "$SPARKLE_DIST/Sparkle.framework" "$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
 
 # 3. Copy runtime web bundle into Contents/Resources/web
 WEB_DEST="$APP_BUNDLE/Contents/Resources/web"
@@ -123,6 +121,18 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
   <string>${SHORT_VERSION}</string>
   <key>CFBundleVersion</key>
   <string>${SHORT_VERSION}</string>
+  <key>SUFeedURL</key>
+  <string>${UPDATE_FEED}</string>
+  <key>SUPublicEDKey</key>
+  <string>${UPDATE_KEY}</string>
+  <key>SUVerifyUpdateBeforeExtraction</key>
+  <true/>
+  <key>SURequireSignedFeed</key>
+  <true/>
+  <key>SUEnableAutomaticChecks</key>
+  <true/>
+  <key>SUAllowsAutomaticUpdates</key>
+  <false/>
   <key>LSMinimumSystemVersion</key>
   <string>${MIN_MACOS}</string>
   <key>NSHighResolutionCapable</key>

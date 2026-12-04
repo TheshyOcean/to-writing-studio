@@ -47,7 +47,7 @@ loader.innerHTML=
   '<div class="bd-bp" id="bdBp"></div>'+
   '<div class="bd-head"><div class="bd-title">'+chars+'</div>'+
     '<p class="bd-sub" style="transition-delay:'+ms(1950)+'ms">EVERY WORLD BEGINS WITH A WORD</p></div>'+
-  '<div class="bd-hud bd-tl"><span class="bd-mk"></span>TO // STUDIO · <b>To写作工作台</b></div>'+
+  '<div class="bd-hud bd-tl"><span class="bd-mk"></span><b>To Writing Studio</b></div>'+
   '<div class="bd-hud bd-tr">SEQ 01 · BOOT</div>'+
   '<button class="bd-skip" id="skipBtn" type="button">跳过 SKIP →</button>'+
   '<div class="bd-hud bd-bl"><span id="bdTc">TC 00:00:00:000</span> · 120 FPS</div>'+

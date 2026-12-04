@@ -262,7 +262,7 @@
       var ext = ((file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();
       if (!ext && file.type === 'text/plain') ext = 'txt';
       if (ext === 'pdf' && window.location.protocol === 'file:') {
-        U().toast('请通过 To 写作工作台的网页地址打开，再导入 PDF'); return;
+        U().toast('请通过 To Writing Studio 的网页地址打开，再导入 PDF'); return;
       }
       if (ext === 'doc') { U().toast('老版 DOC 请在 Word 中另存为 DOCX 后再导入'); return; }
       if (['txt', 'md', 'markdown', 'docx', 'pdf'].indexOf(ext) < 0) {

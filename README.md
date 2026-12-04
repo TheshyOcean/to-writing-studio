@@ -4,17 +4,17 @@
 
 <h1 align="center">To Writing Studio</h1>
 
-<p align="center"><strong>To 写作工作台</strong> · 从第一句，到整本书。</p>
+<p align="center">从第一句，到整本书。</p>
 
 <p align="center"><em>Become the writer you dreamed of being as a child.</em></p>
 
 <p align="center">
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>在线体验</strong></a> ·
-  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.5-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
+  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.6-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
   <a href="https://github.com/TheshyOcean/to-writing-studio/releases">发布记录</a>
 </p>
 
-To 写作是为小说和长篇创作做的 AI 工作台。把书稿、人物设定、伏笔和时间线放在同一个项目里。需要时让 AI 梳理情节、接续上一章或改写对话，生成的正文由你预览、选段，再决定是否入稿。
+To Writing Studio 是为小说和长篇创作做的 AI 工作台。把书稿、人物设定、伏笔和时间线放在同一个项目里。需要时让 AI 梳理情节、接续上一章或改写对话，生成的正文由你预览、选段，再决定是否入稿。
 
 ## 从哪里开始
 
@@ -41,6 +41,10 @@ To 写作是为小说和长篇创作做的 AI 工作台。把书稿、人物设�
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.1.6 · 2026-12-04（Mac）**
+
+macOS 窗口、应用包和安装盘统一采用英文名称 **To Writing Studio**。 [查看发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.6-beta)
 
 **Beta V4.1.5 · 2026-12-04（Mac）**
 

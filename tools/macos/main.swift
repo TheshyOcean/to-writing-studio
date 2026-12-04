@@ -1,9 +1,10 @@
 import AppKit
 import Foundation
 import WebKit
+import Sparkle
 
-private let appDisplayName = "To写作工作台"
-private let defaultPortRange: ClosedRange<UInt16> = 43917...43937
+private let appDisplayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "To Writing Studio"
+private let defaultPortRange: ClosedRange<UInt16> = 43917...43917
 
 final class LocalWebServer {
     let rootURL: URL
@@ -213,7 +214,75 @@ final class LocalWebServer {
     }
 }
 
-final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+private final class AccountBridge: NSObject, WKScriptMessageHandlerWithReply, URLSessionTaskDelegate {
+    private let localOrigin: URL
+    private let server = "https://to-account-production.up.railway.app"
+    private let methods: [String: Set<String>] = [
+        "/v1/health": ["GET"], "/v1/login": ["POST"], "/v1/register": ["POST"],
+        "/v1/token/refresh": ["POST"], "/v1/me": ["GET", "PATCH"],
+        "/v1/sessions": ["GET"], "/v1/logout": ["POST"], "/v1/logout-all": ["POST"],
+        "/v1/password": ["POST"], "/v1/invites": ["GET", "POST"],
+        "/v1/workspace": ["GET", "POST"], "/v1/vault": ["GET", "POST"]
+    ]
+    private lazy var session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpShouldSetCookies = false
+        return URLSession(configuration: config, delegate: self, delegateQueue: nil)
+    }()
+
+    init(localOrigin: URL) {
+        self.localOrigin = localOrigin
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, let origin = message.frameInfo.request.url,
+              origin.scheme == localOrigin.scheme, origin.host == localOrigin.host, origin.port == localOrigin.port,
+              let payload = message.body as? [String: Any], let path = payload["path"] as? String,
+              let method = payload["method"] as? String else {
+            replyHandler(nil, "账号请求来源无效")
+            return
+        }
+        let sessionDelete = method == "DELETE" &&
+            path.range(of: #"^/v1/sessions/[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
+        let backupRead = method == "GET" &&
+            path.range(of: #"^/v1/workspace/[1-9][0-9]{0,15}$"#, options: .regularExpression) != nil
+        guard methods[path]?.contains(method) == true || sessionDelete || backupRead, let url = URL(string: server + path) else {
+            replyHandler(nil, "账号请求地址无效")
+            return
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        request.httpMethod = method
+        if let body = payload["body"] as? String {
+            let maximum = path == "/v1/workspace" ? 12 * 1024 * 1024 + 4096 : 262144
+            guard body.utf8.count <= maximum, method == "POST" || method == "PATCH" else {
+                replyHandler(nil, "账号请求内容无效")
+                return
+            }
+            request.httpBody = Data(body.utf8)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if let token = payload["token"] as? String, !token.isEmpty {
+            request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        }
+        session.dataTask(with: request) { data, response, error in
+            guard error == nil, let http = response as? HTTPURLResponse,
+                  let data, let body = String(data: data, encoding: .utf8) else {
+                replyHandler(nil, "账号服务器暂时连不上")
+                return
+            }
+            replyHandler(["status": http.statusCode, "body": body], nil)
+        }.resume()
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandlerWithReply {
+    private lazy var updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var window: NSWindow!
     private var webView: WKWebView!
     private var server: LocalWebServer?
@@ -234,12 +303,14 @@ final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate
             self.server = srv
             self.baseURL = URL(string: "http://127.0.0.1:\(srv.port)/")!
         } catch {
-            showFatalError("本地服务启动失败：\(error.localizedDescription)")
+            showFatalError("无法打开原有的本机工作台。请先退出所有正在运行的 \(appDisplayName)，再打开新版。")
             return
         }
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        config.userContentController.addScriptMessageHandler(AccountBridge(localOrigin: baseURL), contentWorld: .page, name: "toAccount")
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "toUpdate")
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
         let contentRect = NSRect(x: 0, y: 0, width: 1360, height: 860)
@@ -265,6 +336,9 @@ final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate
 
         window.contentView = webView
         window.makeKeyAndOrderFront(nil)
+        if updater.updater.automaticallyChecksForUpdates && updater.updater.canCheckForUpdates {
+            updater.updater.checkForUpdatesInBackground()
+        }
         NSApp.activate(ignoringOtherApps: true)
 
         loadStudioPage("desktop.html")
@@ -282,7 +356,32 @@ final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        webView?.configuration.userContentController.removeScriptMessageHandler(forName: "toUpdate", contentWorld: .page)
         server?.stop()
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.name == "toUpdate", message.frameInfo.isMainFrame,
+              let source = message.frameInfo.request.url,
+              source.scheme == baseURL.scheme, source.host == baseURL.host, source.port == baseURL.port,
+              let action = message.body as? String else {
+            replyHandler(nil, "更新请求来源无效")
+            return
+        }
+        switch action {
+        case "version":
+            replyHandler(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", nil)
+        case "check":
+            guard updater.updater.canCheckForUpdates else {
+                replyHandler(nil, "更新检查正在运行，请查看更新窗口")
+                return
+            }
+            updater.checkForUpdates(nil)
+            replyHandler(true, nil)
+        default:
+            replyHandler(nil, "更新请求无效")
+        }
     }
 
     private func loadStudioPage(_ page: String) {
@@ -308,6 +407,8 @@ final class StudioAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "关于 \(appDisplayName)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let updateItem = appMenu.addItem(withTitle: "检查更新…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        updateItem.target = updater
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "隐藏 \(appDisplayName)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = appMenu.addItem(withTitle: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
