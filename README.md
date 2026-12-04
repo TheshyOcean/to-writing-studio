@@ -6,6 +6,8 @@
 
 <p align="center"><strong>To 写作工作台</strong> · 从第一句，到整本书。</p>
 
+<p align="center"><em>Become the writer you dreamed of being as a child.</em></p>
+
 <p align="center">
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>在线体验</strong></a> ·
   <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.5-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
