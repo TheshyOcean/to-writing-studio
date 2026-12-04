@@ -1,27 +1,86 @@
 /* ==========================================================================
    To写作工作台 · 手机版外壳（mobile.css）
-   最后加载，只改布局，不动皮肤：配色、字体、灵光模式全部沿用 studio.css。
-   选择器统一以 html:root[data-device="phone"][data-shell] 开头，
-   稳压电脑版的 :root[data-shell="desktop"] 布局规则。
+   沿用 studio.css 的全部书斋配色、霞鹜文楷 / Garamond 字体、夜读与灵光模式，
+   重构手机端布局与层次：
+   - 悬浮毛玻璃胶囊 Dock（替代旧通栏）
+   - 单行极简顶栏 + 磨砂创作工具箱弹层
+   - 极简两层输入台 + 「＋」悬浮快捷创作抽屉
+   - 分组化「更多」面板、清爽二级页头与铭牌页移动端适配
    ========================================================================== */
 
 html:root[data-device="phone"][data-shell]{
-  --m-tab:60px;
-  --m-sb:env(safe-area-inset-bottom,0px);
-  --m-st:env(safe-area-inset-top,0px);
-  --m-pad:18px;
+  --m-dock-h:58px;
+  --m-dock-gap:10px;
+  --m-sb:var(--android-sb,env(safe-area-inset-bottom,0px));
+  --m-st:var(--android-st,env(safe-area-inset-top,0px));
+  --m-pad:16px;
+  --m-dock-total:calc(var(--m-dock-h) + var(--m-dock-gap) + var(--m-sb));
+  /* 兼容 Android WebView 80~110（不支持 color-mix 的旧系统内核）的安全回落色 */
+  --m-glass-bg:rgba(255,255,255,.90);
+  --m-pop-bg:rgba(255,255,255,.96);
+  --m-head-bg:rgba(251,251,254,.92);
+  --m-tile-bg:rgba(251,251,254,.94);
+  --m-glass-edge:rgba(31,27,51,.10);
+  --m-glass-hi:rgba(255,255,255,.45);
+  --m-hair:rgba(31,27,51,.08);
+  --m-active-pill:rgba(111,99,230,.14);
+  --m-ac-border:rgba(111,99,230,.32);
+  --m-new-bg:linear-gradient(135deg,rgba(111,99,230,.14),rgba(127,147,255,.08));
   -webkit-text-size-adjust:100%;
   -webkit-tap-highlight-color:transparent;
 }
-html:root[data-device="phone"][data-shell],
-html:root[data-device="phone"][data-shell] body{
-  height:var(--vvh,100dvh)!important;overflow:hidden!important;overscroll-behavior:none;
+html:root[data-device="phone"][data-shell][data-theme="dark"]{
+  --m-glass-bg:rgba(34,33,39,.90);
+  --m-pop-bg:rgba(34,33,39,.96);
+  --m-head-bg:rgba(27,26,31,.92);
+  --m-tile-bg:rgba(27,26,31,.92);
+  --m-glass-edge:rgba(255,255,255,.11);
+  --m-glass-hi:rgba(255,255,255,.08);
+  --m-hair:rgba(255,255,255,.08);
+  --m-active-pill:rgba(154,144,220,.18);
+  --m-ac-border:rgba(154,144,220,.34);
+  --m-new-bg:linear-gradient(135deg,rgba(154,144,220,.18),rgba(163,175,232,.10));
+}
+html:root[data-device="phone"][data-shell].lux{
+  --m-active-pill:rgba(207,150,52,.16);
+  --m-ac-border:rgba(207,150,52,.36);
+  --m-new-bg:linear-gradient(135deg,rgba(207,150,52,.18),rgba(239,201,106,.10));
+}
+@supports (color:color-mix(in srgb,#000,#fff)){
+  html:root[data-device="phone"][data-shell]{
+    --m-glass-bg:color-mix(in srgb,var(--card) 82%,transparent);
+    --m-pop-bg:color-mix(in srgb,var(--card) 94%,transparent);
+    --m-head-bg:color-mix(in srgb,var(--paper) 84%,transparent);
+    --m-tile-bg:color-mix(in srgb,var(--paper) 84%,transparent);
+    --m-glass-edge:color-mix(in srgb,var(--fg) 10%,transparent);
+    --m-glass-hi:color-mix(in srgb,#ffffff 34%,transparent);
+    --m-hair:color-mix(in srgb,var(--fg) 8%,transparent);
+    --m-active-pill:color-mix(in srgb,var(--ac) 14%,transparent);
+    --m-ac-border:color-mix(in srgb,var(--ac) 32%,transparent);
+    --m-new-bg:linear-gradient(135deg,color-mix(in srgb,var(--ac) 16%,var(--card)),color-mix(in srgb,var(--ac2) 10%,var(--card)));
+  }
+  html:root[data-device="phone"][data-shell][data-theme="dark"]{
+    --m-glass-bg:color-mix(in srgb,var(--card) 80%,transparent);
+    --m-pop-bg:color-mix(in srgb,var(--card) 95%,transparent);
+    --m-glass-edge:color-mix(in srgb,#ffffff 11%,transparent);
+    --m-glass-hi:color-mix(in srgb,#ffffff 8%,transparent);
+    --m-hair:color-mix(in srgb,#ffffff 8%,transparent);
+  }
 }
 
-/* ---------- 1. 骨架：整屏只留一张手稿纸 ---------- */
+html:root[data-device="phone"][data-shell],
+html:root[data-device="phone"][data-shell] body{
+  height:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  height:var(--vvh,100vh)!important;
+  overflow:hidden!important;overscroll-behavior:none;
+}
+html:root[data-device="phone"][data-shell] button{touch-action:manipulation}
+
+/* ---------- 1. 全屏纸面骨架 ---------- */
 html:root[data-device="phone"][data-shell] .app{
-  grid-template-rows:minmax(0,1fr)!important;height:100%!important;
-  padding:0!important;
+  grid-template-rows:minmax(0,1fr)!important;height:100%!important;padding:0!important;
 }
 html:root[data-device="phone"][data-shell] .app>.topbar,
 html:root[data-device="phone"][data-shell] .app>.statusbar,
@@ -30,217 +89,576 @@ html:root[data-device="phone"][data-shell] .viewport{
   display:block!important;grid-template-columns:none!important;height:100%!important;position:relative;
 }
 html:root[data-device="phone"][data-shell] .stage{
-  position:absolute!important;left:0;right:0;top:0;
-  bottom:calc(var(--m-tab) + var(--m-sb));
+  position:absolute!important;inset:0!important;
   margin:0!important;border-radius:0!important;box-shadow:none!important;
   padding-top:var(--m-st);
   transform:none!important;
-  transition:bottom .32s var(--ez);
+  transition:bottom .3s var(--ez);
 }
-html:root[data-device="phone"][data-shell].m-typing .stage{bottom:0;transition:none}
-/* 键盘弹出：不整体上移（电脑版做法会把书稿正文推出屏幕），
-   而是让内容区止于键盘上沿，输入框和光标始终可见 */
 html:root[data-device="phone"][data-shell].kb-open .app{transform:none!important}
 html:root[data-device="phone"][data-shell].kb-open .stage{bottom:var(--kb,0px)!important;transition:none}
 
-/* ---------- 2. 底部标签栏 ---------- */
+/* ---------- 2. 悬浮毛玻璃胶囊 Dock ---------- */
 html:root[data-device="phone"][data-shell] .m-tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:60;
-  height:calc(var(--m-tab) + var(--m-sb));
-  padding:0 6px var(--m-sb);
-  display:grid;grid-template-columns:repeat(5,1fr);
-  background:color-mix(in srgb,var(--paper) 86%,transparent);
-  -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
-  border-top:1px solid var(--line);
-  transition:transform .32s var(--ez),opacity .2s;
+  position:fixed;left:14px;right:14px;
+  bottom:calc(var(--m-dock-gap) + var(--m-sb));
+  z-index:60;
+  max-width:404px;margin:0 auto;
+  height:var(--m-dock-h);padding:4px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  border-radius:999px;
+  background:var(--m-glass-bg)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.45)!important;
+  backdrop-filter:blur(26px) saturate(1.45)!important;
+  border:1px solid var(--m-glass-edge)!important;
+  box-shadow:0 12px 36px -12px rgba(20,15,48,.34),inset 0 1px 0 var(--m-glass-hi)!important;
+  transition:transform .36s var(--ez),opacity .22s;
+}
+html:root[data-device="phone"][data-shell][data-theme="dark"] .m-tabbar{
+  box-shadow:0 16px 40px -12px rgba(0,0,0,.72),inset 0 1px 0 var(--m-glass-hi)!important;
 }
 html:root[data-device="phone"][data-shell].m-typing .m-tabbar,
-html:root[data-device="phone"][data-shell].kb-open .m-tabbar{transform:translateY(110%);opacity:0;pointer-events:none}
+html:root[data-device="phone"][data-shell].kb-open .m-tabbar,
+html:root[data-device="phone"][data-shell].m-sheet-open .m-tabbar,
+html:root[data-device="phone"][data-shell].m-pz-on .m-tabbar,
+html:root[data-device="phone"][data-shell]:has(#pzStage.on) .m-tabbar{
+  transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none;
+}
 html:root[data-device="phone"][data-shell] .m-tabbar button{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  min-width:0;height:var(--m-tab);padding:0;
-  color:var(--mut)!important;font-family:var(--ui)!important;font-size:12px!important;letter-spacing:.035em!important;
-  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-  transition:color .3s var(--ez);
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:0;height:100%;padding:0;
+  color:var(--mut)!important;font-family:var(--ui)!important;font-size:11px!important;letter-spacing:.02em!important;
+  background:none!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
+  transition:color .26s var(--ez),transform .18s var(--ez)!important;
 }
-html:root[data-device="phone"][data-shell] .m-tabbar svg{width:22px;height:22px;transition:transform .35s var(--ez)}
-html:root[data-device="phone"][data-shell] .m-tabbar button.on{color:var(--ink)!important}
-html:root[data-device="phone"][data-shell] .m-tabbar button:active svg{transform:scale(.88)}
+html:root[data-device="phone"][data-shell] .m-tabbar svg{
+  width:20px;height:20px;transition:transform .32s var(--ez);
+}
+html:root[data-device="phone"][data-shell] .m-tabbar button.on{
+  color:var(--ink)!important;
+}
+html:root[data-device="phone"][data-shell] .m-tabbar button:active{transform:scale(.94)}
 html:root[data-device="phone"][data-shell] .m-tabbar button::after{
-  content:"";position:absolute;top:5px;left:50%;width:48px;height:30px;
-  border-radius:10px;background:var(--soft);opacity:0;transform:translateX(-50%) scale(.8);
-  transition:opacity .28s var(--ez),transform .36s var(--ez);pointer-events:none;
+  content:"";position:absolute;inset:0;border-radius:999px;
+  background:var(--m-active-pill);
+  opacity:0;transform:scale(.86);
+  transition:opacity .26s var(--ez),transform .34s var(--ez);
+  pointer-events:none;
 }
-html:root[data-device="phone"][data-shell] .m-tabbar button > *{position:relative;z-index:1}
-html:root[data-device="phone"][data-shell] .m-tabbar button.on::after{opacity:1;transform:translateX(-50%)}
-@media (prefers-reduced-motion:reduce){
-  html:root[data-device="phone"][data-shell] .m-tabbar button::after{transition:none}
+html:root[data-device="phone"][data-shell] .m-tabbar button>*{position:relative;z-index:1}
+html:root[data-device="phone"][data-shell] .m-tabbar button.on::after{opacity:1;transform:none}
+html:root[data-device="phone"][data-shell] .m-tabbar button.on svg{transform:translateY(-.5px)}
+html:root[data-device="phone"][data-shell] .m-tabbar button:focus-visible{
+  outline:2px solid var(--ac)!important;outline-offset:-2px;
 }
-html:root[data-device="phone"][data-shell] .m-tabbar button:focus-visible{outline:2px solid var(--ac)!important;outline-offset:-6px;border-radius:14px!important}
 
-/* ---------- 3. 「更多」面板 ---------- */
+/* ---------- 3. 单行极简对话顶栏 + 创作工具箱弹层 ---------- */
+html:root[data-device="phone"][data-shell] #stHead{
+  display:grid!important;
+  grid-template-columns:40px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  height:52px!important;min-height:52px!important;
+  padding:4px 12px!important;
+  background:var(--m-head-bg)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.3)!important;
+  backdrop-filter:blur(20px) saturate(1.3)!important;
+  border-bottom:1px solid var(--m-hair)!important;
+}
+html:root[data-device="phone"][data-shell]:not([data-m-view="v-chat"]) #stHead{display:none!important}
+html:root[data-device="phone"][data-shell] #stHead>.sp,
+html:root[data-device="phone"][data-shell] #stHead #stTools,
+html:root[data-device="phone"][data-shell] #stHead #stLuxChip,
+html:root[data-device="phone"][data-shell] #stHead .m-break{display:none!important}
+
+html:root[data-device="phone"][data-shell] #stHead .st-crumb{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:0!important;min-width:0;padding:4px 10px;border-radius:14px;cursor:pointer;
+  transition:background-color .2s;
+}
+html:root[data-device="phone"][data-shell] #stHead .st-crumb:active{background:var(--soft)}
+html:root[data-device="phone"][data-shell] #stHead .st-crumb .sl{display:none!important}
+html:root[data-device="phone"][data-shell] #stHead .st-crumb .bk{
+  font-size:11px!important;line-height:1.2;color:var(--mut)!important;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html:root[data-device="phone"][data-shell] #stHead .st-crumb .bk:empty{display:none}
+html:root[data-device="phone"][data-shell] #stHead .st-crumb b{
+  font-size:15px!important;font-weight:500!important;line-height:1.25;color:var(--fg)!important;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html:root[data-device="phone"][data-shell].lux #stHead .st-crumb b::before{
+  content:"✦ ";color:var(--ac);font-size:12px;
+}
+
+html:root[data-device="phone"][data-shell] #stHead .m-head-acts{
+  display:flex;align-items:center;gap:4px;justify-self:end;
+}
+html:root[data-device="phone"][data-shell] #stHead .m-head-ico{
+  position:relative;
+  width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;
+  border-radius:19px!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--fg2)!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+html:root[data-device="phone"][data-shell] #stHead .m-head-ico:active{background:var(--soft)!important;color:var(--ink)!important}
+html:root[data-device="phone"][data-shell] #stHead .m-head-ico svg{width:19px;height:19px}
+html:root[data-device="phone"][data-shell] #stHead .m-tools-btn.lux-dot::after{
+  content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;
+  background:var(--ac);box-shadow:0 0 0 2px var(--paper);
+}
+
+/* 顶栏右上角：磨砂创作工具箱弹层 */
+html:root[data-device="phone"][data-shell] .m-tools-pop{
+  position:fixed;right:12px;top:60px;z-index:82;
+  width:min(316px,calc(100vw - 24px));
+  padding:14px;border-radius:22px;
+  background:var(--m-pop-bg)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.45)!important;
+  backdrop-filter:blur(28px) saturate(1.45)!important;
+  border:1px solid var(--m-glass-edge)!important;
+  box-shadow:0 22px 54px -18px rgba(20,14,48,.42),inset 0 1px 0 var(--m-glass-hi)!important;
+  opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:92% 0;
+  transition:opacity .26s var(--ez),transform .34s var(--ez),visibility 0s linear .26s;
+}
+html:root[data-device="phone"][data-shell] .m-tools-pop.open{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity .24s var(--ez),transform .36s var(--ez),visibility 0s;
+}
+html:root[data-device="phone"][data-shell] .m-pop-title{
+  font-size:12px;color:var(--mut);letter-spacing:.06em;padding:0 4px 10px;
+}
+html:root[data-device="phone"][data-shell] .m-pop-title .lat{margin-left:5px;color:var(--mut2);font-size:13px}
+html:root[data-device="phone"][data-shell] .m-tools-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+html:root[data-device="phone"][data-shell] .m-tool-tile{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  padding:11px 12px!important;border-radius:16px!important;text-align:left!important;
+  background:var(--m-tile-bg)!important;
+  border:1px solid var(--m-hair)!important;box-shadow:none!important;
+  height:auto!important;width:100%!important;
+}
+html:root[data-device="phone"][data-shell] .m-tool-tile:active{background:var(--soft)!important;transform:scale(.97)}
+html:root[data-device="phone"][data-shell] .m-tool-tile[hidden]{display:none!important}
+html:root[data-device="phone"][data-shell] .m-tile-img{width:26px;height:26px;flex:none;object-fit:contain}
+html:root[data-device="phone"][data-shell] .m-tile-ic{
+  width:28px;height:28px;flex:none;border-radius:9px;
+  background:var(--soft);color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;font-style:normal;
+}
+html:root[data-device="phone"][data-shell] .m-tile-ic svg{width:16px;height:16px}
+html:root[data-device="phone"][data-shell] .m-tool-tile span,
+html:root[data-device="phone"][data-shell] .m-lux-row span{
+  display:flex;flex-direction:column;min-width:0;gap:1px;
+}
+html:root[data-device="phone"][data-shell] .m-tool-tile b,
+html:root[data-device="phone"][data-shell] .m-lux-row b{
+  font-size:13.5px;font-weight:500;color:var(--fg);line-height:1.25;
+}
+html:root[data-device="phone"][data-shell] .m-tool-tile small,
+html:root[data-device="phone"][data-shell] .m-lux-row small{
+  font-size:11px;color:var(--mut);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html:root[data-device="phone"][data-shell] .m-lux-row{
+  margin-top:8px;width:100%!important;height:auto!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  padding:11px 12px!important;border-radius:16px!important;text-align:left!important;
+  background:var(--m-tile-bg)!important;
+  border:1px solid var(--m-hair)!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-lux-row.on{
+  background:var(--soft)!important;border-color:var(--m-ac-border)!important;
+}
+html:root[data-device="phone"][data-shell] .m-lux-row .m-switch{
+  margin-left:auto;width:36px;height:21px;border-radius:999px;flex:none;position:relative;
+  background:var(--line2);transition:background-color .28s var(--ez);
+}
+html:root[data-device="phone"][data-shell] .m-lux-row .m-switch::after{
+  content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .28s var(--ez);
+}
+html:root[data-device="phone"][data-shell] .m-lux-row.on .m-switch{background:var(--ac)}
+html:root[data-device="phone"][data-shell] .m-lux-row.on .m-switch::after{transform:translateX(15px)}
+
+/* ---------- 4. 对话区与极简两层输入台 ---------- */
+html:root[data-device="phone"][data-shell] .chat{
+  padding:16px var(--m-pad) 22px!important;gap:20px!important;
+}
+html:root[data-device="phone"][data-shell] .studio-readbar{padding:8px var(--m-pad) 0!important}
+
+/* 对话输入台：浮在悬浮胶囊 Dock 上方，打字时优雅落底 */
+html:root[data-device="phone"][data-shell] #v-chat .composer{
+  position:relative!important;
+  display:block!important;
+  width:auto!important;max-width:none!important;
+  margin:0 12px calc(var(--m-dock-total) + 8px)!important;
+  padding:11px 10px 9px 14px!important;
+  border-radius:24px!important;
+  background:var(--m-glass-bg)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.4)!important;
+  backdrop-filter:blur(24px) saturate(1.4)!important;
+  border:1px solid var(--m-glass-edge)!important;
+  box-shadow:0 10px 30px -14px rgba(24,18,54,.24),inset 0 1px 0 var(--m-glass-hi)!important;
+  transition:margin-bottom .32s var(--ez),border-color .25s;
+}
+html:root[data-device="phone"][data-shell].m-typing #v-chat .composer,
+html:root[data-device="phone"][data-shell].kb-open #v-chat .composer{
+  margin-bottom:calc(8px + var(--m-sb))!important;
+  border-color:var(--m-ac-border)!important;
+  transition:none;
+}
+html:root[data-device="phone"][data-shell].kb-open #v-chat .composer{
+  margin-bottom:8px!important;
+}
+
+/* 原生多行控件收纳进悬浮抽屉，在输入台主区域隐藏，避免网格打架 */
+html:root[data-device="phone"][data-shell] #v-chat .composer>.writing-mode,
+html:root[data-device="phone"][data-shell] #v-chat .composer>.tws-cmp-tools,
+html:root[data-device="phone"][data-shell] #v-chat .composer>#twsBtnTpl,
+html:root[data-device="phone"][data-shell] #v-chat .composer>#twsBtnPrompts{
+  display:none!important;
+}
+
+/* iOS 防止聚焦缩放 */
+html:root[data-device="phone"][data-shell] textarea,
+html:root[data-device="phone"][data-shell] input,
+html:root[data-device="phone"][data-shell] select{font-size:16px!important}
+
+html:root[data-device="phone"][data-shell] #v-chat .composer>.input-wrap{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px 10px!important;
+}
+html:root[data-device="phone"][data-shell] #v-chat .composer .input-wrap>.field{
+  grid-column:1/-1;min-width:0;
+}
+html:root[data-device="phone"][data-shell] #v-chat .composer textarea#input{
+  min-height:28px!important;max-height:28vh;height:auto;
+  padding:2px 4px 2px 0!important;width:100%!important;line-height:1.55!important;
+}
+
+/* 输入台底部控制条：左侧 [+] [模式] [温度]，右侧 [字数] [发送] */
+html:root[data-device="phone"][data-shell] .m-cmp-left{
+  grid-column:1;display:flex;align-items:center;gap:6px;min-width:0;
+}
+html:root[data-device="phone"][data-shell] .m-tray-btn{
+  position:relative;flex:none;
+  width:34px!important;height:34px!important;padding:0!important;
+  border-radius:17px!important;border:1px solid var(--m-hair)!important;
+  background:var(--soft)!important;color:var(--ink)!important;box-shadow:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  transition:transform .28s var(--ez),background-color .22s!important;
+}
+html:root[data-device="phone"][data-shell] .m-tray-btn svg{
+  width:17px;height:17px;transition:transform .3s var(--ez);
+}
+html:root[data-device="phone"][data-shell] .m-tray-btn.open{
+  background:var(--ac)!important;color:#fff!important;border-color:transparent!important;
+}
+html:root[data-device="phone"][data-shell] .m-tray-btn.open svg{transform:rotate(45deg)}
+html:root[data-device="phone"][data-shell] .m-tray-badge{
+  position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;padding:0 4px;
+  border-radius:999px;font-style:normal;font-size:10px;line-height:15px;text-align:center;
+  background:var(--ac);color:#fff;box-shadow:0 0 0 2px var(--card);
+}
+html:root[data-device="phone"][data-shell] .m-tray-btn.open .m-tray-badge{display:none!important}
+
+html:root[data-device="phone"][data-shell] .m-mode-pill{
+  flex:none;height:30px!important;padding:0 10px!important;
+  border-radius:999px!important;border:1px solid var(--m-ac-border)!important;
+  background:var(--soft)!important;color:var(--ink)!important;font-size:12px!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-mode-pill[hidden]{display:none!important}
+
+html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill{
+  height:34px!important;padding:0 11px 0 5px!important;border-radius:17px!important;
+  font-size:12.5px!important;gap:6px!important;
+  background:var(--soft)!important;
+  border:1px solid var(--m-hair)!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill .T{
+  width:22px!important;height:22px!important;border-radius:11px!important;font-size:13px!important;
+}
+
+html:root[data-device="phone"][data-shell] #v-chat .composer .send{
+  grid-column:2;width:38px!important;height:38px!important;border-radius:19px!important;
+  opacity:.72;transform:scale(.96);transition:opacity .22s,transform .24s var(--ez),filter .2s!important;
+}
+html:root[data-device="phone"][data-shell] #v-chat .composer.has-text .send,
+html:root[data-device="phone"][data-shell] #v-chat .composer .send.stop{
+  opacity:1;transform:none;
+}
+html:root[data-device="phone"][data-shell] #v-chat .composer .send svg{width:17px!important;height:17px!important}
+
+html:root[data-device="phone"][data-shell] #v-chat .composer>.studio-input-meta>:not(#studioChars){display:none!important}
+html:root[data-device="phone"][data-shell] #v-chat .composer>.studio-input-meta{
+  position:absolute;right:56px;bottom:18px;pointer-events:none;
+  font-size:11.5px!important;color:var(--mut2)!important;opacity:0;transition:opacity .2s;
+}
+html:root[data-device="phone"][data-shell] #v-chat .composer.has-text>.studio-input-meta{opacity:1}
+
+/* 「＋」悬浮快捷创作抽屉 */
+html:root[data-device="phone"][data-shell] .m-cmp-tray{
+  position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:70;
+  padding:14px;border-radius:22px;
+  display:flex;flex-direction:column;gap:14px;
+  background:var(--m-pop-bg)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.45)!important;
+  backdrop-filter:blur(28px) saturate(1.45)!important;
+  border:1px solid var(--m-glass-edge)!important;
+  box-shadow:0 20px 50px -18px rgba(20,14,48,.42),inset 0 1px 0 var(--m-glass-hi)!important;
+  opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:12% 100%;
+  transition:opacity .24s var(--ez),transform .34s var(--ez),visibility 0s linear .24s;
+}
+html:root[data-device="phone"][data-shell] .m-cmp-tray.open{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity .24s var(--ez),transform .36s var(--ez),visibility 0s;
+}
+html:root[data-device="phone"][data-shell] .m-tray-sec{display:flex;flex-direction:column;gap:8px}
+html:root[data-device="phone"][data-shell] .m-tray-h{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--mut);padding:0 2px;
+}
+html:root[data-device="phone"][data-shell] .m-tray-h small{font-size:11px;color:var(--mut2)}
+html:root[data-device="phone"][data-shell] .m-tray-scope{
+  max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  height:24px!important;padding:0 9px!important;border-radius:999px!important;
+  font-size:11.5px!important;color:var(--ink)!important;background:var(--soft)!important;
+  border:0!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-seg{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  padding:3px;border-radius:14px;background:var(--track);
+}
+html:root[data-device="phone"][data-shell] .m-seg button{
+  height:32px!important;padding:0 6px!important;border-radius:11px!important;border:0!important;
+  background:transparent!important;color:var(--mut)!important;font-size:12.5px!important;box-shadow:none!important;
+  transition:background-color .22s,color .22s!important;
+}
+html:root[data-device="phone"][data-shell] .m-seg button.on{
+  background:var(--card)!important;color:var(--ink)!important;
+  box-shadow:0 2px 8px -2px rgba(20,16,44,.18)!important;
+}
+html:root[data-device="phone"][data-shell] .m-skills-slot .chip-row{
+  display:flex!important;flex-wrap:wrap!important;gap:7px!important;
+  overflow:visible!important;margin:0!important;padding:0!important;
+}
+html:root[data-device="phone"][data-shell] .m-skills-slot .chip-row .chip{
+  height:32px!important;padding:0 12px!important;border-radius:999px!important;
+  font-size:12.5px!important;flex:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-quick-row{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+html:root[data-device="phone"][data-shell] .m-quick-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  height:38px!important;padding:0 12px!important;border-radius:14px!important;
+  background:var(--m-tile-bg)!important;
+  border:1px solid var(--m-hair)!important;color:var(--fg)!important;font-size:13px!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-quick-btn:active{background:var(--soft)!important;color:var(--ink)!important}
+html:root[data-device="phone"][data-shell] .m-quick-btn svg{width:16px;height:16px;color:var(--ink)}
+html:root[data-device="phone"][data-shell] .m-quick-btn[hidden]{display:none!important}
+
+/* 回到底部按钮：跟着输入台走 */
+html:root[data-device="phone"][data-shell] .jump{
+  bottom:calc(var(--m-dock-total) + var(--m-comp,106px) + 22px)!important;
+  right:14px!important;width:36px!important;height:36px!important;border-radius:18px!important;
+  background:var(--m-glass-bg)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+  border:1px solid var(--m-glass-edge)!important;
+}
+html:root[data-device="phone"][data-shell].m-chat-empty .jump,
+html:root[data-device="phone"][data-shell] #chat:has(>.empty) ~ .jump{display:none!important}
+
+/* 温度胶囊弹层在手机上居中贴合 */
+html:root[data-device="phone"][data-shell] .st-tp{
+  left:12px!important;right:12px!important;width:auto!important;max-width:none!important;
+  border-radius:24px!important;
+}
+
+/* ---------- 5. 「更多」底部工作台面板 ---------- */
 html:root[data-device="phone"][data-shell] .m-scrim{
-  position:fixed;inset:0;z-index:58;background:rgba(20,16,40,.28);
+  position:fixed;inset:0;z-index:68;
+  background:rgba(16,13,34,.36);
+  -webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;
   opacity:0;pointer-events:none;transition:opacity .3s;
 }
 html:root[data-device="phone"][data-shell].m-sheet-open .m-scrim{opacity:1;pointer-events:auto}
 html:root[data-device="phone"][data-shell] .m-sheet{
-  position:fixed;left:0;right:0;z-index:59;
-  bottom:calc(var(--m-tab) + var(--m-sb));
-  max-height:calc(var(--vvh,100dvh) - var(--m-tab) - var(--m-sb) - var(--m-st) - 24px);
+  position:fixed;left:0;right:0;bottom:0;z-index:69;
+  max-height:calc(var(--vvh,100vh) - var(--m-st) - 26px);
   display:flex;flex-direction:column;
   background:var(--bg);
-  border-radius:26px 26px 0 0;
-  box-shadow:0 -24px 60px -30px rgba(40,30,110,.45);
-  transform:translateY(calc(100% + var(--m-tab) + var(--m-sb)));
+  border-radius:28px 28px 0 0;
+  border-top:1px solid var(--m-glass-edge);
+  box-shadow:0 -24px 64px -22px rgba(18,14,48,.5);
+  transform:translateY(105%);
   transition:transform .42s var(--ez);
   will-change:transform;
 }
 html:root[data-device="phone"][data-shell] .m-sheet.open{transform:none}
-html:root[data-device="phone"][data-shell] .m-grab{flex:none;height:22px;display:grid;place-items:center}
+html:root[data-device="phone"][data-shell] .m-grab{flex:none;height:20px;display:grid;place-items:center}
 html:root[data-device="phone"][data-shell] .m-grab i{width:38px;height:4px;border-radius:2px;background:var(--line2)}
+html:root[data-device="phone"][data-shell] .m-sheet-head{
+  flex:none;display:flex;align-items:baseline;gap:8px;
+  padding:2px var(--m-pad) 10px;
+}
+html:root[data-device="phone"][data-shell] .m-sheet-head b{font-size:19px;font-weight:500;color:var(--fg)}
+html:root[data-device="phone"][data-shell] .m-sheet-head .lat{font-size:15px;color:var(--mut2)}
 html:root[data-device="phone"][data-shell] .m-sheet-body{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding:2px var(--m-pad) 22px;
-  display:flex;flex-direction:column;gap:18px;
+  padding:4px var(--m-pad) calc(24px + var(--m-sb));
+  display:flex;flex-direction:column;gap:16px;
 }
 
-/* 电脑版左栏 → 面板内容 */
+/* 面板内部重排：作品卡 + 2 列圆角快捷网格 + 账号/模型条 */
 html:root[data-device="phone"][data-shell] .m-sheet .rail{
   position:static!important;width:auto!important;height:auto!important;
-  display:flex!important;flex-direction:column!important;gap:14px!important;
+  display:flex!important;flex-direction:column!important;gap:12px!important;
   padding:0!important;overflow:visible!important;background:none!important;border:0!important;
 }
 html:root[data-device="phone"][data-shell] .m-sheet .rail .nav-highlight,
 html:root[data-device="phone"][data-shell] .m-sheet .rail-spacer,
-html:root[data-device="phone"][data-shell] .m-sheet .rail-vert{display:none!important}
-/* 已经在标签栏里的入口不再重复 */
+html:root[data-device="phone"][data-shell] .m-sheet .rail-vert,
 html:root[data-device="phone"][data-shell] .m-sheet #railDef,
 html:root[data-device="phone"][data-shell] .m-sheet #railBook,
 html:root[data-device="phone"][data-shell] .m-sheet #railThreads,
 html:root[data-device="phone"][data-shell] .m-sheet .rail-btn[data-go="v-chat"]{display:none!important}
-html:root[data-device="phone"][data-shell] .m-sheet .rail-btn{
-  height:52px!important;padding:0 16px!important;border-radius:16px!important;
-  background:var(--card)!important;box-shadow:var(--shadow)!important;
+
+html:root[data-device="phone"][data-shell] .m-sheet .st-opus{
+  border-radius:20px!important;border:0!important;padding:0!important;background:transparent!important;
 }
-html:root[data-device="phone"][data-shell] .m-sheet .rail-btn.active{color:var(--ink)!important;background:var(--soft)!important}
-html:root[data-device="phone"][data-shell] .m-sheet .studio-new{height:48px!important}
-html:root[data-device="phone"][data-shell] .m-sheet .st-foot{
-  display:flex!important;align-items:center;justify-content:space-between;gap:12px;
-  padding:6px 4px 0!important;margin:0!important;border:0!important;
+html:root[data-device="phone"][data-shell] .m-more-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+html:root[data-device="phone"][data-shell] .m-more-grid>:last-child:nth-child(odd){
+  grid-column:1/-1;
+}
+html:root[data-device="phone"][data-shell] .m-more-grid>.rail-btn,
+html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{
+  height:52px!important;padding:0 14px!important;border-radius:16px!important;margin:0!important;
+  justify-content:flex-start!important;gap:10px!important;
+  background:var(--card)!important;border:1px solid var(--m-hair)!important;box-shadow:none!important;
+  color:var(--fg)!important;font-size:14px!important;
+}
+html:root[data-device="phone"][data-shell] .m-more-grid>.rail-btn.active{
+  color:var(--ink)!important;background:var(--soft)!important;border-color:var(--m-ac-border)!important;
+}
+html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{
+  background:var(--m-new-bg)!important;
+  color:var(--ink)!important;border-color:var(--m-ac-border)!important;
 }
 
-/* 页边卡片 → 横向滑动的一排 */
+/* 账号行在手机面板里升级为整行卡片，方便进入铭牌与资料页 */
+html:root[data-device="phone"][data-shell] .m-sheet .rail #stAcct{
+  width:100%!important;max-width:none!important;height:54px!important;
+  padding:0 14px!important;margin:0!important;border-radius:16px!important;
+  background:var(--card)!important;border:1px solid var(--m-hair)!important;
+}
+html:root[data-device="phone"][data-shell] .m-sheet .rail #stAcct::before{display:none!important}
+html:root[data-device="phone"][data-shell] .m-sheet .rail #stAcct .st-acct-t{max-width:none!important;margin-left:10px!important}
+
+html:root[data-device="phone"][data-shell] .m-sheet .st-foot{
+  display:flex!important;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px!important;margin:0!important;border-radius:16px!important;
+  background:var(--card)!important;border:1px solid var(--m-hair)!important;
+}
+
+/* 今日创作数据卡：横滑吸附 */
 html:root[data-device="phone"][data-shell] .m-sec-title{
-  font-family:var(--zh);font-size:14px;letter-spacing:.06em;color:var(--fg2);padding:6px 4px 0;
+  font-family:var(--zh);font-size:13.5px;letter-spacing:.05em;color:var(--mut);padding:4px 2px 0;
 }
 html:root[data-device="phone"][data-shell] .m-sec-title .lat{font-family:var(--disp);font-style:italic;color:var(--mut2);margin-left:6px}
 html:root[data-device="phone"][data-shell] .m-sheet #stMargin{
-  position:static!important;display:flex!important;flex-direction:row!important;gap:12px!important;
-  width:auto!important;height:auto!important;padding:2px var(--m-pad) 14px!important;margin:0 calc(-1 * var(--m-pad))!important;
+  position:static!important;display:flex!important;flex-direction:row!important;gap:10px!important;
+  width:auto!important;height:auto!important;padding:2px var(--m-pad) 10px!important;margin:0 calc(-1 * var(--m-pad))!important;
   overflow-x:auto!important;overflow-y:visible!important;scroll-snap-type:x mandatory;scrollbar-width:none;
   scroll-padding:0 var(--m-pad);
 }
 html:root[data-device="phone"][data-shell] .m-sheet #stMargin::-webkit-scrollbar{display:none}
-html:root[data-device="phone"][data-shell] .m-sheet #stMargin>*{flex:0 0 min(78vw,300px)!important;scroll-snap-align:start;margin:0!important}
+html:root[data-device="phone"][data-shell] .m-sheet #stMargin>.desk-tabs,
+html:root[data-device="phone"][data-shell] .m-sheet #stMargin>.desk-panel{display:none!important}
+html:root[data-device="phone"][data-shell] .m-sheet #stMargin>*{
+  flex:0 0 min(74vw,272px)!important;scroll-snap-align:start;margin:0!important;
+  border-radius:20px!important;border:1px solid var(--m-hair)!important;box-shadow:none!important;
+}
 html:root[data-device="phone"][data-shell] .m-sheet .st-colophon{
-  position:static!important;margin:4px 0 0!important;padding:14px 4px 0!important;
-  border-top:1px solid var(--line)!important;
+  position:static!important;margin:2px 0 0!important;padding:12px 4px 0!important;
+  border-top:1px solid var(--m-hair)!important;
 }
 
-/* ---------- 4. 对话页顶栏 ---------- */
-html:root[data-device="phone"][data-shell] #stHead{
-  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-  gap:8px 6px!important;height:auto!important;min-height:0!important;
-  padding:10px 10px 10px var(--m-pad)!important;
+/* ---------- 6. 二级视图（书稿 / 设定 / 伏笔 / 设置）清爽页头与底部留白 ---------- */
+html:root[data-device="phone"][data-shell] .sec-head{
+  padding:14px var(--m-pad) 10px!important;
+  flex-wrap:wrap!important;gap:10px!important;
+  border-bottom:1px solid var(--m-hair)!important;
 }
-/* 对话顶栏只属于对话页；其他页有自己的标题 */
-html:root[data-device="phone"][data-shell]:not([data-m-view="v-chat"]) #stHead{display:none!important}
-html:root[data-device="phone"][data-shell] #stHead .st-crumb{
-  order:1;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+html:root[data-device="phone"][data-shell] .sec-head .sec-meta{
+  flex:1 1 100%;min-width:0;display:flex;align-items:baseline;gap:8px;
 }
-html:root[data-device="phone"][data-shell] #stHead .st-crumb b{font-size:17px!important}
-html:root[data-device="phone"][data-shell] #stHead>.sp{display:none!important}
-html:root[data-device="phone"][data-shell] #stHead #btnDrawer{order:2}
-html:root[data-device="phone"][data-shell] #stHead #mNewChat{order:3}
-html:root[data-device="phone"][data-shell] #stHead .icon-btn{width:40px!important;height:40px!important;border-radius:20px!important}
-html:root[data-device="phone"][data-shell] #stHead .icon-btn svg{width:20px;height:20px}
-/* 第二行：工具条横向滑动 */
-html:root[data-device="phone"][data-shell] #stHead .m-break{order:4;flex:0 0 100%;height:0}
-html:root[data-device="phone"][data-shell] #stHead #stLuxChip{order:5;flex:none}
-html:root[data-device="phone"][data-shell]:not(.lux) #stHead #stLuxChip{display:none!important}
-html:root[data-device="phone"][data-shell] #stHead #stTools{
-  order:6;flex:1 1 0;min-width:0;display:flex!important;gap:6px!important;
-  overflow-x:auto;scrollbar-width:none;margin:0 -10px 0 0;padding-right:10px;
-  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);
+html:root[data-device="phone"][data-shell] .sec-head .sec-cn{
+  max-width:none!important;overflow:visible!important;white-space:normal!important;
+  font-size:21px!important;letter-spacing:.04em!important;line-height:1.25!important;
 }
-html:root[data-device="phone"][data-shell] #stHead #stTools::-webkit-scrollbar{display:none}
-html:root[data-device="phone"][data-shell] #stHead #stTools>*{flex:none!important}
-html:root[data-device="phone"][data-shell] #stHead #btnMore{display:inline-flex!important}
+html:root[data-device="phone"][data-shell] .sec-head .st-eye{
+  order:2;font-size:13.5px!important;color:var(--mut2)!important;margin:0!important;
+}
+html:root[data-device="phone"][data-shell] .sec-head .sec-right{
+  flex:1 1 100%;margin-left:0!important;margin-right:0!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  overflow-x:auto!important;scrollbar-width:none;
+  padding:2px 0;
+}
+html:root[data-device="phone"][data-shell] .sec-head .sec-right::-webkit-scrollbar{display:none}
+html:root[data-device="phone"][data-shell] .sec-head .sec-right>*:not(.tws-action-icon){
+  flex:none!important;height:34px!important;padding:0 13px!important;
+  border-radius:17px!important;font-size:13px!important;white-space:nowrap!important;
+}
+html:root[data-device="phone"][data-shell] .sec-head .sec-right>.tws-action-icon{
+  flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;
+  padding:0!important;font-size:0!important;border-radius:18px!important;
+}
 
-/* ---------- 5. 对话区与输入框 ---------- */
-html:root[data-device="phone"][data-shell] .chat{padding:18px var(--m-pad) 24px!important;gap:22px!important}
-html:root[data-device="phone"][data-shell] .studio-readbar{padding:10px var(--m-pad) 0!important}
-html:root[data-device="phone"][data-shell] .composer{
-  position:relative;
-  display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;
-  width:auto!important;max-width:none!important;
-  margin:0 10px 10px!important;padding:10px 10px 8px 16px!important;
-  border:0!important;border-radius:22px!important;background:var(--card)!important;box-shadow:var(--shadow-lg)!important;
-}
-html:root[data-device="phone"][data-shell].kb-open .composer{margin-bottom:8px!important}
-html:root[data-device="phone"][data-shell] .composer>.chip-row{
-  grid-column:1;grid-row:1;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;
-}
-html:root[data-device="phone"][data-shell] .composer>.chip-row::-webkit-scrollbar{display:none}
-html:root[data-device="phone"][data-shell] .composer>.chip-row>*{flex:none!important}
-html:root[data-device="phone"][data-shell] .composer>#twsBtnTpl{grid-column:2;grid-row:1;height:30px!important;padding:0 12px!important;width:auto!important;margin:0!important}
-html:root[data-device="phone"][data-shell] .composer>.input-wrap{grid-column:1/-1;grid-row:2}
-html:root[data-device="phone"][data-shell] .composer>.studio-input-meta{grid-column:1/-1;grid-row:3}
-/* iOS 输入框小于 16px 会自动放大页面 */
-html:root[data-device="phone"][data-shell] textarea,
-html:root[data-device="phone"][data-shell] input,
-html:root[data-device="phone"][data-shell] select{font-size:16px!important}
-html:root[data-device="phone"][data-shell] .composer .input-wrap{
-  display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:6px 10px!important;
-}
-html:root[data-device="phone"][data-shell] .composer .input-wrap>.field{grid-column:1/-1;min-width:0}
-html:root[data-device="phone"][data-shell] .composer textarea#input{
-  min-height:30px!important;max-height:32vh;height:auto;padding:4px 0!important;width:100%!important;
-}
-html:root[data-device="phone"][data-shell] .composer .input-wrap>.st-tpill{grid-column:1;justify-self:start;margin-left:0}
-html:root[data-device="phone"][data-shell] .composer .send{grid-column:2;width:44px!important;height:44px!important}
-html:root[data-device="phone"][data-shell] .composer>.studio-input-meta>:not(#studioChars){display:none!important}
-html:root[data-device="phone"][data-shell] .composer>.studio-input-meta{position:absolute;right:66px;bottom:23px;pointer-events:none;font-size:12px}
-html:root[data-device="phone"][data-shell] .jump{bottom:calc(var(--m-comp,170px) + 22px)!important;right:16px!important}
-/* 空白对话不显示「回到底部」 */
-html:root[data-device="phone"][data-shell] #chat:has(> .empty) ~ .jump{display:none!important}
-
-/* ---------- 6. 其他视图的通用收窄 ---------- */
-html:root[data-device="phone"][data-shell] .sec-head{padding:14px var(--m-pad) 12px!important;flex-wrap:wrap;gap:10px!important}
-/* 区段标题：标题独占一行，操作按钮放下一行 */
-html:root[data-device="phone"][data-shell] .sec-head .sec-meta{flex:1 1 100%;min-width:0}
-html:root[data-device="phone"][data-shell] .sec-head .sec-right{flex:1 1 100%;flex-wrap:wrap;gap:6px;margin-left:0!important;justify-content:flex-start}
 html:root[data-device="phone"][data-shell] .cfg-body,
 html:root[data-device="phone"][data-shell] .df-body,
 html:root[data-device="phone"][data-shell] .tws-thread-list,
-html:root[data-device="phone"][data-shell] .tws-cards{padding-left:var(--m-pad)!important;padding-right:var(--m-pad)!important}
-html:root[data-device="phone"][data-shell] .tws-tabs{padding-left:var(--m-pad)!important;padding-right:var(--m-pad)!important;overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+html:root[data-device="phone"][data-shell] .tws-cards{
+  padding-left:var(--m-pad)!important;padding-right:var(--m-pad)!important;
+  padding-bottom:calc(var(--m-dock-total) + 48px)!important;
+}
+html:root[data-device="phone"][data-shell] .cfg-sec{
+  border-radius:20px!important;border:1px solid var(--m-hair)!important;
+}
+html:root[data-device="phone"][data-shell] .tws-tabs{
+  padding-left:var(--m-pad)!important;padding-right:var(--m-pad)!important;
+  overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none;
+}
 html:root[data-device="phone"][data-shell] .tws-tabs>*{flex:none}
-
-/* 抽屉撑满宽度 */
-html:root[data-device="phone"][data-shell] .drawer{
-  top:0!important;bottom:0!important;right:0!important;width:100vw!important;max-width:100vw!important;
-  padding-top:var(--m-st);padding-bottom:var(--m-sb);border-radius:0!important;z-index:80!important;
+html:root[data-device="phone"][data-shell] #v-threads .tws-tabs,
+html:root[data-device="phone"][data-shell] #v-lore .tws-tabs{
+  margin:10px var(--m-pad) 4px!important;padding:4px!important;width:auto!important;
+  border-radius:16px!important;align-self:stretch;
 }
 
-/* ---------- 7. 书稿：目录和正文分两屏 ---------- */
+/* 历史抽屉全屏展开 */
+html:root[data-device="phone"][data-shell] .drawer{
+  top:0!important;bottom:0!important;right:0!important;width:100vw!important;max-width:100vw!important;
+  padding-top:var(--m-st);padding-bottom:var(--m-sb);border-radius:0!important;z-index:85!important;
+}
+
+/* ---------- 7. 书稿：目录与沉浸正文两屏 ---------- */
 html:root[data-device="phone"][data-shell] #v-book .tws-book{flex-direction:column!important;position:relative}
 html:root[data-device="phone"][data-shell] #v-book .tws-tree{
   width:auto!important;max-height:none!important;flex:1 1 auto!important;border:0!important;
-  overflow-y:auto!important;padding:4px 6px 24px!important;
+  overflow-y:auto!important;padding:8px 10px calc(var(--m-dock-total) + 26px)!important;
 }
-html:root[data-device="phone"][data-shell] #v-book .tws-ch{min-height:48px;display:flex;align-items:center;padding-left:18px!important;padding-right:14px!important;border-radius:14px}
+html:root[data-device="phone"][data-shell] #v-book .tws-ch{
+  min-height:48px;display:flex;align-items:center;padding-left:16px!important;padding-right:12px!important;border-radius:14px;
+}
 html:root[data-device="phone"][data-shell] #v-book .tws-vol-h{min-height:44px}
 html:root[data-device="phone"][data-shell] #v-book .tws-vol-h button,
 html:root[data-device="phone"][data-shell] #v-book .tws-proj-a button{min-width:36px;min-height:36px}
@@ -252,40 +670,101 @@ html:root[data-device="phone"][data-shell][data-m-book="edit"] #v-book .tws-edit
 html:root[data-device="phone"][data-shell][data-m-book="edit"] #v-book>.sec-head{display:none!important}
 html:root[data-device="phone"][data-shell][data-m-book="edit"] .m-book-back{
   display:inline-flex!important;align-items:center;gap:4px;align-self:flex-start;flex:none;
-  height:40px;margin:8px 0 0 8px;padding:0 14px 0 6px!important;border:0!important;
-  color:var(--ink)!important;font-family:var(--zh)!important;font-size:15px!important;
+  height:36px;margin:10px 0 2px var(--m-pad);padding:0 14px 0 8px!important;
+  border-radius:999px!important;border:1px solid var(--m-hair)!important;
+  background:var(--soft)!important;color:var(--ink)!important;
+  font-family:var(--zh)!important;font-size:14px!important;box-shadow:none!important;
 }
-html:root[data-device="phone"][data-shell] .m-book-back svg{width:22px;height:22px}
+html:root[data-device="phone"][data-shell] .m-book-back svg{width:18px;height:18px}
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-head{padding:4px var(--m-pad) 10px!important}
-html:root[data-device="phone"][data-shell] #v-book .tws-ch-title{font-size:22px!important;padding:6px 0!important;border:0!important;box-shadow:none!important;background:transparent!important;width:100%}
+html:root[data-device="phone"][data-shell] #v-book .tws-ch-title{
+  font-size:21px!important;padding:6px 0!important;border:0!important;box-shadow:none!important;
+  background:transparent!important;width:100%;
+}
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-row{flex-wrap:wrap;row-gap:8px}
 html:root[data-device="phone"][data-shell] #v-book .tws-spacer{flex-basis:100%!important;height:0}
 html:root[data-device="phone"][data-shell] #v-book .tws-content{
-  padding:14px var(--m-pad) 80px!important;border:0!important;box-shadow:none!important;background:transparent!important;
+  padding:14px var(--m-pad) calc(var(--m-dock-total) + 64px)!important;
+  border:0!important;box-shadow:none!important;background:transparent!important;
   font-size:17px!important;line-height:2!important;
 }
 
-@media (prefers-reduced-motion:reduce){
-  html:root[data-device="phone"][data-shell] .m-sheet,
-  html:root[data-device="phone"][data-shell] .m-tabbar,
-  html:root[data-device="phone"][data-shell] .stage,
-  html:root[data-device="phone"][data-shell] .view{transition:none!important}
-}
-
-/* 区段大标题：桌面版给的 max-width 在手机上会把「伏笔与时间线」截断 */
-html:root[data-device="phone"][data-shell] .sec-head .sec-cn{max-width:none!important;overflow:visible!important;white-space:normal!important;font-size:26px!important;letter-spacing:.14em!important}
-
-/* 入戏是全屏舞台，有自己的输入框：收起标签栏，舞台铺到底 */
-html:root[data-device="phone"][data-shell]:has(#pzStage.on) .m-tabbar{transform:translateY(110%);opacity:0;pointer-events:none}
-html:root[data-device="phone"][data-shell]:has(#pzStage.on) .stage{bottom:0}
+/* ---------- 8. 入戏全屏舞台与账号铭牌移动端适配 ---------- */
 html:root[data-device="phone"][data-shell] #pzStage{padding-bottom:var(--m-sb)}
-
-/* 伏笔 / 时间线 切换器：两侧留出页边 */
-html:root[data-device="phone"][data-shell] #v-threads .tws-tabs,
-html:root[data-device="phone"][data-shell] #v-lore .tws-tabs{margin:0 var(--m-pad)!important;padding:4px!important;width:auto!important;border-radius:22px!important;align-self:stretch}
-/* 入戏输入行：文字框独占一行，按钮排到下一行，「说」靠右 */
 html:root[data-device="phone"][data-shell] #pzStage .pz-row{flex-wrap:wrap!important;gap:8px!important}
 html:root[data-device="phone"][data-shell] #pzStage #pzIn{order:-1;flex:1 1 100%!important;width:100%!important;min-height:44px}
 html:root[data-device="phone"][data-shell] #pzStage #pzSend{margin-left:auto!important}
 html:root[data-device="phone"][data-shell] #pzStage .pz-foot{padding-left:var(--m-pad)!important;padding-right:var(--m-pad)!important}
 html:root[data-device="phone"][data-shell] #pzStage .pz-head{padding-top:calc(var(--m-st) + 10px)!important}
+
+/* To Account 铭牌机制移动端精修：安全区关闭键 + 圆角裁切 + 双列自适应 */
+html:root[data-device="phone"][data-shell] .ac-x{
+  top:calc(12px + var(--m-st))!important;right:14px!important;
+}
+html:root[data-device="phone"][data-shell] .ac-stage{
+  padding:calc(68px + var(--m-st)) 20px calc(44px + var(--m-sb))!important;
+}
+html:root[data-device="phone"][data-shell] .ac-nameplate{
+  overflow:hidden!important;
+}
+html:root[data-device="phone"][data-shell] .ac-nameplates-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important;
+}
+html:root[data-device="phone"][data-shell] .ac-nameplate-choice .ac-nameplate{
+  max-width:none!important;width:100%!important;
+}
+@media (max-width:340px){
+  html:root[data-device="phone"][data-shell] .ac-nameplates-grid{
+    grid-template-columns:1fr!important;
+  }
+}
+
+/* ---------- 9. 小屏安卓（320~368px）与折叠屏 / 平板（>=560px）自适应 ---------- */
+@media (max-width:368px){
+  html:root[data-device="phone"][data-shell]{--m-pad:14px;--m-dock-h:56px}
+  html:root[data-device="phone"][data-shell] .m-tabbar{left:10px;right:10px}
+  html:root[data-device="phone"][data-shell] #v-chat .composer{margin-left:10px!important;margin-right:10px!important;padding:10px 8px 8px 12px!important}
+  html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill{padding:0 9px 0 4px!important;font-size:12px!important;gap:5px!important}
+  html:root[data-device="phone"][data-shell] .m-tools-pop{right:10px;padding:12px}
+  html:root[data-device="phone"][data-shell] .m-tool-tile{padding:9px 10px!important;gap:8px!important}
+  html:root[data-device="phone"][data-shell] .m-more-grid>.rail-btn,
+  html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{padding:0 11px!important;font-size:13.5px!important}
+}
+
+@media (min-width:560px){
+  html:root[data-device="phone"][data-shell] .chat,
+  html:root[data-device="phone"][data-shell] .cfg-body,
+  html:root[data-device="phone"][data-shell] .df-body,
+  html:root[data-device="phone"][data-shell] .tws-thread-list,
+  html:root[data-device="phone"][data-shell] .tws-cards,
+  html:root[data-device="phone"][data-shell] #v-book .tws-tree,
+  html:root[data-device="phone"][data-shell] #v-book .tws-content{
+    max-width:720px;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box;
+  }
+  html:root[data-device="phone"][data-shell] #v-chat .composer{
+    max-width:680px!important;margin-left:auto!important;margin-right:auto!important;width:calc(100% - 32px)!important;
+  }
+  html:root[data-device="phone"][data-shell] .m-sheet{
+    max-width:560px;left:50%;right:auto;transform:translate(-50%,105%);
+  }
+  html:root[data-device="phone"][data-shell] .m-sheet.open{
+    transform:translateX(-50%);
+  }
+  html:root[data-device="phone"][data-shell] .st-tp{
+    left:50%!important;right:auto!important;width:380px!important;transform:translate(-50%,14px) scale(.97);
+  }
+  html:root[data-device="phone"][data-shell] .st-tp.open{
+    transform:translateX(-50%);
+  }
+}
+
+/* ---------- 10. 减弱动效兼容 ---------- */
+@media (prefers-reduced-motion:reduce){
+  html:root[data-device="phone"][data-shell] .m-sheet,
+  html:root[data-device="phone"][data-shell] .m-tabbar,
+  html:root[data-device="phone"][data-shell] .m-tabbar button::after,
+  html:root[data-device="phone"][data-shell] .m-tools-pop,
+  html:root[data-device="phone"][data-shell] .m-cmp-tray,
+  html:root[data-device="phone"][data-shell] .stage,
+  html:root[data-device="phone"][data-shell] .view{transition:none!important}
+}

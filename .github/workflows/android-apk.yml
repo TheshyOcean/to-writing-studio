@@ -1,0 +1,102 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile.html"
+      - "mobile.css"
+      - "mobile.js"
+      - "studio.js"
+      - "studio.css"
+      - "js/**"
+      - "tools/android/**"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read app version from studio.js
+        id: ver
+        run: |
+          VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.1}"
+          SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
+          SEMVER="${SEMVER:-4.1.1}"
+          IFS='.' read -r MAJ MIN PAT <<< "$SEMVER"
+          VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
+          SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
+          echo "label=$VERSION_LABEL" >> "$GITHUB_OUTPUT"
+          echo "safe=$SAFE_LABEL" >> "$GITHUB_OUTPUT"
+          echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
+          echo "code=$VCODE" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Prepare web assets and launcher icons
+        run: |
+          chmod +x tools/android/prepare-assets.sh
+          tools/android/prepare-assets.sh
+
+      - name: Prepare release signing keystore
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/release.keystore"
+          if [[ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$KEYSTORE_FILE"
+          else
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "towritingstudio" \
+              -keypass "towritingstudio" \
+              -alias "towritingstudio" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=To Writing Studio, OU=Mobile, O=To Writing Studio, L=Beijing, S=Beijing, C=CN"
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        working-directory: tools/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'towritingstudio' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'towritingstudio' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'towritingstudio' }}
+        run: |
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          fi
+          gradle assembleRelease \
+            -PappVersionName="${{ steps.ver.outputs.semver }}" \
+            -PappVersionCode="${{ steps.ver.outputs.code }}" \
+            --no-daemon
+
+      - name: Rename APK artifact
+        run: |
+          mkdir -p dist
+          OUT_APK="dist/ToWritingStudio-${{ steps.ver.outputs.safe }}-Android.apk"
+          cp tools/android/app/build/outputs/apk/release/app-release.apk "$OUT_APK"
+          ls -lh "$OUT_APK"
+          echo "apk_path=$OUT_APK" >> "$GITHUB_ENV"
+          echo "apk_name=ToWritingStudio-${{ steps.ver.outputs.safe }}-Android.apk" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.apk_name }}
+          path: ${{ env.apk_path }}
+          retention-days: 30

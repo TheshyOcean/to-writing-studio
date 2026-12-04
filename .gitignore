@@ -6,3 +6,9 @@ _nofont.html
 cloudflared.exe
 __pycache__/
 dist/
+.DS_Store
+tools/android/.gradle/
+tools/android/build/
+tools/android/app/build/
+tools/android/app/src/main/assets/
+tools/android/app/src/main/res/mipmap-*/
