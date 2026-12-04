@@ -1,4 +1,4 @@
-# To Writing Studio 写作工作台 · Beta V4.1.0
+# To Writing Studio 写作工作台 · Beta V4.1.1
 
 > **English** · An AI-powered novel-writing workbench that helps people who have never used AI write a whole book with it.
 > Purely static — no Node, no server, no build step. Open `index.html` (or the [live demo](https://theshyocean.github.io/to-writing-studio/)) and start writing.
@@ -25,6 +25,10 @@
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.1.1 · 2026-12-04**
+
+将温度滑块与快捷档位收束到安全写作区间（0.0 ~ 1.2），API 请求层按模型自动封顶（Claude / 智谱 GLM 封顶 1.0），并自动迁移本地已保存的超高温度；修复从温度胶囊调节温度后刷新未持久化的同步问题。
 
 **Beta V4.1.0 · 2026-11-28**
 
