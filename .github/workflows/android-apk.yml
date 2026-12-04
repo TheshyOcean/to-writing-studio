@@ -114,8 +114,10 @@ jobs:
           cp tools/android/app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
           cp "$VERSIONED_APK" "$LATEST_APK"
 
-          # Pack lightweight hot-update web bundle (~1.5 MB, excluding unchanged 56 MB fonts/)
-          (cd tools/android/app/src/main/assets && zip -r -9 "$GITHUB_WORKSPACE/$WEB_ZIP" . -x "fonts/*")
+          # Pack ultra-lightweight mobile hot-update bundle (~400 KB, excluding unchanged heavy static assets already bundled in APK)
+          (cd tools/android/app/src/main/assets && zip -r -9 "$GITHUB_WORKSPACE/$WEB_ZIP" . \
+            -x "fonts/*" "vendor/*" "bg/*" "logo/*" "desktop.html" "boot-art-desktop.js" \
+               "icon-512.png" "icon-192.png" "apple-touch-icon.png")
 
           APK_SHA256="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
           WEB_SHA256="$(sha256sum "$WEB_ZIP" | awk '{print $1}')"
@@ -189,6 +191,8 @@ jobs:
               --prerelease \
               --target "$GITHUB_SHA"
           fi
+          # Pre-warm Railway Singapore mirror cache immediately after publishing
+          curl -fsSL --max-time 20 "https://to-update-mirror-production.up.railway.app/android/update.json?fresh=1" >/dev/null 2>&1 || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

@@ -143,7 +143,12 @@ class AppUpdater(
         return false
     }
 
-    private fun openFollowedConnection(rawUrl: String, connectMs: Int = 10_000, readMs: Int = 20_000): HttpURLConnection {
+    private fun openFollowedConnection(
+        rawUrl: String,
+        connectMs: Int = 15_000,
+        readMs: Int = 30_000,
+        rangeStart: Long = 0L
+    ): HttpURLConnection {
         var current = rawUrl
         var redirects = 0
         while (redirects < 6) {
@@ -153,6 +158,9 @@ class AppUpdater(
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", "ToWritingStudio-Android/${BuildConfig.VERSION_NAME}")
                 setRequestProperty("Cache-Control", "no-cache")
+                if (rangeStart > 0L) {
+                    setRequestProperty("Range", "bytes=$rangeStart-")
+                }
             }
             val code = conn.responseCode
             if (code in listOf(301, 302, 303, 307, 308)) {
@@ -169,22 +177,33 @@ class AppUpdater(
     }
 
     private fun fetchManifestWithFallback(): UpdateInfo? {
-        val urls = listOf(BuildConfig.UPDATE_FEED_URL, BuildConfig.FALLBACK_UPDATE_FEED_URL)
-            .filter { it.isNotBlank() }
-            .distinct()
-        for (url in urls) {
+        val primary = BuildConfig.UPDATE_FEED_URL
+        val fallback = BuildConfig.FALLBACK_UPDATE_FEED_URL
+        // Try primary Railway Singapore mirror twice before falling back to GitHub
+        val attempts = buildList {
+            if (primary.isNotBlank()) {
+                add(primary)
+                add(primary)
+            }
+            if (fallback.isNotBlank() && fallback != primary) {
+                add(fallback)
+            }
+        }
+        for ((idx, url) in attempts.withIndex()) {
             try {
                 val parsed = fetchManifest(url)
                 if (parsed != null) return parsed
             } catch (_: Exception) {
-                // Try next mirror
+                if (idx == 0) {
+                    try { Thread.sleep(600L) } catch (_: InterruptedException) {}
+                }
             }
         }
         return null
     }
 
     private fun fetchManifest(url: String): UpdateInfo? {
-        val conn = openFollowedConnection(url, connectMs = 8_000, readMs = 12_000)
+        val conn = openFollowedConnection(url, connectMs = 15_000, readMs = 20_000)
         try {
             if (conn.responseCode !in 200..299) return null
             val raw = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -213,7 +232,11 @@ class AppUpdater(
     private fun showUpdateDialog(info: UpdateInfo) {
         val fullApk = needsFullApk(info)
         val sizeHint = if (!fullApk && info.webSize > 0) {
-            String.format(" · 轻量热更 %.1f MB", info.webSize / (1024.0 * 1024.0))
+            if (info.webSize < 1024L * 1024L) {
+                String.format(" · 轻量热更 %.0f KB", info.webSize / 1024.0)
+            } else {
+                String.format(" · 轻量热更 %.1f MB", info.webSize / (1024.0 * 1024.0))
+            }
         } else if (!fullApk) {
             " · 轻量热更"
         } else {
@@ -238,74 +261,155 @@ class AppUpdater(
             .show()
     }
 
+    private fun sha256OfFile(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        BufferedInputStream(FileInputStream(file), 64 * 1024).use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun parseContentRangeTotal(header: String?): Long {
+        if (header.isNullOrBlank()) return -1L
+        val slash = header.lastIndexOf('/')
+        if (slash < 0) return -1L
+        return header.substring(slash + 1).trim().toLongOrNull() ?: -1L
+    }
+
     private fun downloadWithFallback(
         urls: List<String>,
         expectedSha256: String,
         targetFile: File,
         cancelled: AtomicBoolean,
-        onProgress: (downloaded: Long, total: Long) -> Unit
+        onProgress: (downloaded: Long, total: Long, speedBps: Long, retrying: Boolean) -> Unit
     ) {
         val tempFile = File(targetFile.parentFile, "${targetFile.name}.part")
         var lastError: Exception? = null
+        val maxRetriesPerMirror = 4
 
         for (url in urls.filter { it.isNotBlank() }.distinct()) {
-            var conn: HttpURLConnection? = null
-            try {
-                tempFile.delete()
-                conn = openFollowedConnection(url, connectMs = 10_000, readMs = 25_000)
-                if (conn.responseCode !in 200..299) {
-                    throw IllegalStateException("HTTP ${conn.responseCode}")
+            tempFile.delete()
+            var knownTotal = -1L
+
+            for (attempt in 1..maxRetriesPerMirror) {
+                if (cancelled.get()) {
+                    tempFile.delete()
+                    return
                 }
-                val total = conn.contentLengthLong
-                val digest = MessageDigest.getInstance("SHA-256")
-                var downloaded = 0L
-                var lastUiAt = 0L
+                var conn: HttpURLConnection? = null
+                try {
+                    val existingBytes = if (tempFile.exists()) tempFile.length() else 0L
+                    conn = openFollowedConnection(
+                        rawUrl = url,
+                        connectMs = 15_000,
+                        readMs = 45_000,
+                        rangeStart = existingBytes
+                    )
+                    val code = conn.responseCode
+                    val resuming = existingBytes > 0L && code == 206
+                    if (code !in 200..299) {
+                        if (code == 416 && knownTotal > 0L && existingBytes >= knownTotal) {
+                            // Already fully downloaded on disk
+                        } else {
+                            if (code == 416) tempFile.delete()
+                            throw IllegalStateException("HTTP $code")
+                        }
+                    } else {
+                        val total = if (resuming) {
+                            val crTotal = parseContentRangeTotal(conn.getHeaderField("Content-Range"))
+                            if (crTotal > 0L) crTotal
+                            else if (conn.contentLengthLong > 0L) existingBytes + conn.contentLengthLong
+                            else knownTotal
+                        } else {
+                            if (existingBytes > 0L) tempFile.delete()
+                            conn.contentLengthLong
+                        }
+                        if (total > 0L) knownTotal = total
 
-                conn.inputStream.use { input ->
-                    FileOutputStream(tempFile).use { output ->
-                        val buf = ByteArray(16 * 1024)
-                        while (true) {
-                            if (cancelled.get()) {
-                                tempFile.delete()
-                                return
-                            }
-                            val n = input.read(buf)
-                            if (n <= 0) break
-                            output.write(buf, 0, n)
-                            digest.update(buf, 0, n)
-                            downloaded += n
+                        var downloaded = if (resuming) existingBytes else 0L
+                        var lastUiAt = 0L
+                        var speedWindowAt = System.currentTimeMillis()
+                        var speedWindowBytes = downloaded
+                        var currentSpeedBps = 0L
 
-                            val now = System.currentTimeMillis()
-                            if (now - lastUiAt >= 120L || (total > 0 && downloaded >= total)) {
-                                lastUiAt = now
-                                onProgress(downloaded, total)
+                        conn.inputStream.use { input ->
+                            FileOutputStream(tempFile, resuming).use { output ->
+                                val buf = ByteArray(64 * 1024)
+                                while (true) {
+                                    if (cancelled.get()) {
+                                        tempFile.delete()
+                                        return
+                                    }
+                                    val n = input.read(buf)
+                                    if (n <= 0) break
+                                    output.write(buf, 0, n)
+                                    downloaded += n
+
+                                    val now = System.currentTimeMillis()
+                                    val dt = now - speedWindowAt
+                                    if (dt >= 500L) {
+                                        currentSpeedBps = ((downloaded - speedWindowBytes) * 1000L) / dt
+                                        speedWindowAt = now
+                                        speedWindowBytes = downloaded
+                                    }
+                                    if (now - lastUiAt >= 140L || (total > 0L && downloaded >= total)) {
+                                        lastUiAt = now
+                                        onProgress(downloaded, total, currentSpeedBps, false)
+                                    }
+                                }
+                                output.flush()
                             }
                         }
-                        output.flush()
+
+                        if (knownTotal > 0L && downloaded < knownTotal) {
+                            throw IllegalStateException("连接中断，已收到 $downloaded/$knownTotal")
+                        }
                     }
-                }
 
-                val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
-                if (expectedSha256.isNotBlank() && actualSha != expectedSha256) {
-                    tempFile.delete()
-                    throw IllegalStateException("文件校验失败")
-                }
+                    val actualSha = sha256OfFile(tempFile)
+                    if (expectedSha256.isNotBlank() && actualSha != expectedSha256) {
+                        tempFile.delete()
+                        throw IllegalStateException("文件校验失败")
+                    }
 
-                if (targetFile.exists()) targetFile.delete()
-                if (!tempFile.renameTo(targetFile)) {
-                    tempFile.copyTo(targetFile, overwrite = true)
-                    tempFile.delete()
+                    if (targetFile.exists()) targetFile.delete()
+                    if (!tempFile.renameTo(targetFile)) {
+                        tempFile.copyTo(targetFile, overwrite = true)
+                        tempFile.delete()
+                    }
+                    return
+                } catch (e: Exception) {
+                    lastError = e
+                    if (cancelled.get()) {
+                        tempFile.delete()
+                        return
+                    }
+                    val curSize = if (tempFile.exists()) tempFile.length() else 0L
+                    if (attempt < maxRetriesPerMirror) {
+                        onProgress(curSize, knownTotal, 0L, true)
+                        try { Thread.sleep(900L * attempt) } catch (_: InterruptedException) {}
+                    }
+                } finally {
+                    conn?.disconnect()
                 }
-                return
-            } catch (e: Exception) {
-                tempFile.delete()
-                lastError = e
-                if (cancelled.get()) return
-            } finally {
-                conn?.disconnect()
             }
+            tempFile.delete()
         }
         throw lastError ?: IllegalStateException("下载失败")
+    }
+
+    private fun formatSpeed(bps: Long): String {
+        if (bps <= 0L) return ""
+        return if (bps >= 1024L * 1024L) {
+            String.format(" · %.2f MB/s", bps / (1024.0 * 1024.0))
+        } else {
+            String.format(" · %.0f KB/s", bps / 1024.0)
+        }
     }
 
     private fun createProgressDialog(title: String, cancelled: AtomicBoolean): Triple<AlertDialog, TextView, ProgressBar> {
@@ -364,17 +468,20 @@ class AppUpdater(
                     expectedSha256 = info.webSha256,
                     targetFile = zipFile,
                     cancelled = cancelled
-                ) { downloaded, total ->
+                ) { downloaded, total, speedBps, retrying ->
                     val mb = downloaded / (1024.0 * 1024.0)
                     val pct = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else -1
+                    val spd = formatSpeed(speedBps)
                     activity.runOnUiThread {
-                        if (pct >= 0) {
+                        if (retrying) {
+                            statusText.text = String.format("网络波动，正在断点续传（已下 %.2f MB）…", mb)
+                        } else if (pct >= 0) {
                             val totalMb = total / (1024.0 * 1024.0)
                             progressBar.isIndeterminate = false
                             progressBar.progress = pct
-                            statusText.text = String.format("已下载 %.2f / %.2f MB（%d%%）", mb, totalMb, pct)
+                            statusText.text = String.format("已下载 %.2f / %.2f MB（%d%%）%s", mb, totalMb, pct, spd)
                         } else {
-                            statusText.text = String.format("已下载 %.2f MB…", mb)
+                            statusText.text = String.format("已下载 %.2f MB%s…", mb, spd)
                         }
                     }
                 }
@@ -483,17 +590,20 @@ class AppUpdater(
                     expectedSha256 = info.sha256,
                     targetFile = targetFile,
                     cancelled = cancelled
-                ) { downloaded, total ->
+                ) { downloaded, total, speedBps, retrying ->
                     val mb = downloaded / (1024.0 * 1024.0)
                     val pct = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else -1
+                    val spd = formatSpeed(speedBps)
                     activity.runOnUiThread {
-                        if (pct >= 0) {
+                        if (retrying) {
+                            statusText.text = String.format("网络波动，正在断点续传（已下 %.1f MB）…", mb)
+                        } else if (pct >= 0) {
                             val totalMb = total / (1024.0 * 1024.0)
                             progressBar.isIndeterminate = false
                             progressBar.progress = pct
-                            statusText.text = String.format("已下载 %.1f / %.1f MB（%d%%）", mb, totalMb, pct)
+                            statusText.text = String.format("已下载 %.1f / %.1f MB（%d%%）%s", mb, totalMb, pct, spd)
                         } else {
-                            statusText.text = String.format("已下载 %.1f MB…", mb)
+                            statusText.text = String.format("已下载 %.1f MB%s…", mb, spd)
                         }
                     }
                 }
