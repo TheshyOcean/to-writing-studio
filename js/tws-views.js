@@ -1804,12 +1804,13 @@
   /* ============================================================
      温度选择器（输入区右下角，GPT 式弹层）
      ============================================================ */
+  var MAX_TEMP = (window.TWSApi && window.TWSApi.MAX_TEMPERATURE) || 1.2;
   var TEMP_LEVELS = [
-    { max: 0.3, name: '严谨', emoji: '\uD83D\uDE10', desc: '用词保守，紧扣设定与前文，几乎不自由发挥。适合润色、改错、定稿前收口。' },
-    { max: 0.7, name: '稳妥', emoji: '\uD83D\uDE42', desc: '在合理范围内变化，优先保证情节连贯。日常续写最安全的选择。' },
-    { max: 1.1, name: '均衡', emoji: '\uD83D\uDE0C', desc: '措辞与思路都有一定新鲜感，多数场景的默认值。' },
-    { max: 1.5, name: '放飞', emoji: '\uD83D\uDE0F', desc: '用词跳跃，容易冒出意外的好句子，但也更容易跑偏。' },
-    { max: 2.0, name: '狂野', emoji: '\uD83D\uDE0E', desc: '高度随机，适合头脑风暴找灵感，不建议直接定稿。' }
+    { max: 0.25, name: '严谨', emoji: '\uD83D\uDE10', desc: '用词保守，紧扣设定与前文，几乎不自由发挥。适合润色、改错、定稿前收口。' },
+    { max: 0.55, name: '稳妥', emoji: '\uD83D\uDE42', desc: '在合理范围内变化，优先保证情节连贯。日常续写最安全的选择。' },
+    { max: 0.85, name: '均衡', emoji: '\uD83D\uDE0C', desc: '措辞与思路都有一定新鲜感，多数场景的默认值。' },
+    { max: 1.05, name: '放飞', emoji: '\uD83D\uDE0F', desc: '用词更有跳跃感，容易冒出意外的好句子，适合场景展开与描写。' },
+    { max: 1.21, name: '狂野', emoji: '\uD83D\uDE0E', desc: '高发散度，适合头脑风暴找灵感；已控制在安全上限内，避免高温乱语。' }
   ];
 
   function tempLevel(v) {
@@ -1818,14 +1819,15 @@
   }
   function curTemp() {
     var S = window.__ENDF__ && window.__ENDF__.S;
-    var v = S && typeof S.temperature === 'number' ? S.temperature : 0.8;
-    return Math.max(0, Math.min(2, v));
+    var v = S && typeof S.temperature === 'number' && isFinite(S.temperature) ? S.temperature : 0.8;
+    return Math.max(0, Math.min(MAX_TEMP, v));
   }
   function applyTemp(v) {
-    v = Math.round(v * 10) / 10;
+    v = Math.max(0, Math.min(MAX_TEMP, Math.round(v * 10) / 10));
     try {
       var api = window.__ENDF__;
       api.S.temperature = v;
+      window.TWSApi && window.TWSApi.storeTemperature && window.TWSApi.storeTemperature(v);
       api.save && api.save();
     } catch (e) {}
     var tr = document.getElementById('tempRange'), tv = document.getElementById('tempVal');
@@ -1898,7 +1900,7 @@
         '<b id="tpName">均衡</b><em id="tpVal">0.8</em></div>' +
         '<div class="tws-pill">' +
           '<div class="tws-pill-fill" id="tpFill">' + particles() + '</div>' +
-          '<input type="range" id="tpRange" min="0" max="2" step="0.1" value="' + curTemp() + '">' +
+          '<input type="range" id="tpRange" min="0" max="' + MAX_TEMP + '" step="0.1" value="' + curTemp() + '">' +
         '</div>' +
         '<div class="tws-temp-ticks">' +
           TEMP_LEVELS.map(function (l, i) {
@@ -1972,7 +1974,7 @@
           }
           lastLv = lv;
         }
-        var pct = v / 2 * 100;
+        var pct = v / MAX_TEMP * 100;
         /* 填充宽度每帧都要变，这是唯一的高频写 */
         fill.style.width = Math.max(6, pct) + '%';
       }

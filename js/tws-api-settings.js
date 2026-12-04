@@ -304,9 +304,11 @@ window.TWSApiSettings=function({app,$,$$,on,esc,toast,renderChatHead,overlayShee
 
   var temp=$('tempRange'), tempValue=$('tempVal'), stream=$('btnStream');
   function paintParameters(){
-    temp.value=String(S.temperature);
+    var safe=API.clampTemperature(S.temperature);
+    temp.value=String(safe);
     tempValue.textContent=Number(temp.value).toFixed(1);
     stream.textContent=S.stream===false?'OFF':'ON';
+    if(window.TWS&&window.TWS.refreshTempBtn) window.TWS.refreshTempBtn();
   }
   temp.addEventListener('input',function(){ tempValue.textContent=Number(temp.value).toFixed(1); });
   temp.addEventListener('change',function(){

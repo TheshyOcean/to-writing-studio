@@ -185,3 +185,44 @@ test('a pending draft blocks both GET and POST instead of falling back to the ol
   assert.equal(api.diagnosticTarget({ baseUrl: 'https://gateway.example/v1?secret=fixture' }, 'models'),
     'https://gateway.example/v1/models');
 });
+
+test('temperatures are clamped to safe bounds per model and migrated from legacy high values', async () => {
+  const requests = [];
+  const values = new Map();
+  const localStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, value); }
+  };
+  const api = loadApi(async (url, init) => {
+    requests.push(JSON.parse(init.body));
+    return new Response('{}');
+  }, { localStorage });
+
+  const cases = [
+    ['https://api.deepseek.com/v1', 'deepseek-chat', 2.0, 1.2],
+    ['https://api.openai.com/v1', 'gpt-4o', 1.8, 1.2],
+    ['https://openrouter.ai/api/v1', 'anthropic/claude-sonnet-4', 1.2, 1.0],
+    ['https://gateway.example/v1', 'claude-3-5-sonnet', 2.0, 1.0],
+    ['https://open.bigmodel.cn/api/paas/v4', 'glm-4.7-flash', 1.2, 1.0],
+    ['https://api.openai.com/v1', 'gpt-4o-mini', 0.85, 0.85],
+    ['https://api.openai.com/v1', 'gpt-4o-mini', -0.4, 0],
+    ['https://api.openai.com/v1', 'gpt-4o-mini', Number.NaN, 0.8]
+  ];
+  for (const [baseUrl, model, input] of cases) {
+    await api.post({ baseUrl, apiKey: 'fixture' }, { model, messages, temperature: input, stream: false });
+  }
+  requests.forEach((body, i) => {
+    assert.equal(body.temperature, cases[i][3], cases[i][1] + ' @ ' + cases[i][2]);
+  });
+
+  const legacy = { baseUrl: 'https://api.deepseek.com/v1', provider: 'DeepSeek', model: 'deepseek-chat', temperature: 2.0 };
+  assert.equal(api.migrate(legacy), true);
+  assert.equal(legacy.temperature, 1.2);
+
+  api.storeConnection({ apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', temperature: 0.8 });
+  assert.equal(api.storeTemperature(1.1), true);
+  assert.equal(api.readConnection().temperature, 1.1);
+  assert.equal(api.readConnection().apiKey, 'fixture');
+  assert.equal(api.storeTemperature(2.0), true);
+  assert.equal(api.readConnection().temperature, 1.2);
+});

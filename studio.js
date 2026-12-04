@@ -483,13 +483,14 @@ function refreshMargin(st){
 /* ============================================================
    温度胶囊
    ============================================================ */
+var MAX_T=(window.TWSApi&&window.TWSApi.MAX_TEMPERATURE)||1.2;
 var LV=[
- {max:.3,name:'严谨',lat:'Severitas',hold:3600,d:'用词保守，紧扣设定与前文，几乎不自由发挥。适合润色、改错、定稿前收口。',w:[['z','天地玄黄，宇宙洪荒'],['l','In principio erat Verbum'],['z','关关雎鸠，在河之洲'],['l','Arma virumque cano']]},
- {max:.7,name:'稳妥',lat:'Prudentia',hold:3200,d:'在合理范围内变化，优先保证情节连贯。日常续写最安全的选择。',w:[['z','路漫漫其修远兮'],['l','In nova fert animus mutatas dicere formas'],['z','蒹葭苍苍，白露为霜'],['g','Ἄνδρα μοι ἔννεπε, Μοῦσα']]},
- {max:1.1,name:'均衡',lat:'Aequitas',hold:2800,d:'措辞与思路都有一定新鲜感，多数场景的默认值。',w:[['z','夸父与日逐走'],['l','Audentes fortuna iuvat'],['z','精卫衔微木，将以填沧海'],['g','Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος']]},
- {max:1.5,name:'放飞',lat:'Libertas',hold:2400,d:'用词跳跃，容易冒出意外的好句子，但也更容易跑偏。',w:[['z','北冥有鱼，其名为鲲'],['l','Sic itur ad astra'],['z','抟扶摇而上者九万里'],['l','Per aspera ad astra']]},
- {max:2.01,name:'狂野',lat:'Furor',hold:2000,d:'高度随机，适合头脑风暴找灵感，不建议直接定稿。',w:[['z','刑天舞干戚，猛志固常在'],['l','Flectere si nequeo superos, Acheronta movebo'],['z','羿上射十日而下杀猰貐'],['g','Πάντα ῥεῖ']]}];
-function curTemp(){ var v=typeof S.temperature==='number'?S.temperature:0.8; return Math.max(0,Math.min(2,v)); }
+ {max:.25,name:'严谨',lat:'Severitas',hold:3600,d:'用词保守，紧扣设定与前文，几乎不自由发挥。适合润色、改错、定稿前收口。',w:[['z','天地玄黄，宇宙洪荒'],['l','In principio erat Verbum'],['z','关关雎鸠，在河之洲'],['l','Arma virumque cano']]},
+ {max:.55,name:'稳妥',lat:'Prudentia',hold:3200,d:'在合理范围内变化，优先保证情节连贯。日常续写最安全的选择。',w:[['z','路漫漫其修远兮'],['l','In nova fert animus mutatas dicere formas'],['z','蒹葭苍苍，白露为霜'],['g','Ἄνδρα μοι ἔννεπε, Μοῦσα']]},
+ {max:.85,name:'均衡',lat:'Aequitas',hold:2800,d:'措辞与思路都有一定新鲜感，多数场景的默认值。',w:[['z','夸父与日逐走'],['l','Audentes fortuna iuvat'],['z','精卫衔微木，将以填沧海'],['g','Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος']]},
+ {max:1.05,name:'放飞',lat:'Libertas',hold:2400,d:'用词更有跳跃感，容易冒出意外的好句子，适合场景展开与描写。',w:[['z','北冥有鱼，其名为鲲'],['l','Sic itur ad astra'],['z','抟扶摇而上者九万里'],['l','Per aspera ad astra']]},
+ {max:1.21,name:'狂野',lat:'Furor',hold:2000,d:'高发散度，适合头脑风暴找灵感；已控制在安全上限内，避免高温乱语。',w:[['z','刑天舞干戚，猛志固常在'],['l','Flectere si nequeo superos, Acheronta movebo'],['z','羿上射十日而下杀猰貐'],['g','Πάντα ῥεῖ']]}];
+function curTemp(){ var v=typeof S.temperature==='number'&&isFinite(S.temperature)?S.temperature:0.8; return Math.max(0,Math.min(MAX_T,v)); }
 function lvOf(v){ for(var i=0;i<LV.length;i++) if(v<=LV[i].max) return i; return 4; }
 var tp,cap,fill,ln,txt,thumb,range,descEl,pill;
 var cur=-1,idx=0,timer=null,pct=40,PADL=16,PADR=48,scrollAnim=null,descT=null;
@@ -509,8 +510,8 @@ function buildTemp(){
     '<div class="st-cap" id="stCap"><div class="st-mhint"><span class="s" aria-hidden="true">✦</span>创新性大幅提升<span class="lat">Ingenium</span></div>'+
       '<div class="clip"><div class="fill" id="stFill"><div class="ln" id="stLn" aria-hidden="true"><div class="txt" id="stTxt"></div></div></div><div class="sheen"></div></div>'+
       '<div class="thumb" id="stThumb"></div><label for="stRange" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">温度</label>'+
-      '<input type="range" id="stRange" min="0" max="2" step="0.1"></div>'+
-    '<div class="st-ticks" id="stTicks">'+LV.map(function(l,i){ return '<button type="button" data-v="'+[0.2,0.5,0.8,1.3,2][i]+'"><small>'+['I','II','III','IV','V'][i]+'</small><span>'+l.name+'</span></button>'; }).join('')+'</div>'+
+      '<input type="range" id="stRange" min="0" max="'+MAX_T+'" step="0.1"></div>'+
+    '<div class="st-ticks" id="stTicks">'+LV.map(function(l,i){ return '<button type="button" data-v="'+[0.2,0.5,0.8,1.0,1.2][i]+'"><small>'+['I','II','III','IV','V'][i]+'</small><span>'+l.name+'</span></button>'; }).join('')+'</div>'+
     '<div class="st-desc" id="stDesc"></div>'+
     '<div class="st-tfoot"><span class="lat">Scribere est vivere</span><button type="button" id="stTReset">恢复默认 0.8</button></div>';
   document.body.appendChild(tp);
@@ -525,10 +526,16 @@ function buildTemp(){
   window.addEventListener('resize',function(){ if(tp.classList.contains('open')) placeTp(); });
   $('stBulb').addEventListener('click',function(){ setLux(!lux,this); });
   var tr=$('tempRange'); if(tr) tr.addEventListener('change',paintPill);
+  if(window.TWS){
+    var prevRefresh=window.TWS.refreshTempBtn;
+    window.TWS.refreshTempBtn=function(){ if(prevRefresh) prevRefresh(); paintPill(); };
+  }
   paintPill();
 }
 function applyTemp(v){
-  v=Math.round(v*10)/10; S.temperature=v; try{ api.save&&api.save(); }catch(e){}
+  v=Math.max(0,Math.min(MAX_T,Math.round(v*10)/10)); S.temperature=v;
+  try{ window.TWSApi&&window.TWSApi.storeTemperature&&window.TWSApi.storeTemperature(v); }catch(e){}
+  try{ api.save&&api.save(); }catch(e){}
   var tr=$('tempRange'),tv=$('tempVal'); if(tr) tr.value=String(v); if(tv) tv.textContent=v.toFixed(1);
   paintPill();
 }
@@ -571,7 +578,7 @@ function show(){
 function fadeNext(){ txt.classList.add('out'); timer=setTimeout(function(){ idx++; show(); },560); }
 function setDesc(d,now){ clearTimeout(descT); if(now){ descEl.textContent=d; descEl.style.opacity=1; return; } descEl.style.opacity=0; descT=setTimeout(function(){ descEl.textContent=d; descEl.style.opacity=1; },260); }
 function paintT(){
-  var v=+range.value,i=lvOf(v),max=v>=2; pct=Math.max(v/2*100,14);
+  var v=+range.value,i=lvOf(v),max=v>=MAX_T; pct=Math.max(v/MAX_T*100,14);
   tp.classList.toggle('max',max);
   fill.style.width=pct+'%'; thumb.style.left='calc('+pct+'% - 38px)';
   $('stTVal').textContent=v.toFixed(1);

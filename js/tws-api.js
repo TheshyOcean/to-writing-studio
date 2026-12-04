@@ -3,6 +3,7 @@
   'use strict';
 
   var storageKey = 'tws_api_connection_v1';
+  var MAX_TEMPERATURE = 1.2;
   var fields = { apiKey: 'string', baseUrl: 'string', provider: 'string', model: 'string',
     modelList: 'array', temperature: 'number', maxTokens: 'number', stream: 'boolean' };
   var kimiModels = ['kimi-k3.1-pro', 'kimi-k3', 'kimi-k3.1-pro-highspeed'];
@@ -86,11 +87,38 @@
   function fixedTemperature(s, model) {
     return keepsReasoning(s, model) || (isMoonshot(s) && /^kimi-k2\.(?:5|6|7-code(?:-highspeed)?)$/.test(model));
   }
+  function maxTemperature(s, model) {
+    var name = String(model || '').trim();
+    if ((s && presetFor(s.baseUrl) === '智谱 GLM') || /(?:^|\/)(?:claude|glm)(?:[-._]|$)/i.test(name)) {
+      return 1.0;
+    }
+    return MAX_TEMPERATURE;
+  }
+  function clampTemperature(value, s, model) {
+    var limit = (s || model) ? maxTemperature(s || {}, model) : MAX_TEMPERATURE;
+    var n = typeof value === 'number' && isFinite(value) ? value : 0.8;
+    if (n < 0) return 0;
+    if (n > limit) return limit;
+    return n;
+  }
+  function storeTemperature(value) {
+    var conn = readConnection();
+    if (!conn) return true;
+    conn.temperature = clampTemperature(value);
+    return storeConnection(conn);
+  }
 
   function migrate(s) {
     var provider = presetFor(s.baseUrl) || '自定义';
     var changed = s.provider !== provider;
     s.provider = provider;
+    if (typeof s.temperature === 'number') {
+      var safeTemp = clampTemperature(s.temperature);
+      if (safeTemp !== s.temperature) {
+        s.temperature = safeTemp;
+        changed = true;
+      }
+    }
     if (isMoonshot(s) && /^(?:kimi-k2-0905-preview|moonshot-v1-32k)$/.test(s.model)) {
       s.model = kimiModels[0];
       s.modelList = [];
@@ -138,6 +166,7 @@
       result.thinking = { type: 'disabled' };
     }
     if (fixedTemperature(s, result.model)) delete result.temperature;
+    else if (result.temperature !== undefined) result.temperature = clampTemperature(result.temperature, s, result.model);
     if (keepsReasoning(s, result.model)) {
       /* K3 系列使用固定采样参数，小请求也需要给推理留空间。 */
       result.reasoning_effort = result.reasoning_effort || 'low';
@@ -258,6 +287,8 @@
   window.TWSApi = {
     presets: presets, presetFor: presetFor, label: label, normalizeBase: normalizeBase, displayBase: displayBase,
     isDeepSeek: isDeepSeek, keepsReasoning: keepsReasoning, fixedTemperature: fixedTemperature,
+    MAX_TEMPERATURE: MAX_TEMPERATURE, maxTemperature: maxTemperature, clampTemperature: clampTemperature,
+    storeTemperature: storeTemperature,
     migrate: migrate, parseCredential: parseCredential, diagnosticTarget: diagnosticTarget, docsForBase: docsForBase,
     storageKey: storageKey, snapshot: snapshot, readConnection: readConnection, storeConnection: storeConnection,
     post: post, models: function (s) { return request(s, 'models'); }, readChat: readChat, explain: explain

@@ -1966,7 +1966,7 @@ html.kb-open .chat{padding-bottom:2px;}
                 <span class="row-ttl">温度 / Temperature <b id="tempVal" style="color:var(--ac)">0.8</b></span>
                 <span class="row-sub"><span id="tempHint">越高越发散 · 写作建议 0.7 ~ 1.0</span></span>
               </span>
-              <input id="tempRange" type="range" min="0" max="1.5" step="0.1" style="width:110px;accent-color:var(--ac)">
+              <input id="tempRange" type="range" min="0" max="1.2" step="0.1" style="width:110px;accent-color:var(--ac)">
             </div>
             <div class="row" style="margin-top:8px">
               <span class="ico" style="--c:var(--i4)" data-ico="stream">流</span>
@@ -2170,8 +2170,8 @@ html.kb-open .chat{padding-bottom:2px;}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="js/tws-writing.js?v=4.0.0&amp;rev=reply-validation"></script>
-<script src="js/tws-api.js?v=4.0.0&amp;rev=reply-validation"></script>
-<script src="js/tws-api-settings.js?v=3.8.14"></script>
+<script src="js/tws-api.js?v=4.0.0&amp;rev=temp-guard"></script>
+<script src="js/tws-api-settings.js?v=3.8.14&amp;rev=temp-guard"></script>
 <script src="js/tws-chat-scroll.js?rev=chat-follow"></script>
 <script>
 (function(){
@@ -2917,7 +2917,7 @@ function simReply(conv,last){
 
 function writingRequest(messages){
   var body={model:S.model,messages:messages,stream:S.stream!==false,
-            temperature:(typeof S.temperature==='number'?S.temperature:0.8)};
+            temperature:API.clampTemperature(S.temperature,S,S.model)};
   if(S.maxTokens>0) body.max_tokens=S.maxTokens;
   if(window.TWSLux) window.TWSLux.patch(body);
   return body;
@@ -3405,7 +3405,8 @@ function renderStatusbar(){
   var temp=$('tempRange'), hint=$('tempHint');
   if(temp&&hint){
     temp.disabled=API.fixedTemperature(S,S.model);
-    hint.textContent=temp.disabled?'当前 Kimi 模型使用固定温度':'越高越发散 · 写作建议 0.7 ~ 1.0';
+    var cap=API.maxTemperature(S,S.model);
+    hint.textContent=temp.disabled?'当前 Kimi 模型使用固定温度':(cap<API.MAX_TEMPERATURE?'越高越发散 · 当前模型最高 '+cap.toFixed(1)+'，超出将自动限制':'越高越发散 · 写作建议 0.7 ~ 1.0（最高 1.2）');
   }
   var provHint=$('provHint');
   if(provHint) provHint.textContent=S.provider==='智谱 GLM'?'智谱的模型列表与生成跨域支持不同。生成受阻时可填写兼容网关。':'切换会同时更换接口地址与候选模型';
@@ -4072,7 +4073,7 @@ window.TWSApiSettings({
 <script src="terminal-redesign.js?v=3.5.3"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
-<script src="js/tws-views.js?v=4.0.0&amp;rev=reply-validation"></script>
+<script src="js/tws-views.js?v=4.0.0&amp;rev=temp-guard"></script>
 <script src="js/tws-define.js?v=3.8.12&amp;rev=characters-documents"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
 <script src="js/tws-entrance.js?v=3.8.8&amp;art=feature-entrance"></script>
@@ -4092,6 +4093,6 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=4.1.0&amp;ui=welcome&amp;art=studio&amp;rev=chapter-continuity"></script>
+<script src="studio.js?v=4.1.0&amp;ui=welcome&amp;art=studio&amp;rev=temp-guard"></script>
 </body>
 </html>
