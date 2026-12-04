@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>To 写作工作台更新（macOS · Apple 芯片）</title>
+    <link>https://theshyocean.github.io/to-writing-studio/</link>
+    <description>To 写作工作台的 macOS 更新通道</description>
+    <language>zh-CN</language>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: KIRII3SrB96wUVRIpbnMFzaeL4FQPJCT+D3DmilNj9C4/xBayw4zn6I2jEtbFW4JSw0hSqx6WThCVTwls5LqDg==
+length: 650
+-->
