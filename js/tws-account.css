@@ -117,6 +117,25 @@
 .ac-meta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--mut,#7a7495);letter-spacing:.06em}
 .ac-meta i{width:3px;height:3px;border-radius:50%;background:var(--mut2,#a7a2bb)}
 .ac-badge{color:#a87f36;font-family:var(--disp,serif);font-style:italic;letter-spacing:.12em}
+.ac-nameplate{
+  position:relative;isolation:isolate;display:grid;align-items:center;min-height:76px;
+  width:min(440px,100%);aspect-ratio:1000/297;box-sizing:border-box;margin:0 auto;
+  padding:12px 7% 14px 29%;border-radius:clamp(10px,3vw,22px);background:#21122d;
+  text-align:left;box-shadow:0 20px 38px -25px #170d25a6;
+}
+.ac-nameplate-art{
+  position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;
+  object-fit:fill;pointer-events:none;
+}
+.ac-nameplate-title{min-width:0}
+.ac-nameplate .ac-nick{
+  margin:0;color:#fbf3ff;font-size:clamp(18px,5.4vw,30px);line-height:1.22;
+  letter-spacing:.09em;word-break:normal;overflow-wrap:anywhere;
+}
+.ac-nameplate-role{
+  display:block;margin-top:5px;color:#e4cbad;font-size:clamp(11px,2.8vw,13px);
+  line-height:1.4;font-weight:500;letter-spacing:.19em;
+}
 .ac-stage.welcome .ac-ava.xl{animation:acPop .9s var(--ez) both}
 @keyframes acPop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.04)}to{transform:none;opacity:1}}
 

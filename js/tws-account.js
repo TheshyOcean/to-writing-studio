@@ -284,16 +284,31 @@
   }
 
   /* ---------------- 用户页 ---------------- */
+  function profileIdentity(u) {
+    // 账号 ID 在各账号服务器内独立，专属名牌只属于正式服务上的这个账号。
+    var nameplate = u.official === true && u.id === 2 &&
+      server() === 'https://to-account-production.up.railway.app';
+    var name = u.nick || u.name || '';
+    var heading = '<h1 class="ac-nick">' + esc(name) + '</h1>';
+    if (nameplate) {
+      var title = name.replace(/\s*[（(]\s*creator\s*[）)]\s*$/i, '').trim() || name;
+      heading = '<div class="ac-nameplate">' +
+        '<img class="ac-nameplate-art" src="logo/creator-nameplate.webp" alt="" width="1000" height="297">' +
+        '<div class="ac-nameplate-title"><h1 class="ac-nick">' + esc(title) + '</h1>' +
+        '<span class="ac-nameplate-role">官方创作者</span></div></div>';
+    }
+    return heading + '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' +
+      (u.created ? '<i></i><span>' + joined(u.created) + '</span>' : '') +
+      (u.official === true && !nameplate ? '<i></i><span class="ac-badge">✦ 官方创作者</span>' : '') +
+      (u.admin ? '<i></i><span class="ac-badge">管理员</span>' : '') + '</p>';
+  }
   function viewUser(welcome) {
     var u = user() || {};
     var st = stage(
       '<div class="ac-col ac-user">' +
         '<div class="ac-hero">' +
           '<button type="button" class="ac-ava-btn" aria-label="更换头像">' + avatarHtml(u, 'xl') + '<i>更换</i></button>' +
-          '<h1 class="ac-nick">' + esc(u.nick || u.name || '') + '</h1>' +
-          '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' + (u.created ? '<i></i><span>' + joined(u.created) + '</span>' : '') +
-            (u.official === true ? '<i></i><span class="ac-badge">✦ 官方创作者</span>' : '') +
-            (u.admin ? '<i></i><span class="ac-badge">管理员</span>' : '') + '</p>' +
+          '<div class="ac-identity">' + profileIdentity(u) + '</div>' +
         '</div>' +
         '<section class="ac-sec" data-s="profile"><h2>资料<em>Persona</em></h2>' +
           '<div class="ac-row">' + field('acNick', '昵称', 'text', { value: u.nick && u.nick !== u.name ? u.nick : '', max: 20 }) + '<button type="button" class="ac-link" data-a="nick">保存</button></div>' +
@@ -319,10 +334,10 @@
     /* 打开时先刷新一下自己的资料（顺便验证还在登录） */
     authed('/v1/me').then(function (me) {
       patch({ user: Object.assign({}, user(), me) });
-      if (layer && st.isConnected && !welcome) {
+      if (layer && st.isConnected) {
         var u2 = user();
-        st.querySelector('.ac-nick').textContent = u2.nick || u2.name;
-        st.querySelector('.ac-ava-btn').innerHTML = avatarHtml(u2, 'xl') + '<i>更换</i>';
+        st.querySelector('.ac-identity').innerHTML = profileIdentity(u2);
+        if (!welcome) st.querySelector('.ac-ava-btn').innerHTML = avatarHtml(u2, 'xl') + '<i>更换</i>';
       }
     }, function (e) { if (e.status === 401 && layer) viewSign(); });
     loadDevices(st); if (u.admin) loadInvites(st);
@@ -344,7 +359,8 @@
         var v = $('acNick').value.trim();
         authed('/v1/me', { method: 'PATCH', body: { nick: v } }).then(function (me) {
           patch({ user: Object.assign({}, user(), me) });
-          st.querySelector('.ac-nick').textContent = me.nick || me.name; paintEntry(); say(msg, '昵称已保存', true);
+          st.querySelector('.ac-identity').innerHTML = profileIdentity(user());
+          paintEntry(); say(msg, '昵称已保存', true);
         }, function (err) { say(msg, err.message); });
         return;
       }
