@@ -1,17 +1,31 @@
-# To Writing Studio 写作工作台 · Beta V4.1.3
+<p align="center">
+  <img src="docs/github-cover.webp" alt="日式双色插画，雨夜窗边有人在橙色台灯下写稿" width="100%">
+</p>
 
-> **English** · An AI-powered novel-writing workbench that helps people who have never used AI write a whole book with it.
-> Purely static — no Node, no server, no build step. Open `index.html` (or the [live demo](https://theshyocean.github.io/to-writing-studio/)) and start writing.
-> Bring your own API key (e.g. DeepSeek); it stays in your browser's localStorage and is never uploaded.
->
-> **Features:** projects → volumes → chapters · AI chat per chapter with "adopt into chapter" · character / world-setting library · relationship & plot graphs · foreshadowing and timeline tracking · consistency checks · version history · export to .docx / .txt · daily word goals.
->
-> This is my first project — feedback, issues and pull requests are very welcome! The UI is currently in Chinese.
+<h1 align="center">To Writing Studio</h1>
 
-**纯静态版本** —— 不需要 Node、不需要服务器。双击 `index.html` 就能用。
+<p align="center"><strong>To 写作工作台</strong> · 从第一句，到整本书。</p>
 
-> 与 `beta2.0.04` 的区别：移除账号系统与协作室（入口保留，点击提示"暂未上线"），
-> 新增八项写作功能。数据全部存在浏览器本地（localStorage）。
+<p align="center">
+  <a href="https://theshyocean.github.io/to-writing-studio/"><strong>在线体验</strong></a> ·
+  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.5-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
+  <a href="https://github.com/TheshyOcean/to-writing-studio/releases">发布记录</a>
+</p>
+
+To 写作是为小说和长篇创作做的 AI 工作台。把书稿、人物设定、伏笔和时间线放在同一个项目里。需要时让 AI 梳理情节、接续上一章或改写对话，生成的正文由你预览、选段，再决定是否入稿。
+
+## 从哪里开始
+
+| 我想做什么 | 从这里开始 |
+|---|---|
+| 写第一段 | 打开网页版，新建作品，直接在「书稿」里写 |
+| 续写或改稿 | 在「系统配置」接入自己的模型，再进入「创作对话」 |
+| 接着写旧稿 | 在「书稿 → 导入文档」预览并导入 DOCX、带文字层的 PDF、TXT 或 Markdown |
+| 换设备继续写 | 登录 To Account，在「系统配置 → 账号云备份」保存或恢复书稿与模型设置 |
+
+书稿默认保存在本机。登录后可以主动开启账号云备份，文字模型的 API 密钥可以另设口令加密备份。Mac 内测版支持在软件内检查更新。
+
+> **English** · An AI-assisted novel-writing workbench with chapter editing, character and world notes, timelines, and author-reviewed AI drafts. The interface is in Chinese. [Open the web app](https://theshyocean.github.io/to-writing-studio/).
 
 ---
 
@@ -25,6 +39,14 @@
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.1.5 · 2026-12-04（Mac）**
+
+新增账号云备份，支持保存书稿、设定和模型设置，并保留冲突版本。文字模型的 API 密钥支持独立口令加密备份。 [查看发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.5-beta)
+
+**Beta V4.1.4 · 2026-12-04（Mac）**
+
+新增「系统配置 → 版本与更新」。
 
 **Beta V4.1.3 · 2026-12-04**
 
@@ -185,8 +207,7 @@ To Account 开放邀请码内测，注册页支持完整粘贴邀请码。写作
 - 首次打开会引导你建一部作品
 - 「书稿 → 导入文档」支持 DOCX、PDF、TXT 和 Markdown，可以先预览，再新建作品或追加到当前作品。PDF 请从网页地址打开工作台导入，扫描件需先做文字识别。
 
-> ⚠️ 数据存在**浏览器本地**。换浏览器、换电脑、清理浏览器数据都会丢失。
-> 请定期到「系统配置 → 全书备份」存一份备份文件（换设备时用它恢复），或用「导出」把书稿存成 .docx / .txt。
+> 本机作品可通过「系统配置 → 全书备份」导出文件，也可以登录 To Account 后开启「账号云备份」。换设备时，从云端或本地备份恢复。
 
 ---
 
@@ -304,12 +325,12 @@ chromium.launch({ channel: 'msedge' })   // 独立调试端口，不会被转发
 
 ## 已知限制
 
-- To Account 需要另行运行兼容服务；本版不包含可部署的账号后端或云端书稿同步
+- To Account 当前采用邀请码内测。账号云备份须主动开启。
 - 问书采用关键词候选检索，可能漏掉相关片段；逐字引用校验不能保证模型的推断正确
 - 协作室入口保留但未实现（点击提示"暂未上线敬请期待"）
 - 正文用 `textarea`，不支持富文本
 - 一致性检查的语义部分需要 API Key；无 Key 时只跑本地规则（名字、章节顺序）
-- 数据不会自动跨设备同步（纯本地）；换设备靠「全书备份」手动搬
+- 换设备可从账号备份或本地备份恢复。
 - 移动端技能标签条的右缘渐隐未实现
 
 * * *
