@@ -591,6 +591,23 @@ html:root[data-device="phone"][data-shell] .m-sheet .st-colophon{
   border-top:1px solid var(--m-hair)!important;
   display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;
 }
+html:root[data-device="phone"][data-shell] .m-update-card{
+  width:100%!important;height:52px!important;padding:0 16px!important;margin:0!important;
+  border-radius:16px!important;background:var(--card)!important;
+  border:1px solid var(--m-ac-border)!important;box-shadow:none!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  color:var(--fg)!important;font-size:14px!important;font-weight:500!important;
+}
+html:root[data-device="phone"][data-shell] .m-update-card .m-uc-l{
+  display:inline-flex;align-items:center;gap:10px;color:var(--fg);
+}
+html:root[data-device="phone"][data-shell] .m-update-card .m-uc-l svg{
+  width:18px;height:18px;color:var(--ink);flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-update-card .m-uc-r{
+  font-size:12px;color:var(--ink);background:var(--soft);
+  border:1px solid var(--m-ac-border);border-radius:999px;padding:3px 10px;
+}
 html:root[data-device="phone"][data-shell] .m-update-btn{
   margin-left:auto;height:30px!important;padding:0 12px!important;border-radius:999px!important;
   background:var(--soft)!important;color:var(--ink)!important;

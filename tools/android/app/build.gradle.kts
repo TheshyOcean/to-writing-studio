@@ -3,12 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val appVersionName = (findProperty("appVersionName") as String?) ?: "4.1.3"
-val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 40103
+val appVersionName = (findProperty("appVersionName") as String?) ?: "4.1.4"
+val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 40104
 val appVersionLabel = (findProperty("appVersionLabel") as String?) ?: "Beta V$appVersionName"
 val appCommit = (findProperty("appCommit") as String?) ?: "local"
 val appBuildTime = (findProperty("appBuildTime") as String?)?.toLongOrNull() ?: 0L
-val nativeVersion = 2
+val nativeVersion = 3
 val updateFeedUrl = (findProperty("updateFeedUrl") as String?)
     ?: "https://to-update-mirror-production.up.railway.app/android/update.json"
 val fallbackUpdateFeedUrl = (findProperty("fallbackUpdateFeedUrl") as String?)

@@ -385,7 +385,7 @@ class MainActivity : AppCompatActivity() {
                         finish()
                     } else {
                         lastBackAt = now
-                        Toast.makeText(this@MainActivity, "再按一次退出 To写作工作台", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, "再按一次退出 To Writing Studio", Toast.LENGTH_SHORT).show()
                     }
                 }
             }

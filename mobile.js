@@ -10,6 +10,7 @@
   'use strict';
   var root = document.documentElement;
   if (root.dataset.device !== 'phone') return;
+  var MOBILE_VERSION = 'Beta V4.1.4';
   var $ = function (id) { return document.getElementById(id); };
 
   var ICON = {
@@ -23,6 +24,7 @@
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
     chapter: '<path d="M4.5 5.5h5.5a2 2 0 0 1 2 2v11.5a1.5 1.5 0 0 0-1.5-1.5h-6zM19.5 5.5H14a2 2 0 0 0-2 2v11.5a1.5 1.5 0 0 1 1.5-1.5h6z"/>',
     spark: '<path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
+    update: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/>',
     prompt: '<path d="M5 7h14M5 12h10M5 17h7"/>',
     tpl: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/>',
@@ -141,6 +143,63 @@
       body.appendChild(rail);
     }
 
+    function getMobileVerLabel() {
+      var label = MOBILE_VERSION;
+      try {
+        if (window.TWSAndroid && window.TWSAndroid.appVersion) {
+          var nv = String(window.TWSAndroid.appVersion() || '').trim();
+          if (nv) label = nv;
+        }
+      } catch (_) {}
+      return label;
+    }
+
+    function triggerMobileUpdateCheck() {
+      if (window.TWSAndroid && window.TWSAndroid.checkUpdate) {
+        try { window.TWSAndroid.checkUpdate(); } catch (_) {}
+        return;
+      }
+      var mirrorUrl = 'https://to-update-mirror-production.up.railway.app/android/update.json';
+      var apkFallback = 'https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk';
+      var tip = $('mUpdateCardMeta');
+      if (tip) tip.textContent = '正在检查…';
+      fetch(mirrorUrl, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (info) {
+          var remoteLabel = (info && info.versionLabel) || '最新版本';
+          var dl = (info && info.apkUrl) || apkFallback;
+          if (tip) tip.textContent = getMobileVerLabel();
+          if (remoteLabel !== getMobileVerLabel()) {
+            if (confirm('发现新版本：' + remoteLabel + '\n\n点击「确定」通过新加坡加速节点下载最新安卓安装包。')) {
+              window.open(dl, '_blank', 'noopener');
+            }
+          } else {
+            alert('当前已是最新版本（' + getMobileVerLabel() + '）');
+          }
+        })
+        .catch(function () {
+          if (tip) tip.textContent = getMobileVerLabel();
+          if (confirm('暂时无法获取版本信息，是否直接前往新加坡节点下载最新安装包？')) {
+            window.open(apkFallback, '_blank', 'noopener');
+          }
+        });
+    }
+
+    if (!$('mUpdateCard')) {
+      var updCard = document.createElement('button');
+      updCard.type = 'button';
+      updCard.id = 'mUpdateCard';
+      updCard.className = 'm-update-card';
+      updCard.innerHTML =
+        '<span class="m-uc-l">' + svg('update') + '<span>检查更新</span></span>' +
+        '<span class="m-uc-r" id="mUpdateCardMeta">' + getMobileVerLabel() + '</span>';
+      updCard.addEventListener('click', function (e) {
+        e.stopPropagation();
+        triggerMobileUpdateCheck();
+      });
+      body.appendChild(updCard);
+    }
+
     var margin = $('stMargin');
     if (margin) {
       var h = document.createElement('div');
@@ -153,8 +212,10 @@
     var col = rail && rail.querySelector('.st-colophon');
     if (col) {
       var ver = col.querySelector('.ver');
-      if (ver && !/手机版/.test(ver.textContent)) ver.textContent += ' · 手机版';
-      if (window.TWSAndroid && window.TWSAndroid.checkUpdate && !$('mUpdateBtn')) {
+      if (ver) {
+        ver.textContent = getMobileVerLabel() + ' · 手机版';
+      }
+      if (!$('mUpdateBtn')) {
         var updBtn = document.createElement('button');
         updBtn.type = 'button';
         updBtn.id = 'mUpdateBtn';
@@ -162,7 +223,7 @@
         updBtn.textContent = '检查更新';
         updBtn.addEventListener('click', function (e) {
           e.stopPropagation();
-          try { window.TWSAndroid.checkUpdate(); } catch (_) {}
+          triggerMobileUpdateCheck();
         });
         col.appendChild(updBtn);
       }

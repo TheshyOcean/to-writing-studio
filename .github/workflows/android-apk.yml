@@ -29,10 +29,13 @@ jobs:
       - name: Read app version and build metadata
         id: ver
         run: |
-          VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
-          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.3}"
+          VERSION_LABEL="$(sed -nE "s/^[[:space:]]*var MOBILE_VERSION[[:space:]]*=[[:space:]]*'([^']+)';/\1/p" mobile.js | head -n 1)"
+          if [[ -z "$VERSION_LABEL" ]]; then
+            VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
+          fi
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.4}"
           SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
-          SEMVER="${SEMVER:-4.1.3}"
+          SEMVER="${SEMVER:-4.1.4}"
           IFS='.' read -r MAJ MIN PAT <<< "$SEMVER"
           VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
           SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
@@ -143,7 +146,7 @@ jobs:
               "versionName": os.environ["VER_SEMVER"],
               "versionLabel": os.environ["VER_LABEL"],
               "versionCode": int(os.environ["VER_CODE"]),
-              "nativeVersion": 2,
+              "nativeVersion": 3,
               "commit": os.environ["VER_COMMIT"],
               "buildTime": int(os.environ["VER_BUILD_TIME"]),
               "webUrl": web_url,
@@ -170,7 +173,7 @@ jobs:
           VER_COMMIT: ${{ steps.ver.outputs.commit }}
           VER_SAFE: ${{ steps.ver.outputs.safe }}
         run: |
-          TITLE="Android 客户端 · ${VER_LABEL} (${VER_COMMIT})"
+          TITLE="To Writing Studio Android ${VER_LABEL} (${VER_COMMIT})"
           NOTES="$(python3 -c 'import json; print(json.load(open("dist/android-update.json"))["notes"])')"
           if gh release view android-latest >/dev/null 2>&1; then
             gh release edit android-latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
