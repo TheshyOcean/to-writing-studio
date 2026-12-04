@@ -8,7 +8,10 @@ val appVersionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() 
 val appVersionLabel = (findProperty("appVersionLabel") as String?) ?: "Beta V$appVersionName"
 val appCommit = (findProperty("appCommit") as String?) ?: "local"
 val appBuildTime = (findProperty("appBuildTime") as String?)?.toLongOrNull() ?: 0L
+val nativeVersion = 2
 val updateFeedUrl = (findProperty("updateFeedUrl") as String?)
+    ?: "https://to-update-mirror-production.up.railway.app/android/update.json"
+val fallbackUpdateFeedUrl = (findProperty("fallbackUpdateFeedUrl") as String?)
     ?: "https://github.com/TheshyOcean/to-writing-studio/releases/download/android-latest/android-update.json"
 
 android {
@@ -22,10 +25,12 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
 
+        buildConfigField("int", "NATIVE_VERSION", "$nativeVersion")
         buildConfigField("String", "VERSION_LABEL", "\"$appVersionLabel\"")
         buildConfigField("String", "GIT_COMMIT", "\"$appCommit\"")
         buildConfigField("long", "BUILD_TIME", "${appBuildTime}L")
         buildConfigField("String", "UPDATE_FEED_URL", "\"$updateFeedUrl\"")
+        buildConfigField("String", "FALLBACK_UPDATE_FEED_URL", "\"$fallbackUpdateFeedUrl\"")
     }
 
     buildFeatures {

@@ -97,7 +97,7 @@ jobs:
             -PappBuildTime="${{ steps.ver.outputs.build_time }}" \
             --no-daemon
 
-      - name: Package APK and update manifest
+      - name: Package APK, lightweight web-core.zip, and update manifest
         env:
           VER_LABEL: ${{ steps.ver.outputs.label }}
           VER_SAFE: ${{ steps.ver.outputs.safe }}
@@ -110,15 +110,23 @@ jobs:
           mkdir -p dist
           VERSIONED_APK="dist/ToWritingStudio-${VER_SAFE}-Android.apk"
           LATEST_APK="dist/ToWritingStudio-Android-latest.apk"
+          WEB_ZIP="dist/web-core.zip"
           cp tools/android/app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
           cp "$VERSIONED_APK" "$LATEST_APK"
-          SHA256="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
-          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/android-latest/ToWritingStudio-Android-latest.apk"
 
-          python3 - "$SHA256" "$APK_URL" <<'PY'
+          # Pack lightweight hot-update web bundle (~1.5 MB, excluding unchanged 56 MB fonts/)
+          (cd tools/android/app/src/main/assets && zip -r -9 "$GITHUB_WORKSPACE/$WEB_ZIP" . -x "fonts/*")
+
+          APK_SHA256="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
+          WEB_SHA256="$(sha256sum "$WEB_ZIP" | awk '{print $1}')"
+          WEB_SIZE="$(stat -c%s "$WEB_ZIP")"
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/android-latest/ToWritingStudio-Android-latest.apk"
+          WEB_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/android-latest/web-core.zip"
+
+          python3 - "$APK_SHA256" "$APK_URL" "$WEB_SHA256" "$WEB_URL" "$WEB_SIZE" <<'PY'
           import datetime, json, os, re, sys
 
-          sha256, apk_url = sys.argv[1], sys.argv[2]
+          apk_sha, apk_url, web_sha, web_url, web_size = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
           notes = ""
           if os.path.isfile("README.md"):
               with open("README.md", "r", encoding="utf-8") as f:
@@ -133,10 +141,14 @@ jobs:
               "versionName": os.environ["VER_SEMVER"],
               "versionLabel": os.environ["VER_LABEL"],
               "versionCode": int(os.environ["VER_CODE"]),
+              "nativeVersion": 2,
               "commit": os.environ["VER_COMMIT"],
               "buildTime": int(os.environ["VER_BUILD_TIME"]),
+              "webUrl": web_url,
+              "webSha256": web_sha,
+              "webSize": web_size,
               "apkUrl": apk_url,
-              "sha256": sha256,
+              "sha256": apk_sha,
               "notes": notes,
               "publishedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
           }
@@ -161,12 +173,14 @@ jobs:
           if gh release view android-latest >/dev/null 2>&1; then
             gh release edit android-latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
             gh release upload android-latest \
+              "dist/web-core.zip" \
               "dist/ToWritingStudio-Android-latest.apk" \
               "dist/ToWritingStudio-${VER_SAFE}-Android.apk" \
               "dist/android-update.json" \
               --clobber
           else
             gh release create android-latest \
+              "dist/web-core.zip" \
               "dist/ToWritingStudio-Android-latest.apk" \
               "dist/ToWritingStudio-${VER_SAFE}-Android.apk" \
               "dist/android-update.json" \

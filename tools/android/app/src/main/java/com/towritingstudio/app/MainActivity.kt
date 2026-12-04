@@ -33,7 +33,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
@@ -97,11 +102,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val bundledHandler = WebViewAssetLoader.AssetsPathHandler(this)
+        val hotOverlayHandler = HotUpdatePathHandler(File(filesDir, "web-update"), bundledHandler)
+
         assetLoader = WebViewAssetLoader.Builder()
             .setDomain(APP_HOST)
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/", hotOverlayHandler)
             .build()
-        updater = AppUpdater(this)
+
+        updater = AppUpdater(this) {
+            webView.clearCache(true)
+            webView.loadUrl(ENTRY_URL)
+        }
 
         container = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#141317"))
@@ -207,7 +219,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     fileChooserLauncher.launch(intent)
                     true
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     this@MainActivity.filePathCallback = null
                     Toast.makeText(this@MainActivity, "无法打开文件选择器", Toast.LENGTH_SHORT).show()
                     false
@@ -411,7 +423,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun appVersion(): String {
-            return BuildConfig.VERSION_LABEL
+            return updater.currentVersionLabel()
         }
 
         @JavascriptInterface
@@ -425,6 +437,63 @@ class MainActivity : AppCompatActivity() {
                 controller.isAppearanceLightStatusBars = light
                 controller.isAppearanceLightNavigationBars = light
             }
+        }
+
+        @JavascriptInterface
+        fun requestAccount(callbackId: String, urlStr: String, method: String, headersJson: String, body: String?) {
+            Thread {
+                val res = JSONObject()
+                var conn: HttpURLConnection? = null
+                try {
+                    val parsed = URL(urlStr)
+                    if (parsed.protocol != "https" && parsed.protocol != "http") {
+                        throw IllegalArgumentException("Unsupported scheme")
+                    }
+                    val connection = (parsed.openConnection() as HttpURLConnection).apply {
+                        requestMethod = method.uppercase()
+                        connectTimeout = 10_000
+                        readTimeout = 15_000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "ToWritingStudio-Android/${BuildConfig.VERSION_NAME}")
+                        setRequestProperty("Cache-Control", "no-store")
+                    }
+                    conn = connection
+                    val hdrs = try { JSONObject(headersJson) } catch (_: Exception) { JSONObject() }
+                    val keys = hdrs.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        if (!k.equals("Origin", ignoreCase = true)) {
+                            connection.setRequestProperty(k, hdrs.optString(k, ""))
+                        }
+                    }
+                    if (body != null && method.uppercase() !in listOf("GET", "HEAD")) {
+                        connection.doOutput = true
+                        connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    }
+                    val code = connection.responseCode
+                    val stream = if (code in 200..299) connection.inputStream else (connection.errorStream ?: connection.inputStream)
+                    val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                    res.put("ok", code in 200..299)
+                    res.put("status", code)
+                    res.put("body", text)
+                } catch (e: Exception) {
+                    res.put("ok", false)
+                    res.put("status", 0)
+                    res.put("network", true)
+                    res.put("timeout", e is java.net.SocketTimeoutException)
+                    res.put("error", e.message ?: "network")
+                } finally {
+                    conn?.disconnect()
+                }
+                val payload = JSONObject.quote(res.toString())
+                val idQuoted = JSONObject.quote(callbackId)
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.__twsNativeAccountResolve && window.__twsNativeAccountResolve($idQuoted, $payload);",
+                        null
+                    )
+                }
+            }.start()
         }
 
         @JavascriptInterface
@@ -448,6 +517,52 @@ class MainActivity : AppCompatActivity() {
                     pendingExportBytes = null
                     Toast.makeText(this@MainActivity, "无法打开保存面板", Toast.LENGTH_SHORT).show()
                 }
+            }
+        }
+    }
+
+    private class HotUpdatePathHandler(
+        private val overlayDir: File,
+        private val fallback: WebViewAssetLoader.PathHandler
+    ) : WebViewAssetLoader.PathHandler {
+
+        override fun handle(path: String): WebResourceResponse? {
+            if (overlayDir.isDirectory) {
+                val clean = path.trimStart('/')
+                if (clean.isNotEmpty()) {
+                    try {
+                        val candidate = File(overlayDir, clean)
+                        val rootCanonical = overlayDir.canonicalPath + File.separator
+                        if (candidate.canonicalPath.startsWith(rootCanonical) && candidate.isFile) {
+                            val mime = guessMime(candidate.name)
+                            val encoding = if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg")) "utf-8" else null
+                            return WebResourceResponse(mime, encoding, FileInputStream(candidate))
+                        }
+                    } catch (_: Exception) {
+                        // Fall through to bundled APK assets
+                    }
+                }
+            }
+            return fallback.handle(path)
+        }
+
+        private fun guessMime(name: String): String {
+            return when (name.substringAfterLast('.', "").lowercase()) {
+                "html", "htm" -> "text/html"
+                "js", "mjs" -> "application/javascript"
+                "css" -> "text/css"
+                "json" -> "application/json"
+                "webmanifest" -> "application/manifest+json"
+                "svg" -> "image/svg+xml"
+                "png" -> "image/png"
+                "jpg", "jpeg" -> "image/jpeg"
+                "webp" -> "image/webp"
+                "ico" -> "image/x-icon"
+                "woff2" -> "font/woff2"
+                "woff" -> "font/woff"
+                "gz" -> "application/gzip"
+                "txt" -> "text/plain"
+                else -> "application/octet-stream"
             }
         }
     }

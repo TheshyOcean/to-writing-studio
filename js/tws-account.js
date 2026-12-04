@@ -36,6 +36,13 @@
     if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
     try { var u = new URL(s); return u.origin + u.pathname.replace(/\/+$/, ''); } catch (e) { return ''; }
   }
+  var nativePending = {}, nativeSeq = 0;
+  window.__twsNativeAccountResolve = function (id, rawJson) {
+    var fn = nativePending[id];
+    if (!fn) return;
+    delete nativePending[id];
+    try { fn(JSON.parse(rawJson)); } catch (e) { fn({ ok: false, status: 0, network: true }); }
+  };
   function raw(path, opt) {
     opt = opt || {};
     var base = opt.base || server();
@@ -43,9 +50,35 @@
     var headers = {};
     if (opt.body !== undefined) headers['Content-Type'] = 'application/json';
     if (opt.token) headers.Authorization = 'Bearer ' + opt.token;
+    var method = opt.method || (opt.body !== undefined ? 'POST' : 'GET');
+    var payload = opt.body !== undefined ? JSON.stringify(opt.body) : null;
+    if (window.TWSAndroid && window.TWSAndroid.requestAccount) {
+      return new Promise(function (resolve, reject) {
+        var id = 'ac_' + (++nativeSeq);
+        nativePending[id] = function (res) {
+          if (res.network) {
+            var err = new Error(res.timeout ? '服务器太久没回应' : '连不上服务器，检查地址和网络');
+            err.network = true; reject(err); return;
+          }
+          var j = {};
+          try { j = JSON.parse(res.body || '{}'); } catch (e) {}
+          if (!res.ok) {
+            var e2 = new Error(j.error || ('请求失败（' + res.status + '）'));
+            e2.status = res.status; e2.code = j.code; reject(e2); return;
+          }
+          resolve(j);
+        };
+        try {
+          window.TWSAndroid.requestAccount(id, base + path, method, JSON.stringify(headers), payload);
+        } catch (e) {
+          delete nativePending[id];
+          var err2 = new Error('连不上服务器，检查地址和网络'); err2.network = true; reject(err2);
+        }
+      });
+    }
     return fetch(base + path, {
-      method: opt.method || (opt.body !== undefined ? 'POST' : 'GET'), headers: headers, cache: 'no-store',
-      body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined,
+      method: method, headers: headers, cache: 'no-store',
+      body: payload !== null ? payload : undefined,
       signal: AbortSignal.timeout ? AbortSignal.timeout(opt.timeout || 12000) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
