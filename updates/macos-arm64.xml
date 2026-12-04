@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>To 写作工作台的 macOS 更新通道</description>
     <language>zh-CN</language>
     <item>
+      <title>Beta V4.1.5</title>
+      <link>https://github.com/theshyocean/to-writing-studio/releases/tag/v4.1.5-beta</link>
+      <description>新增账号云备份、冲突版本保护及可选的 API 密钥加密备份。支持启动时检查新版本。</description>
+      <sparkle:version>4.1.5</sparkle:version>
+      <sparkle:shortVersionString>4.1.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/theshyocean/to-writing-studio/releases/download/v4.1.5-beta/ToWritingStudio-Beta-V4.1.5-macOS-arm64.dmg" sparkle:edSignature="jsgu+Mxce/5EsHTUHtaKBG3jmhp5jMVJHmxhTvZzTItteVKBZ3wJf38NL3IECthIohGD4MovWuCXQ7zJGu4iAw==" length="68299609" type="application/octet-stream"></enclosure>
+    </item>
+    <item>
       <title>Beta V4.1.4</title>
       <link>https://github.com/theshyocean/to-writing-studio/releases/tag/v4.1.4-beta</link>
       <description>左侧系统配置新增「版本与更新」，支持查看当前版本、检查更新和查看发布说明。</description>
@@ -26,6 +35,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: XTLdanq+7CSZXfW4A3Lykvf6IavR6q4vd8LtegRhDSXU2HcxQfGwUHrIe6cSjjpkPN5LVmGXOoPqzhD9W2R9Ag==
-length: 2263
+edSignature: q4K7bnuSKJ8P5x3+a0dqokPSYM4YFo+S/7Tw0WSC/4K3is2lykKryg1MmaVHib4x1ZnxqRznzukaHqcDtGwkBg==
+length: 3067
 -->
