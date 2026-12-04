@@ -289,15 +289,11 @@
     var nameplate = u.official === true && u.id === 2 &&
       server() === 'https://to-account-production.up.railway.app';
     var name = u.nick || u.name || '';
-    var heading = '<h1 class="ac-nick">' + esc(name) + '</h1>';
-    if (nameplate) {
-      var title = name.replace(/\s*[（(]\s*creator\s*[）)]\s*$/i, '').trim() || name;
-      heading = '<div class="ac-nameplate">' +
-        '<img class="ac-nameplate-art" src="logo/creator-nameplate.webp" alt="" width="1000" height="297">' +
-        '<div class="ac-nameplate-title"><h1 class="ac-nick">' + esc(title) + '</h1>' +
-        '<span class="ac-nameplate-role">官方创作者</span></div></div>';
-    }
-    return heading + '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' +
+    var badge = nameplate ? '<div class="ac-nameplate">' +
+      '<img class="ac-nameplate-art" src="logo/creator-nameplate-glass.webp" alt="" width="720" height="145">' +
+      '<span class="ac-nameplate-title">官方制作组</span><span class="ac-nameplate-latin" lang="la">Officina</span></div>' : '';
+    return '<h1 class="ac-nick">' + esc(name) + '</h1>' + badge +
+      '<p class="ac-meta"><span>@' + esc(u.name || '') + '</span>' +
       (u.created ? '<i></i><span>' + joined(u.created) + '</span>' : '') +
       (u.official === true && !nameplate ? '<i></i><span class="ac-badge">✦ 官方创作者</span>' : '') +
       (u.admin ? '<i></i><span class="ac-badge">管理员</span>' : '') + '</p>';
