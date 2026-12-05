@@ -1,0 +1,25 @@
+name: 功能建议 / Feature Request
+description: 提出新功能想法、界面优化或写作工作流建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 适用范围
+      options:
+        - 通用（全平台）
+        - 手机端 / Android
+        - 桌面端 / macOS
+        - 视觉与排版
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的想法是什么？
+      placeholder: 描述你希望新增的功能或想解决的写作痛点
+    validations:
+      required: true
+  - type: textarea
+    id: mockup
+    attributes:
+      label: 参考案例或补充说明（可选）

@@ -571,8 +571,17 @@ html:root[data-device="phone"][data-shell] .m-sheet .st-foot{
 /* 今日创作数据卡：横滑吸附 */
 html:root[data-device="phone"][data-shell] .m-sec-title{
   font-family:var(--zh);font-size:13.5px;letter-spacing:.05em;color:var(--mut);padding:4px 2px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 html:root[data-device="phone"][data-shell] .m-sec-title .lat{font-family:var(--disp);font-style:italic;color:var(--mut2);margin-left:6px}
+html:root[data-device="phone"][data-shell] .m-poster-trigger{
+  height:28px!important;padding:0 11px!important;border-radius:999px!important;
+  font-size:12px!important;color:var(--ink)!important;
+  background:var(--soft)!important;border:1px solid var(--m-ac-border)!important;
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  box-shadow:none!important;flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-poster-trigger svg{width:13px;height:13px}
 html:root[data-device="phone"][data-shell] .m-sheet #stMargin{
   position:static!important;display:flex!important;flex-direction:row!important;gap:10px!important;
   width:auto!important;height:auto!important;padding:2px var(--m-pad) 10px!important;margin:0 calc(-1 * var(--m-pad))!important;
@@ -711,9 +720,9 @@ html:root[data-device="phone"][data-shell] #v-book .tws-ch-title{
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-row{flex-wrap:wrap;row-gap:8px}
 html:root[data-device="phone"][data-shell] #v-book .tws-spacer{flex-basis:100%!important;height:0}
 html:root[data-device="phone"][data-shell] #v-book .tws-content{
-  padding:14px var(--m-pad) calc(var(--m-dock-total) + 64px)!important;
+  padding:14px var(--m-pad) calc(var(--m-dock-total) + 78px)!important;
   border:0!important;box-shadow:none!important;background:transparent!important;
-  font-size:17px!important;line-height:2!important;
+  font-size:var(--m-ed-fs, 17px)!important;line-height:var(--m-ed-lh, 2)!important;
 }
 
 /* ---------- 8. 入戏全屏舞台与账号铭牌移动端适配 ---------- */
@@ -785,13 +794,179 @@ html:root[data-device="phone"][data-shell] .ac-nameplate-choice .ac-nameplate{
   }
 }
 
-/* ---------- 10. 减弱动效兼容 ---------- */
+/* ---------- 10. 技能标签右缘渐隐 + 悬浮标点条 + 书稿排版弹窗 + 战报海报 ---------- */
+html:root[data-device="phone"][data-shell] .m-cmp-tray .skill-bar,
+html:root[data-device="phone"][data-shell] .m-cmp-tray .chips,
+html:root[data-device="phone"][data-shell] .m-cmp-tray .prompt-chips{
+  flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;
+  padding-right:26px!important;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 26px),transparent 100%);
+}
+html:root[data-device="phone"][data-shell] .m-cmp-tray .skill-bar::-webkit-scrollbar,
+html:root[data-device="phone"][data-shell] .m-cmp-tray .chips::-webkit-scrollbar{display:none}
+
+html:root[data-device="phone"][data-shell] .m-book-topbar{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px var(--m-pad) 4px;
+}
+html:root[data-device="phone"][data-shell][data-m-book="edit"] .m-book-topbar{display:flex}
+html:root[data-device="phone"][data-shell] .m-book-topbar .m-book-back{margin:0!important;display:inline-flex!important}
+html:root[data-device="phone"][data-shell] .m-read-btn{
+  height:34px!important;padding:0 13px!important;border-radius:999px!important;
+  background:var(--soft)!important;color:var(--ink)!important;
+  border:1px solid var(--m-ac-border)!important;box-shadow:none!important;
+  font-family:var(--en,Georgia,serif)!important;font-size:14px!important;font-weight:600!important;
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+}
+html:root[data-device="phone"][data-shell] .m-read-pop{
+  position:fixed;top:calc(var(--m-st) + 56px);right:var(--m-pad);left:auto;
+  width:min(312px, calc(100vw - 2 * var(--m-pad)));
+  padding:14px 16px;border-radius:20px;z-index:1060;
+  background:var(--m-glass-strong, var(--card));
+  border:1px solid var(--m-hair);
+  box-shadow:0 18px 46px rgba(0,0,0,.32);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  backdrop-filter:blur(22px) saturate(140%);
+  display:flex;flex-direction:column;gap:12px;
+  opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
+html:root[data-device="phone"][data-shell] .m-read-pop.open{
+  opacity:1;transform:none;pointer-events:auto;
+}
+html:root[data-device="phone"][data-shell] .m-rp-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+html:root[data-device="phone"][data-shell] .m-rp-lbl{
+  font-size:12.5px;color:var(--mut);flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-rp-seg{
+  display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;
+}
+html:root[data-device="phone"][data-shell] .m-rp-seg button{
+  height:30px!important;min-width:36px;padding:0 10px!important;border-radius:10px!important;
+  background:var(--card)!important;color:var(--fg)!important;
+  border:1px solid var(--m-hair)!important;font-size:12.5px!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-rp-seg button.on{
+  background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
+}
+html:root[data-device="phone"][data-shell] .m-rp-val{
+  min-width:42px;text-align:center;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums;
+}
+html:root[data-device="phone"][data-shell] .m-rp-pal{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:16px;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);
+}
+html:root[data-device="phone"][data-shell] .m-rp-pal::-webkit-scrollbar{display:none}
+html:root[data-device="phone"][data-shell] .m-rp-pal button{
+  height:30px!important;padding:0 10px!important;border-radius:999px!important;flex-shrink:0;
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  background:var(--card)!important;color:var(--fg)!important;
+  border:1px solid var(--m-hair)!important;font-size:12px!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-rp-pal button.on{
+  background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
+}
+html:root[data-device="phone"][data-shell] .m-rp-pal i{
+  width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.35);
+}
+
+html:root[data-device="phone"][data-shell] .m-punct-bar{
+  position:fixed;left:10px;right:10px;bottom:calc(var(--kb, 0px) + 6px);
+  height:42px;padding:4px 6px;border-radius:14px;z-index:1080;
+  background:var(--m-glass-strong, var(--card));
+  border:1px solid var(--m-hair);
+  box-shadow:0 10px 30px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  backdrop-filter:blur(20px) saturate(140%);
+  display:flex;align-items:center;gap:4px;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease;
+}
+html:root[data-device="phone"][data-shell] .m-punct-bar.open{
+  opacity:1;transform:none;pointer-events:auto;
+}
+html:root[data-device="phone"][data-shell] .m-punct-scroll{
+  flex:1;min-width:0;display:flex;align-items:center;gap:4px;
+  overflow-x:auto;scrollbar-width:none;padding-right:16px;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 18px),transparent 100%);
+}
+html:root[data-device="phone"][data-shell] .m-punct-scroll::-webkit-scrollbar{display:none}
+html:root[data-device="phone"][data-shell] .m-punct-bar button{
+  height:32px!important;min-width:38px;padding:0 10px!important;border-radius:10px!important;flex-shrink:0;
+  background:var(--card)!important;color:var(--fg)!important;
+  border:1px solid var(--m-hair)!important;font-size:13.5px!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-punct-bar button:active{
+  background:var(--soft)!important;color:var(--ink)!important;transform:scale(.95);
+}
+html:root[data-device="phone"][data-shell] .m-punct-done{
+  background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
+  font-size:12px!important;padding:0 11px!important;
+}
+
+html:root[data-device="phone"][data-shell] .m-poster-modal{
+  position:fixed;inset:0;z-index:1120;
+  background:rgba(10,9,15,.72);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(16px + var(--m-st)) 16px calc(16px + var(--m-sb));
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+html:root[data-device="phone"][data-shell] .m-poster-modal.open{opacity:1;pointer-events:auto}
+html:root[data-device="phone"][data-shell] .m-poster-card{
+  width:min(360px,100%);max-height:100%;overflow:auto;
+  border-radius:22px;padding:16px;
+  background:var(--card);border:1px solid var(--m-hair);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;gap:12px;
+}
+html:root[data-device="phone"][data-shell] .m-poster-head{
+  display:flex;align-items:center;justify-content:space-between;
+}
+html:root[data-device="phone"][data-shell] .m-poster-head b{font-size:15.5px;color:var(--fg)}
+html:root[data-device="phone"][data-shell] .m-poster-x{
+  width:30px!important;height:30px!important;border-radius:50%!important;padding:0!important;
+  background:var(--soft)!important;color:var(--fg)!important;border:0!important;font-size:16px!important;
+}
+html:root[data-device="phone"][data-shell] .m-poster-preview{
+  width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;
+  border:1px solid var(--m-hair);background:#12111a;
+}
+html:root[data-device="phone"][data-shell] .m-poster-preview img{
+  width:100%;height:100%;object-fit:contain;display:block;
+}
+html:root[data-device="phone"][data-shell] .m-poster-themes{
+  display:flex;gap:8px;justify-content:center;
+}
+html:root[data-device="phone"][data-shell] .m-poster-themes button{
+  flex:1;height:32px!important;border-radius:10px!important;font-size:12.5px!important;
+  background:transparent!important;color:var(--mut)!important;
+  border:1px solid var(--m-hair)!important;box-shadow:none!important;
+}
+html:root[data-device="phone"][data-shell] .m-poster-themes button.on{
+  background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
+}
+html:root[data-device="phone"][data-shell] .m-poster-save{
+  width:100%;height:42px!important;border-radius:12px!important;
+  background:var(--ac,#7b6df2)!important;color:#fff!important;
+  border:0!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important;
+}
+
+/* ---------- 11. 减弱动效兼容 ---------- */
 @media (prefers-reduced-motion:reduce){
   html:root[data-device="phone"][data-shell] .m-sheet,
   html:root[data-device="phone"][data-shell] .m-tabbar,
   html:root[data-device="phone"][data-shell] .m-tabbar button::after,
   html:root[data-device="phone"][data-shell] .m-tools-pop,
   html:root[data-device="phone"][data-shell] .m-cmp-tray,
+  html:root[data-device="phone"][data-shell] .m-read-pop,
+  html:root[data-device="phone"][data-shell] .m-punct-bar,
+  html:root[data-device="phone"][data-shell] .m-poster-modal,
   html:root[data-device="phone"][data-shell] .stage,
   html:root[data-device="phone"][data-shell] .view{transition:none!important}
 }

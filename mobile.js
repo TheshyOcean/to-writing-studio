@@ -25,6 +25,7 @@
     chapter: '<path d="M4.5 5.5h5.5a2 2 0 0 1 2 2v11.5a1.5 1.5 0 0 0-1.5-1.5h-6zM19.5 5.5H14a2 2 0 0 0-2 2v11.5a1.5 1.5 0 0 1 1.5-1.5h6z"/>',
     spark: '<path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
     update: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
+    poster: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h5M8 16.5h8"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/>',
     prompt: '<path d="M5 7h14M5 12h10M5 17h7"/>',
     tpl: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/>',
@@ -204,7 +205,12 @@
     if (margin) {
       var h = document.createElement('div');
       h.className = 'm-sec-title';
-      h.innerHTML = '今日创作 <span class="lat">Hodie</span>';
+      h.innerHTML = '<span>今日创作 <span class="lat">Hodie</span></span>' +
+        '<button type="button" id="mPosterBtn" class="m-poster-trigger">' + svg('poster') + '<span>生成战报</span></button>';
+      h.querySelector('#mPosterBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        openPosterModal();
+      });
       body.appendChild(h);
       body.appendChild(margin);
     }
@@ -630,19 +636,364 @@
     ta.dispatchEvent(new Event('input'));
   }
 
-  /* ---------- 7. 书稿：目录 / 正文两屏 ---------- */
+  /* ---------- 7. 书稿：目录 / 正文两屏 + Aa 排版弹窗 + 悬浮标点条 ---------- */
+  var readPop, punctBar, punctTarget = null, posterModal, posterTheme = 'night', posterUrl = '';
+
+  function closeReadPop() {
+    if (readPop) readPop.classList.remove('open');
+  }
+
+  function applyReadPrefs() {
+    var fs = parseInt(localStorage.getItem('tws_m_fs') || '17', 10);
+    var lh = parseFloat(localStorage.getItem('tws_m_lh') || '2');
+    fs = Math.max(15, Math.min(22, isFinite(fs) ? fs : 17));
+    lh = Math.max(1.55, Math.min(2.2, isFinite(lh) ? lh : 2));
+    root.style.setProperty('--m-ed-fs', fs + 'px');
+    root.style.setProperty('--m-ed-lh', String(lh));
+    if (readPop) {
+      var v = readPop.querySelector('#mReadFsVal');
+      if (v) v.textContent = fs + 'px';
+      readPop.querySelectorAll('[data-mlh]').forEach(function (b) {
+        b.classList.toggle('on', Math.abs(parseFloat(b.dataset.mlh) - lh) < 0.05);
+      });
+      var isDark = root.dataset.theme !== 'light';
+      var curNight = localStorage.getItem('tws_night') || 'ink';
+      readPop.querySelectorAll('[data-mpal]').forEach(function (b) {
+        var pal = b.dataset.mpal;
+        b.classList.toggle('on', pal === 'light' ? !isDark : (isDark && curNight === pal));
+      });
+    }
+  }
+
+  function buildReadPop() {
+    if ($('mReadPop')) { readPop = $('mReadPop'); return; }
+    readPop = document.createElement('div');
+    readPop.id = 'mReadPop';
+    readPop.className = 'm-read-pop';
+    readPop.setAttribute('role', 'dialog');
+    readPop.setAttribute('aria-label', '阅读与排版设置');
+    readPop.innerHTML =
+      '<div class="m-rp-row"><span class="m-rp-lbl">字号</span>' +
+        '<div class="m-rp-seg"><button type="button" data-mfs="-1">A-</button><span class="m-rp-val" id="mReadFsVal">17px</span><button type="button" data-mfs="1">A+</button></div></div>' +
+      '<div class="m-rp-row"><span class="m-rp-lbl">行距</span>' +
+        '<div class="m-rp-seg"><button type="button" data-mlh="1.65">紧凑</button><button type="button" data-mlh="1.85">舒展</button><button type="button" data-mlh="2">宽松</button></div></div>' +
+      '<div class="m-rp-row"><span class="m-rp-lbl">配色</span>' +
+        '<div class="m-rp-pal">' +
+          '<button type="button" data-mpal="light"><i style="background:#f5f0e6"></i>昼读</button>' +
+          '<button type="button" data-mpal="ink"><i style="background:#1b1a1f"></i>墨夜</button>' +
+          '<button type="button" data-mpal="lapis"><i style="background:#141a2c"></i>青金</button>' +
+          '<button type="button" data-mpal="candle"><i style="background:#1f1a15"></i>烛照</button>' +
+          '<button type="button" data-mpal="violet"><i style="background:#211b33"></i>堇夜</button>' +
+        '</div></div>';
+    readPop.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var fsBtn = e.target.closest('[data-mfs]');
+      if (fsBtn) {
+        var cur = parseInt(localStorage.getItem('tws_m_fs') || '17', 10) || 17;
+        var next = Math.max(15, Math.min(22, cur + parseInt(fsBtn.dataset.mfs, 10)));
+        localStorage.setItem('tws_m_fs', String(next));
+        applyReadPrefs();
+        return;
+      }
+      var lhBtn = e.target.closest('[data-mlh]');
+      if (lhBtn) {
+        localStorage.setItem('tws_m_lh', lhBtn.dataset.mlh);
+        applyReadPrefs();
+        return;
+      }
+      var palBtn = e.target.closest('[data-mpal]');
+      if (palBtn) {
+        var pal = palBtn.dataset.mpal;
+        if (pal === 'light') {
+          var lb = document.querySelector('#themeSeg button[data-t="light"]');
+          if (lb) lb.click();
+          else { root.dataset.theme = 'light'; localStorage.setItem('endfield_theme_v2', 'light'); }
+        } else {
+          var nb = document.querySelector('#stNight button[data-n="' + pal + '"]');
+          if (nb) nb.click();
+          else {
+            if (pal === 'violet') root.removeAttribute('data-night');
+            else root.dataset.night = pal;
+            localStorage.setItem('tws_night', pal);
+            var db = document.querySelector('#themeSeg button[data-t="dark"]');
+            if (db) db.click();
+            else { root.dataset.theme = 'dark'; localStorage.setItem('endfield_theme_v2', 'dark'); }
+          }
+        }
+        applyReadPrefs();
+      }
+    });
+    document.body.appendChild(readPop);
+    applyReadPrefs();
+  }
+
+  function insertPunct(openStr, closeStr) {
+    var ta = punctTarget || document.activeElement;
+    if (!ta || ta.tagName !== 'TEXTAREA') return;
+    var s = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    var e = ta.selectionEnd != null ? ta.selectionEnd : s;
+    var val = ta.value;
+    var sel = val.slice(s, e);
+    var insert = closeStr ? (openStr + sel + closeStr) : openStr;
+    ta.value = val.slice(0, s) + insert + val.slice(e);
+    var caret = closeStr ? (sel ? s + insert.length : s + openStr.length) : (s + openStr.length);
+    ta.focus();
+    try { ta.setSelectionRange(caret, caret); } catch (_) {}
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function buildPunctBar() {
+    if ($('mPunctBar')) { punctBar = $('mPunctBar'); return; }
+    punctBar = document.createElement('div');
+    punctBar.id = 'mPunctBar';
+    punctBar.className = 'm-punct-bar';
+    punctBar.setAttribute('role', 'toolbar');
+    punctBar.setAttribute('aria-label', '中文写作快捷标点');
+    var items = [
+      ['“ ”', '“', '”'],
+      ['「 」', '「', '」'],
+      ['——', '——', ''],
+      ['……', '……', ''],
+      ['（ ）', '（', '）'],
+      ['、', '、', ''],
+      ['《 》', '《', '》']
+    ];
+    var sc = document.createElement('div');
+    sc.className = 'm-punct-scroll';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it[0];
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('touchstart', function (e) { e.preventDefault(); insertPunct(it[1], it[2]); }, { passive: false });
+      b.addEventListener('click', function (e) { e.preventDefault(); insertPunct(it[1], it[2]); });
+      sc.appendChild(b);
+    });
+    var undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.textContent = '撤回';
+    undoBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    undoBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (punctTarget) { punctTarget.focus(); try { document.execCommand('undo'); } catch (_) {} }
+    });
+    var doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'm-punct-done';
+    doneBtn.textContent = '收起';
+    doneBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    doneBtn.addEventListener('click', function () {
+      if (punctTarget) punctTarget.blur();
+      punctBar.classList.remove('open');
+    });
+    punctBar.appendChild(sc);
+    punctBar.appendChild(undoBtn);
+    punctBar.appendChild(doneBtn);
+    document.body.appendChild(punctBar);
+  }
+
+  function renderPosterDataUrl(themeKey) {
+    var cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1440;
+    var ctx = cv.getContext('2d');
+    var D = window.TWS && window.TWS.data;
+    var proj = D && D.D && D.getProject ? D.getProject(D.D.activeProject) : null;
+    var bookTitle = (proj && proj.name) ? '《' + proj.name + '》' : 'To Writing Studio';
+    var todayW = D && D.todayWords ? D.todayWords() : 0;
+    var goal = (D && D.D && D.D.goal) || 2000;
+    var totalW = (D && proj && D.projectWords) ? D.projectWords(proj.id) : todayW;
+    var chCount = (D && proj && D.projectChapterCount) ? D.projectChapterCount(proj.id) : 0;
+    var pct = Math.min(1, goal > 0 ? todayW / goal : 0);
+    var dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+    var acctName = '';
+    try {
+      var u = window.TWS && window.TWS.account && window.TWS.account.user && window.TWS.account.user();
+      if (u && (u.displayName || u.username)) acctName = u.displayName || u.username;
+    } catch (_) {}
+
+    var pal = themeKey === 'day'
+      ? { bg1: '#f7f2e8', bg2: '#ebe3d5', glow: 'rgba(130,112,240,0.14)', fg: '#2b2620', sub: '#6f665a', card: 'rgba(255,253,249,0.78)', border: 'rgba(72,60,46,0.14)', ac: '#6d5ce8', ac2: '#d98236' }
+      : themeKey === 'gold'
+      ? { bg1: '#181410', bg2: '#0f0c09', glow: 'rgba(232,184,96,0.22)', fg: '#faf3e4', sub: '#b7a68a', card: 'rgba(255,235,190,0.06)', border: 'rgba(232,184,96,0.26)', ac: '#e2b25c', ac2: '#f3d28f' }
+      : { bg1: '#161422', bg2: '#0e0d15', glow: 'rgba(132,114,245,0.26)', fg: '#f4f0e8', sub: '#9e97b4', card: 'rgba(255,255,255,0.05)', border: 'rgba(168,156,245,0.22)', ac: '#8f7ef7', ac2: '#e29456' };
+
+    var bg = ctx.createLinearGradient(0, 0, 1080, 1440);
+    bg.addColorStop(0, pal.bg1); bg.addColorStop(1, pal.bg2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1440);
+
+    var rad = ctx.createRadialGradient(860, 260, 40, 860, 260, 620);
+    rad.addColorStop(0, pal.glow); rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad; ctx.fillRect(0, 0, 1080, 1440);
+
+    // Outer editorial frame
+    ctx.strokeStyle = pal.border; ctx.lineWidth = 2;
+    ctx.strokeRect(48, 48, 984, 1344);
+
+    // Top eyebrow
+    ctx.fillStyle = pal.ac; ctx.font = '500 28px "EB Garamond", Georgia, serif';
+    ctx.fillText('TO WRITING STUDIO · HODIE', 96, 136);
+    ctx.fillStyle = pal.sub; ctx.font = '400 26px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText(dateStr, 96, 184);
+
+    // Book title
+    ctx.fillStyle = pal.fg; ctx.font = '500 58px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText(bookTitle.slice(0, 14), 92, 310);
+    ctx.fillStyle = pal.sub; ctx.font = '400 28px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText('全书累计 ' + totalW.toLocaleString() + ' 字 · ' + chCount + ' 章', 96, 366);
+
+    // Hero card: Today's words
+    ctx.fillStyle = pal.card;
+    ctx.beginPath(); ctx.roundRect(92, 430, 896, 400, 32); ctx.fill();
+    ctx.strokeStyle = pal.border; ctx.stroke();
+
+    ctx.fillStyle = pal.sub; ctx.font = '400 28px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText('今日落笔', 140, 506);
+    ctx.fillStyle = pal.ac; ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Scripta Hodierna', 274, 506);
+
+    ctx.fillStyle = pal.fg; ctx.font = '600 132px "EB Garamond", Georgia, serif';
+    ctx.fillText(todayW.toLocaleString(), 136, 658);
+    ctx.fillStyle = pal.sub; ctx.font = '400 32px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText('/ ' + goal.toLocaleString() + ' 字目标（' + Math.round(pct * 100) + '%）', 140, 720);
+
+    // Progress bar
+    ctx.fillStyle = pal.border;
+    ctx.beginPath(); ctx.roundRect(140, 756, 800, 18, 9); ctx.fill();
+    var barGrad = ctx.createLinearGradient(140, 0, 940, 0);
+    barGrad.addColorStop(0, pal.ac); barGrad.addColorStop(1, pal.ac2);
+    ctx.fillStyle = barGrad;
+    ctx.beginPath(); ctx.roundRect(140, 756, Math.max(18, 800 * pct), 18, 9); ctx.fill();
+
+    // Rhythm barcode card (from current chapter paragraphs or 7-day trend)
+    ctx.fillStyle = pal.card;
+    ctx.beginPath(); ctx.roundRect(92, 872, 896, 270, 32); ctx.fill();
+    ctx.strokeStyle = pal.border; ctx.stroke();
+    ctx.fillStyle = pal.sub; ctx.font = '400 26px "TWS Kai", "PingFang SC", sans-serif';
+    ctx.fillText('笔墨节奏 · Rhythmus', 140, 936);
+
+    var bars = [];
+    try {
+      var ch = D && D.D && D.getChapter ? D.getChapter(D.D.activeChapter) : null;
+      if (ch && ch.content) {
+        bars = ch.content.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 22).map(function (p) {
+          return { v: p.length, dlg: /^[“「"]/.test(p) };
+        });
+      }
+    } catch (_) {}
+    if (!bars.length) {
+      bars = [42, 88, 64, 110, 50, 96, 130, 74, 86, 120, 62, 92, 108, 70].map(function (v, idx) { return { v: v, dlg: idx % 3 === 0 }; });
+    }
+    var maxV = Math.max.apply(null, bars.map(function (b) { return b.v; }).concat([40]));
+    var bw = Math.min(28, Math.floor(760 / bars.length) - 8);
+    var gap = Math.max(6, Math.floor((780 - bw * bars.length) / Math.max(1, bars.length - 1)));
+    bars.forEach(function (b, idx) {
+      var bh = Math.max(18, Math.round((b.v / maxV) * 124));
+      var x = 144 + idx * (bw + gap);
+      var y = 1104 - bh;
+      ctx.fillStyle = b.dlg ? pal.ac : pal.sub;
+      ctx.globalAlpha = b.dlg ? 0.92 : 0.45;
+      ctx.beginPath(); ctx.roundRect(x, y, bw, bh, Math.min(8, bw / 2)); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Footer colophon
+    ctx.fillStyle = pal.fg; ctx.font = 'italic 36px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Incipit fabula — 让故事，在此发生。', 96, 1266);
+    ctx.fillStyle = pal.sub; ctx.font = '400 24px "TWS Kai", "PingFang SC", sans-serif';
+    var verStr = MOBILE_VERSION;
+    try { if (window.TWSAndroid && window.TWSAndroid.appVersion) verStr = String(window.TWSAndroid.appVersion() || verStr); } catch (_) {}
+    ctx.fillText((acctName ? acctName + ' · ' : '') + 'To Writing Studio ' + verStr, 96, 1326);
+
+    return cv.toDataURL('image/png');
+  }
+
+  function closePosterModal() {
+    if (posterModal) posterModal.classList.remove('open');
+  }
+
+  function refreshPoster() {
+    if (!posterModal) return;
+    posterUrl = renderPosterDataUrl(posterTheme);
+    var img = posterModal.querySelector('#mPosterImg');
+    if (img) img.src = posterUrl;
+    posterModal.querySelectorAll('[data-ptheme]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.ptheme === posterTheme);
+    });
+  }
+
+  function openPosterModal() {
+    closeSheet();
+    if (!$('mPosterModal')) {
+      posterModal = document.createElement('div');
+      posterModal.id = 'mPosterModal';
+      posterModal.className = 'm-poster-modal';
+      posterModal.setAttribute('role', 'dialog');
+      posterModal.setAttribute('aria-modal', 'true');
+      posterModal.innerHTML =
+        '<div class="m-poster-card">' +
+          '<div class="m-poster-head"><b>今日码字战报</b><button type="button" class="m-poster-x" aria-label="关闭">×</button></div>' +
+          '<div class="m-poster-preview"><img id="mPosterImg" alt="今日码字战报预览"></div>' +
+          '<div class="m-poster-themes">' +
+            '<button type="button" data-ptheme="night">墨夜星云</button>' +
+            '<button type="button" data-ptheme="day">昼读宣纸</button>' +
+            '<button type="button" data-ptheme="gold">鎏金灵光</button>' +
+          '</div>' +
+          '<button type="button" class="m-poster-save" id="mPosterSave">保存海报到相册 / 文件</button>' +
+        '</div>';
+      posterModal.addEventListener('click', function (e) {
+        if (e.target === posterModal || e.target.closest('.m-poster-x')) { closePosterModal(); return; }
+        var tb = e.target.closest('[data-ptheme]');
+        if (tb) { posterTheme = tb.dataset.ptheme; refreshPoster(); return; }
+        if (e.target.closest('#mPosterSave') && posterUrl) {
+          var fname = 'ToWritingStudio-WritingCard-' + new Date().toISOString().slice(0, 10) + '.png';
+          if (window.TWSAndroid && window.TWSAndroid.saveFile) {
+            var comma = posterUrl.indexOf(',');
+            window.TWSAndroid.saveFile(fname, 'image/png', comma >= 0 ? posterUrl.slice(comma + 1) : '');
+          } else {
+            var a = document.createElement('a');
+            a.href = posterUrl; a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+          }
+        }
+      });
+      document.body.appendChild(posterModal);
+    } else {
+      posterModal = $('mPosterModal');
+    }
+    posterTheme = root.dataset.theme === 'light' ? 'day' : (root.classList.contains('lux') ? 'gold' : 'night');
+    refreshPoster();
+    posterModal.classList.add('open');
+  }
+
   function setBook(mode) {
     root.dataset.mBook = mode;
+    closeReadPop();
     var ed = $('twsEditor'); if (mode === 'edit' && ed) ed.scrollTop = 0;
   }
   function bookFlow() {
     var book = document.querySelector('#v-book .tws-book'), tree = $('twsTree');
     if (!book || !tree) return;
+    var topbar = document.createElement('div');
+    topbar.className = 'm-book-topbar';
     var back = document.createElement('button');
     back.type = 'button'; back.className = 'm-book-back';
     back.innerHTML = svg('back') + '<span>目录</span>';
     back.addEventListener('click', function () { setBook('tree'); });
-    book.insertBefore(back, book.firstChild);
+    var readBtn = document.createElement('button');
+    readBtn.type = 'button'; readBtn.id = 'mReadBtn'; readBtn.className = 'm-read-btn';
+    readBtn.textContent = 'Aa';
+    readBtn.setAttribute('aria-label', '字号与护眼配色');
+    readBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      buildReadPop();
+      applyReadPrefs();
+      readPop.classList.toggle('open');
+    });
+    topbar.appendChild(back);
+    topbar.appendChild(readBtn);
+    book.insertBefore(topbar, book.firstChild);
+    buildReadPop();
+    buildPunctBar();
     tree.addEventListener('click', function (e) {
       if (e.target.closest('.tws-ch') && !e.target.closest('button')) setTimeout(function () { setBook('edit'); }, 30);
     });
@@ -659,14 +1010,22 @@
       if (e.target.matches(EDIT)) {
         closeToolsPop();
         closeTray();
+        closeReadPop();
         root.classList.add('m-typing');
+        if (punctBar && e.target.tagName === 'TEXTAREA' && e.target.closest('#v-book')) {
+          punctTarget = e.target;
+          punctBar.classList.add('open');
+        }
       }
     });
     document.addEventListener('focusout', function () {
       setTimeout(function () {
         var a = document.activeElement;
         if (!a || !a.matches(EDIT)) root.classList.remove('m-typing');
-      }, 80);
+        if (punctBar && (!a || a.tagName !== 'TEXTAREA' || !a.closest('#v-book'))) {
+          punctBar.classList.remove('open');
+        }
+      }, 90);
     });
   }
 
@@ -706,6 +1065,8 @@
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       return true;
     }
+    if (posterModal && posterModal.classList.contains('open')) { closePosterModal(); return true; }
+    if (readPop && readPop.classList.contains('open')) { closeReadPop(); return true; }
     if (toolsPop && toolsPop.classList.contains('open')) { closeToolsPop(); return true; }
     if (tray && tray.classList.contains('open')) { closeTray(); return true; }
     if (sheet && sheet.classList.contains('open')) { closeSheet(); return true; }
@@ -736,6 +1097,7 @@
     document.addEventListener('click', function () {
       closeToolsPop();
       closeTray();
+      closeReadPop();
     });
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeAllOverlays();

@@ -1,0 +1,33 @@
+name: Bug 反馈 / Bug Report
+description: 反馈桌面端、手机端或网页版遇到的异常问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用平台
+      options:
+        - Android 客户端
+        - macOS 客户端
+        - 电脑浏览器（Web）
+        - 手机浏览器（Web）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 当前版本号
+      placeholder: 例如：Beta V4.1.4 / Beta V4.1.6
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      placeholder: 发生了什么？如何一步步复现？
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图或设备信息（可选）
+      placeholder: 手机型号 / 系统版本 / 截图等
