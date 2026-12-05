@@ -26,6 +26,7 @@
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>立即在线写作</strong></a> ·
   <a href="#全平台下载"><strong>下载客户端</strong></a> ·
   <a href="#昼读与夜读">界面预览</a> ·
+  <a href="#特色灵感仪式">动态演示</a> ·
   <a href="#核心创作工坊">核心功能</a> ·
   <a href="#手机端体验">手机端</a> ·
   <a href="#版本与更新日志">更新日志</a>
@@ -62,6 +63,27 @@
     <td width="33.3%" valign="top">
       <strong>🔐 本地优先，数据归你</strong><br />
       <sub>开箱离线可用，书稿默认保存在本机；支持本地全书 JSON / 文件夹定时备份，亦可登录 To Account 开启端到端加密云备份。</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 特色灵感仪式
+
+> 不只是传统问答框——卡文时，洗一副原创大阿卡纳寻找转折；想写活一场对手戏，直接借角色身份走进自己的小说，演完再一键提纯入稿。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/demo-arcana.gif" alt="命运塔罗 Arcana 实机演示：七张牌扇形展开、3D 翻牌与结合本书剧情解读" width="100%" /><br />
+      <strong>🃏 命运塔罗 · <em>Arcana</em></strong><br />
+      <sub>22 张原创线描大阿卡纳 · 洗牌展开 → 3D 翻面 → 结合本书人物与伏笔给出下一段剧情方向（只作灵感提示，写进正文不出现塔罗本身）</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/demo-persona.gif" alt="入戏 Persona 实机演示：双面具揭幕、选角进入三方分离互动舞台与提纯" width="100%" /><br />
+      <strong>🎭 入戏扮演 · <em>Persona</em></strong><br />
+      <sub>双面具揭幕 → 选定角色入场 → <b>「旁白 / 角色 / 你」三方分离</b>对戏（独立记忆、动作提示条、掷骰判定与戏外通道），结束可一键<b>提纯</b>为第三人称正文</sub>
     </td>
   </tr>
 </table>
