@@ -31,6 +31,7 @@
     prompt: '<path d="M5 7h14M5 12h10M5 17h7"/>',
     tpl: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/>',
     user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.5-5.8 7-5.8s6.2 2 7 5.8"/>',
+    sysAuto: '<rect x="3" y="4" width="18" height="12.5" rx="2.2"/><path d="M8.5 20h7M12 16.5V20"/><circle cx="12" cy="10.25" r="3.1"/><path d="M12 7.15a3.1 3.1 0 0 1 0 6.2z" fill="currentColor" stroke="none"/>',
     chev: '<path d="M9 6l6 6-6 6"/>'
   };
   function svg(k) {
@@ -162,7 +163,43 @@
       var opus = rail.querySelector('.st-opus');
       if (opus) rail.insertBefore(grid, opus.nextSibling);
       else rail.insertBefore(grid, rail.firstChild);
+
+      var foot = rail.querySelector('.st-foot');
+      var thBtn = $('btnTheme');
+      if (foot && thBtn && !$('mThemeAuto')) {
+        var pair = document.createElement('div');
+        pair.className = 'm-theme-pair';
+        foot.insertBefore(pair, thBtn);
+        pair.appendChild(thBtn);
+        var autoBtn = document.createElement('button');
+        autoBtn.type = 'button';
+        autoBtn.id = 'mThemeAuto';
+        autoBtn.className = 'm-theme-auto';
+        autoBtn.title = '跟随系统昼夜';
+        autoBtn.setAttribute('aria-label', '跟随系统昼夜');
+        autoBtn.innerHTML = svg('sysAuto') + '<span>跟随系统</span>';
+        autoBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var isAuto = (root.getAttribute('data-theme-mode') || localStorage.getItem('endfield_theme_v2')) === 'auto';
+          var target = isAuto ? (root.dataset.theme === 'dark' ? 'dark' : 'light') : 'auto';
+          var segBtn = document.querySelector('#themeSeg button[data-t="' + target + '"]');
+          if (segBtn) segBtn.click();
+          syncThemeAutoBtn();
+        });
+        pair.appendChild(autoBtn);
+        syncThemeAutoBtn();
+      }
+
       body.appendChild(rail);
+    }
+
+    function syncThemeAutoBtn() {
+      var ba = $('mThemeAuto');
+      if (!ba) return;
+      var mode = root.getAttribute('data-theme-mode') || localStorage.getItem('endfield_theme_v2') || 'auto';
+      var isAuto = mode === 'auto';
+      ba.classList.toggle('on', isAuto);
+      ba.setAttribute('aria-pressed', String(isAuto));
     }
 
     function getMobileVerLabel() {
@@ -358,6 +395,12 @@
 
   function openSheet() {
     refreshStorageCard();
+    var ba = $('mThemeAuto');
+    if (ba) {
+      var mode = root.getAttribute('data-theme-mode') || localStorage.getItem('endfield_theme_v2') || 'auto';
+      ba.classList.toggle('on', mode === 'auto');
+      ba.setAttribute('aria-pressed', String(mode === 'auto'));
+    }
     root.classList.add('m-sheet-open');
     sheet.classList.add('open');
     sheet.querySelector('.m-sheet-body').scrollTop = 0;

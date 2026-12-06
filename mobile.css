@@ -570,6 +570,32 @@ html:root[data-device="phone"][data-shell] .m-sheet .st-foot{
   padding:10px 12px!important;margin:0!important;border-radius:16px!important;
   background:var(--card)!important;border:1px solid var(--m-hair)!important;
 }
+html:root[data-device="phone"][data-shell] .m-theme-pair{
+  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-theme-pair #btnTheme{
+  width:36px!important;height:36px!important;border-radius:11px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  background:var(--m-tile-bg)!important;border:1px solid var(--m-hair)!important;
+  color:var(--fg)!important;box-shadow:none!important;padding:0!important;
+}
+html:root[data-device="phone"][data-shell] .m-theme-pair #btnTheme svg{
+  width:18px;height:18px;
+}
+html:root[data-device="phone"][data-shell] .m-theme-auto{
+  height:36px!important;padding:0 11px!important;border-radius:11px!important;
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  background:var(--m-tile-bg)!important;border:1px solid var(--m-hair)!important;
+  color:var(--mut)!important;font-size:12.5px!important;box-shadow:none!important;
+  white-space:nowrap;flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-theme-auto svg{
+  width:16px;height:16px;flex-shrink:0;
+}
+html:root[data-device="phone"][data-shell] .m-theme-auto.on{
+  background:var(--soft)!important;border-color:var(--m-ac-border)!important;
+  color:var(--ink)!important;font-weight:500!important;
+}
 
 /* 今日创作数据卡：横滑吸附 */
 html:root[data-device="phone"][data-shell] .m-sec-title{
@@ -960,22 +986,41 @@ html:root[data-device="phone"][data-shell] .m-poster-save{
   border:0!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important;
 }
 
-/* ---------- 11. 可选「纸墨朱砂 Atlas」主题 + 现代 CSS 渐进增强 + P0/P1 存储与隐私卡 ---------- */
+/* ---------- 11. 可选「纸墨朱砂 Atlas」主题 + 灵光鎏金最高优先级 + 现代 CSS 渐进增强 + P0/P1 存储与隐私卡 ---------- */
 html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"][data-theme="light"]{
   --bg:#f6f2e9;--paper:#f6f2e9;--card:#fbf8f2;
   --fg:#26221e;--fg-strong:#181512;--mut:#6e665c;--mut2:#8d8478;
-  --ac:#c84b31;--ac2:#d97b4a;--ink:#c84b31;--soft:rgba(200,75,49,.10);
-  --m-ac-border:rgba(200,75,49,.28);--m-new-bg:rgba(200,75,49,.08);
   --m-hair:rgba(30,27,24,.12);
   --m-glass:rgba(251,248,242,.88);--m-glass-strong:rgba(251,248,242,.96);
+}
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"][data-theme="light"]:not(.lux){
+  --ac:#c84b31;--ac2:#d97b4a;--ink:#c84b31;--soft:rgba(200,75,49,.10);
+  --m-active-pill:rgba(200,75,49,.12);--m-ac-border:rgba(200,75,49,.28);--m-new-bg:rgba(200,75,49,.08);
 }
 html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"]:not([data-theme="light"]){
   --bg:#121116;--paper:#121116;--card:#1b1a22;
   --fg:#ece6db;--fg-strong:#f8f4ec;--mut:#a7a095;--mut2:#7a746c;
-  --ac:#e06348;--ac2:#ec9565;--ink:#e06348;--soft:rgba(224,99,72,.14);
-  --m-ac-border:rgba(224,99,72,.34);--m-new-bg:rgba(224,99,72,.12);
   --m-hair:rgba(236,230,219,.11);
   --m-glass:rgba(24,23,30,.90);--m-glass-strong:rgba(27,26,34,.96);
+}
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"]:not([data-theme="light"]):not(.lux){
+  --ac:#e06348;--ac2:#ec9565;--ink:#e06348;--soft:rgba(224,99,72,.14);
+  --m-active-pill:rgba(224,99,72,.16);--m-ac-border:rgba(224,99,72,.34);--m-new-bg:rgba(224,99,72,.12);
+}
+/* 灵光模式优先级最高：无论堇紫还是朱砂，开启灵光一律变为鎏金 */
+html:root[data-device="phone"][data-shell].lux,
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"].lux{
+  --ac:#cf9634;--ac2:#efc96a;--soft:#f8efd8;--ink:#8a5f12;--glow:rgba(224,173,72,.5);
+  --m-active-pill:rgba(207,150,52,.16);
+  --m-ac-border:rgba(207,150,52,.38);
+  --m-new-bg:linear-gradient(135deg,rgba(207,150,52,.18),rgba(239,201,106,.10));
+}
+html:root[data-device="phone"][data-shell][data-theme="dark"].lux,
+html:root[data-device="phone"][data-shell][data-theme="dark"][data-m-accent="cinnabar"].lux{
+  --ac:#a87f36;--ac2:#c39a4e;--soft:#2c2416;--ink:#d2ae68;--glow:rgba(168,127,54,.4);
+  --m-active-pill:rgba(207,150,52,.18);
+  --m-ac-border:rgba(207,150,52,.40);
+  --m-new-bg:linear-gradient(135deg,rgba(168,127,54,.22),rgba(195,154,78,.12));
 }
 html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"] .m-tabbar button.on{
   background:transparent!important;color:var(--fg)!important;
