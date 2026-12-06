@@ -90,7 +90,20 @@
     var em=chat.querySelector('.empty');if(em&&!em.dataset.styled){em.dataset.styled='1';em.querySelector('.em-t').innerHTML='让故事，<br>在此发生<span class="studio-period">.</span>';em.querySelector('.em-d').textContent='从一个人物、一场相遇，或一句尚未完成的话开始。';em.querySelector('.em-en').textContent='EVERY WORLD BEGINS WITH A WORD';em.querySelector('.em-mark').innerHTML=svg('pen');var c=em.querySelector('[data-cfg]');if(c)c.textContent='配置创作引擎';}
   }
   new MutationObserver(function(){if(!frame)frame=requestAnimationFrame(enhance);}).observe(chat,{childList:true,subtree:true,characterData:true});enhance();
-  function themePaint(){if(theme){var dark=root.dataset.theme==='dark';theme.innerHTML=svg(dark?'sun':'moon');theme.title=dark?'切换日间 / 跟随系统':'切换夜间 / 跟随系统';}root.style.colorScheme=root.dataset.theme;}
+  function themePaint(){
+    if(theme){
+      var dark=root.dataset.theme==='dark';
+      theme.innerHTML=svg(dark?'sun':'moon');
+      if(mobile){
+        theme.title=dark?'切换日间 / 跟随系统':'切换夜间 / 跟随系统';
+      }else{
+        var label=dark?'切换到昼读':'切换到夜读';
+        theme.title=label;
+        theme.setAttribute('aria-label',label);
+      }
+    }
+    root.style.colorScheme=root.dataset.theme;
+  }
   new MutationObserver(themePaint).observe(root,{attributes:true,attributeFilter:['data-theme']});themePaint();
   document.querySelectorAll('.cfg-sec .ico[data-ico]').forEach(function(e){e.innerHTML=svg(e.dataset.ico);e.classList.add('studio-ico');});
   var railButtons=document.querySelectorAll('.rail-btn');railButtons.forEach(function(b){if(b.dataset.go)b.setAttribute('aria-label',b.dataset.go==='v-chat'?'创作对话':'系统配置');});
