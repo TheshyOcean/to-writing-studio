@@ -26,6 +26,7 @@
     spark: '<path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
     update: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
     poster: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h5M8 16.5h8"/>',
+    backup: '<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/>',
     prompt: '<path d="M5 7h14M5 12h10M5 17h7"/>',
     tpl: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/>',
@@ -48,8 +49,15 @@
 
   function go(id) {
     closeAllOverlays();
-    if (window.showView) window.showView(id);
-    syncActive();
+    var run = function () {
+      if (window.showView) window.showView(id);
+      syncActive();
+    };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && typeof document.startViewTransition === 'function') {
+      try { document.startViewTransition(run); return; } catch (_) {}
+    }
+    run();
   }
 
   function closeAllOverlays() {
@@ -122,7 +130,7 @@
       grid.className = 'm-more-grid';
       var items = Array.prototype.slice.call(rail.querySelectorAll('.rail-btn, #studioNew'));
       items.forEach(function (el) {
-        if (el.id === 'railDef' || el.id === 'railBook' || el.id === 'railThreads' || el.dataset.go === 'v-chat') return;
+        if (el.id === 'railDef' || el.id === 'railBook' || el.id === 'railThreads' || el.id === 'railSoon' || el.dataset.go === 'v-chat') return;
         grid.appendChild(el);
       });
       if (!$('mAcctTile')) {
@@ -137,6 +145,19 @@
           else if ($('btnAcct')) $('btnAcct').click();
         });
         grid.insertBefore(acctTile, grid.children[1] || null);
+      }
+      if (!$('mBackupTile')) {
+        var bkTile = document.createElement('button');
+        bkTile.type = 'button';
+        bkTile.id = 'mBackupTile';
+        bkTile.className = 'rail-btn';
+        bkTile.innerHTML = svg('backup') + '<span>全书备份</span>';
+        bkTile.addEventListener('click', function () {
+          closeSheet();
+          if (window.TWS && window.TWS.backup && window.TWS.backup.exportBackup) window.TWS.backup.exportBackup();
+          else go('v-cfg');
+        });
+        grid.insertBefore(bkTile, grid.children[2] || null);
       }
       var opus = rail.querySelector('.st-opus');
       if (opus) rail.insertBefore(grid, opus.nextSibling);
@@ -184,6 +205,24 @@
             window.open(apkFallback, '_blank', 'noopener');
           }
         });
+    }
+
+    if (!$('mStorageCard')) {
+      var stCard = document.createElement('div');
+      stCard.id = 'mStorageCard';
+      stCard.className = 'm-storage-card';
+      stCard.innerHTML =
+        '<div class="m-storage-top"><b>本机存储水位</b><span class="m-storage-stat" id="mStorageStat">计算中…</span></div>' +
+        '<div class="m-storage-bar"><i id="mStorageFill"></i></div>' +
+        '<div class="m-storage-foot"><span id="mStorageHint">书稿默认保存在本机，满 75% 将自动预警</span>' +
+        '<button type="button" class="m-storage-bk" id="mStorageBk">立即备份</button></div>';
+      stCard.querySelector('#mStorageBk').addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeSheet();
+        if (window.TWS && window.TWS.backup && window.TWS.backup.exportBackup) window.TWS.backup.exportBackup();
+        else go('v-cfg');
+      });
+      body.appendChild(stCard);
     }
 
     if (!$('mUpdateCard')) {
@@ -236,6 +275,25 @@
       body.appendChild(col);
     }
 
+    if (!$('mTrustCard')) {
+      var trust = document.createElement('div');
+      trust.id = 'mTrustCard';
+      trust.className = 'm-trust-card';
+      trust.innerHTML =
+        '<p><strong>隐私与数据说明</strong>：书稿默认仅保存在本机，无需登录即可离线写作；API Key 仅直连你配置的模型接口，账号云备份须主动开启。</p>' +
+        '<div class="m-trust-links">' +
+          '<a href="https://github.com/TheshyOcean/to-writing-studio/issues" target="_blank" rel="noopener">反馈建议 · GitHub Issues ↗</a>' +
+          '<button type="button" class="m-storage-bk" id="mAccentToggle">切换朱砂风</button>' +
+        '</div>';
+      trust.querySelector('#mAccentToggle').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var next = (localStorage.getItem('tws_m_accent') || 'violet') === 'cinnabar' ? 'violet' : 'cinnabar';
+        localStorage.setItem('tws_m_accent', next);
+        applyReadPrefs();
+      });
+      body.appendChild(trust);
+    }
+
     body.addEventListener('click', function (e) {
       var b = e.target.closest('.rail-btn, [data-go], #studioNew, #stBook, #stModel');
       if (!b || b.id === 'railSoon') return;
@@ -248,7 +306,58 @@
     document.body.appendChild(sheet);
   }
 
+  function refreshStorageCard() {
+    var card = $('mStorageCard'); if (!card) return;
+    var totalBytes = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        var v = localStorage.getItem(k) || '';
+        totalBytes += (k.length + v.length) * 2;
+      }
+    } catch (_) {}
+    var limitMb = 5.0;
+    var usedMb = totalBytes / (1024 * 1024);
+    var pct = Math.min(100, Math.round((usedMb / limitMb) * 100));
+    var level = pct >= 80 ? 'danger' : (pct >= 65 ? 'warn' : 'ok');
+    var label = level === 'danger' ? '告急 · 请备份' : (level === 'warn' ? '偏高' : '健康');
+    card.classList.toggle('warn', level === 'warn');
+    card.classList.toggle('danger', level === 'danger');
+    var st = $('mStorageStat'), fl = $('mStorageFill'), ht = $('mStorageHint');
+    if (st) st.textContent = usedMb.toFixed(2) + ' / 5.0 MB · ' + label;
+    if (fl) fl.style.width = Math.max(4, pct) + '%';
+    if (ht) ht.textContent = level === 'danger' ? '接近浏览器本地容量上限，建议立即导出全书备份' : '书稿默认保存在本机，满 75% 将自动提醒备份';
+  }
+
+  function installSaveGuard() {
+    var D = window.TWS && window.TWS.data;
+    if (!D || !D.save || D.__mSaveGuarded) return;
+    D.__mSaveGuarded = true;
+    var origSave = D.save;
+    D.save = function () {
+      var ok = origSave.apply(this, arguments);
+      if (ok === false) showSaveAlert();
+      return ok;
+    };
+  }
+
+  function showSaveAlert() {
+    if ($('mSaveAlert')) return;
+    var el = document.createElement('div');
+    el.id = 'mSaveAlert';
+    el.className = 'm-save-alert';
+    el.setAttribute('role', 'alert');
+    el.innerHTML = '<span>本机存储已满，刚才的修改未保存，请立即导出备份！</span><button type="button">立即导出</button>';
+    el.querySelector('button').addEventListener('click', function () {
+      el.remove();
+      if (window.TWS && window.TWS.backup && window.TWS.backup.exportBackup) window.TWS.backup.exportBackup();
+    });
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 10000);
+  }
+
   function openSheet() {
+    refreshStorageCard();
     root.classList.add('m-sheet-open');
     sheet.classList.add('open');
     sheet.querySelector('.m-sheet-body').scrollTop = 0;
@@ -645,16 +754,24 @@
 
   function applyReadPrefs() {
     var fs = parseInt(localStorage.getItem('tws_m_fs') || '17', 10);
-    var lh = parseFloat(localStorage.getItem('tws_m_lh') || '2');
+    var lh = parseFloat(localStorage.getItem('tws_m_lh') || '1.72');
+    var accent = localStorage.getItem('tws_m_accent') || 'violet';
     fs = Math.max(15, Math.min(22, isFinite(fs) ? fs : 17));
-    lh = Math.max(1.55, Math.min(2.2, isFinite(lh) ? lh : 2));
+    lh = Math.max(1.55, Math.min(2.2, isFinite(lh) ? lh : 1.72));
     root.style.setProperty('--m-ed-fs', fs + 'px');
     root.style.setProperty('--m-ed-lh', String(lh));
+    if (accent === 'cinnabar') root.dataset.mAccent = 'cinnabar';
+    else root.removeAttribute('data-m-accent');
+    var tog = $('mAccentToggle');
+    if (tog) tog.textContent = accent === 'cinnabar' ? '切回堇紫风' : '切换朱砂风';
     if (readPop) {
       var v = readPop.querySelector('#mReadFsVal');
       if (v) v.textContent = fs + 'px';
       readPop.querySelectorAll('[data-mlh]').forEach(function (b) {
-        b.classList.toggle('on', Math.abs(parseFloat(b.dataset.mlh) - lh) < 0.05);
+        b.classList.toggle('on', Math.abs(parseFloat(b.dataset.mlh) - lh) < 0.04);
+      });
+      readPop.querySelectorAll('[data-maccent]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.maccent === accent);
       });
       var isDark = root.dataset.theme !== 'light';
       var curNight = localStorage.getItem('tws_night') || 'ink';
@@ -676,7 +793,9 @@
       '<div class="m-rp-row"><span class="m-rp-lbl">字号</span>' +
         '<div class="m-rp-seg"><button type="button" data-mfs="-1">A-</button><span class="m-rp-val" id="mReadFsVal">17px</span><button type="button" data-mfs="1">A+</button></div></div>' +
       '<div class="m-rp-row"><span class="m-rp-lbl">行距</span>' +
-        '<div class="m-rp-seg"><button type="button" data-mlh="1.65">紧凑</button><button type="button" data-mlh="1.85">舒展</button><button type="button" data-mlh="2">宽松</button></div></div>' +
+        '<div class="m-rp-seg"><button type="button" data-mlh="1.6">紧凑</button><button type="button" data-mlh="1.72">推荐</button><button type="button" data-mlh="1.95">宽松</button></div></div>' +
+      '<div class="m-rp-row"><span class="m-rp-lbl">风格</span>' +
+        '<div class="m-rp-seg"><button type="button" data-maccent="violet">堇紫书斋</button><button type="button" data-maccent="cinnabar">纸墨朱砂</button></div></div>' +
       '<div class="m-rp-row"><span class="m-rp-lbl">配色</span>' +
         '<div class="m-rp-pal">' +
           '<button type="button" data-mpal="light"><i style="background:#f5f0e6"></i>昼读</button>' +
@@ -698,6 +817,12 @@
       var lhBtn = e.target.closest('[data-mlh]');
       if (lhBtn) {
         localStorage.setItem('tws_m_lh', lhBtn.dataset.mlh);
+        applyReadPrefs();
+        return;
+      }
+      var acBtn = e.target.closest('[data-maccent]');
+      if (acBtn) {
+        localStorage.setItem('tws_m_accent', acBtn.dataset.maccent);
         applyReadPrefs();
         return;
       }
@@ -1132,6 +1257,8 @@
     keyboard();
     bindGlobalClose();
     watchViews();
+    installSaveGuard();
+    refreshStorageCard();
     syncActive();
     /* 等待延迟挂载的按钮（命运塔罗/指令库）就位后同步一次 */
     setTimeout(function () { syncToolsPop(); syncComposerState(); }, 600);

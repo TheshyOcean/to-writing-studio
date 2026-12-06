@@ -514,6 +514,7 @@ html:root[data-device="phone"][data-shell] .m-sheet-body{
   padding:4px var(--m-pad) calc(24px + var(--m-sb));
   display:flex;flex-direction:column;gap:16px;
 }
+html:root[data-device="phone"][data-shell] .m-sheet-body>*{flex-shrink:0}
 
 /* 面板内部重排：作品卡 + 2 列圆角快捷网格 + 账号/模型条 */
 html:root[data-device="phone"][data-shell] .m-sheet .rail{
@@ -524,6 +525,8 @@ html:root[data-device="phone"][data-shell] .m-sheet .rail{
 html:root[data-device="phone"][data-shell] .m-sheet .rail .nav-highlight,
 html:root[data-device="phone"][data-shell] .m-sheet .rail-spacer,
 html:root[data-device="phone"][data-shell] .m-sheet .rail-vert,
+html:root[data-device="phone"][data-shell] .m-sheet .rail .rail-sep,
+html:root[data-device="phone"][data-shell] .m-sheet #railSoon,
 html:root[data-device="phone"][data-shell] .m-sheet #railDef,
 html:root[data-device="phone"][data-shell] .m-sheet #railBook,
 html:root[data-device="phone"][data-shell] .m-sheet #railThreads,
@@ -957,7 +960,105 @@ html:root[data-device="phone"][data-shell] .m-poster-save{
   border:0!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important;
 }
 
-/* ---------- 11. 减弱动效兼容 ---------- */
+/* ---------- 11. 可选「纸墨朱砂 Atlas」主题 + 现代 CSS 渐进增强 + P0/P1 存储与隐私卡 ---------- */
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"][data-theme="light"]{
+  --bg:#f6f2e9;--paper:#f6f2e9;--card:#fbf8f2;
+  --fg:#26221e;--fg-strong:#181512;--mut:#6e665c;--mut2:#8d8478;
+  --ac:#c84b31;--ac2:#d97b4a;--ink:#c84b31;--soft:rgba(200,75,49,.10);
+  --m-ac-border:rgba(200,75,49,.28);--m-new-bg:rgba(200,75,49,.08);
+  --m-hair:rgba(30,27,24,.12);
+  --m-glass:rgba(251,248,242,.88);--m-glass-strong:rgba(251,248,242,.96);
+}
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"]:not([data-theme="light"]){
+  --bg:#121116;--paper:#121116;--card:#1b1a22;
+  --fg:#ece6db;--fg-strong:#f8f4ec;--mut:#a7a095;--mut2:#7a746c;
+  --ac:#e06348;--ac2:#ec9565;--ink:#e06348;--soft:rgba(224,99,72,.14);
+  --m-ac-border:rgba(224,99,72,.34);--m-new-bg:rgba(224,99,72,.12);
+  --m-hair:rgba(236,230,219,.11);
+  --m-glass:rgba(24,23,30,.90);--m-glass-strong:rgba(27,26,34,.96);
+}
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"] .m-tabbar button.on{
+  background:transparent!important;color:var(--fg)!important;
+}
+html:root[data-device="phone"][data-shell][data-m-accent="cinnabar"] .m-tabbar button.on::after{
+  content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--ac);opacity:1;
+}
+html:root[data-device="phone"][data-shell] button:focus-visible,
+html:root[data-device="phone"][data-shell] a:focus-visible{
+  outline:2px solid var(--ac);outline-offset:2px;
+}
+@supports (field-sizing:content){
+  html:root[data-device="phone"][data-shell] #v-chat .composer textarea{
+    field-sizing:content;min-height:2.2lh;max-height:6lh;
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
+}
+
+/* 本机存储水位卡（P0） */
+html:root[data-device="phone"][data-shell] .m-storage-card{
+  padding:12px 14px;border-radius:16px;
+  background:var(--card);border:1px solid var(--m-hair);
+  display:flex;flex-direction:column;gap:8px;
+}
+html:root[data-device="phone"][data-shell] .m-storage-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;
+}
+html:root[data-device="phone"][data-shell] .m-storage-top b{color:var(--fg);font-weight:500}
+html:root[data-device="phone"][data-shell] .m-storage-stat{font-size:12px;color:#3a8361;font-variant-numeric:tabular-nums}
+html:root[data-device="phone"][data-shell] .m-storage-card.warn .m-storage-stat{color:#d98236}
+html:root[data-device="phone"][data-shell] .m-storage-card.danger .m-storage-stat{color:#c84b31;font-weight:600}
+html:root[data-device="phone"][data-shell] .m-storage-bar{
+  height:5px;border-radius:999px;background:var(--m-hair);overflow:hidden;
+}
+html:root[data-device="phone"][data-shell] .m-storage-bar i{
+  display:block;height:100%;width:0%;border-radius:999px;background:#3a8361;transition:width .2s ease;
+}
+html:root[data-device="phone"][data-shell] .m-storage-card.warn .m-storage-bar i{background:#d98236}
+html:root[data-device="phone"][data-shell] .m-storage-card.danger .m-storage-bar i{background:#c84b31}
+html:root[data-device="phone"][data-shell] .m-storage-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);
+}
+html:root[data-device="phone"][data-shell] .m-storage-bk{
+  height:26px!important;padding:0 10px!important;border-radius:999px!important;
+  font-size:11.5px!important;color:var(--ink)!important;
+  background:var(--soft)!important;border:1px solid var(--m-ac-border)!important;box-shadow:none!important;flex-shrink:0;
+}
+
+/* 隐私与反馈卡（P1） */
+html:root[data-device="phone"][data-shell] .m-trust-card{
+  padding:12px 14px;border-radius:16px;
+  background:var(--card);border:1px solid var(--m-hair);
+  display:flex;flex-direction:column;gap:8px;
+}
+html:root[data-device="phone"][data-shell] .m-trust-card p{
+  margin:0;font-size:12px;line-height:1.58;color:var(--mut);
+}
+html:root[data-device="phone"][data-shell] .m-trust-card p strong{color:var(--fg);font-weight:500}
+html:root[data-device="phone"][data-shell] .m-trust-links{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:7px;border-top:1px solid var(--m-hair);font-size:12px;
+}
+html:root[data-device="phone"][data-shell] .m-trust-links a{
+  color:var(--ink);text-decoration:none;font-weight:500;
+}
+
+/* 保存失败可见弹窗条（P0） */
+html:root[data-device="phone"][data-shell] .m-save-alert{
+  position:fixed;top:calc(var(--m-st) + 10px);left:12px;right:12px;z-index:1200;
+  padding:12px 14px;border-radius:14px;
+  background:#2a1714;color:#fdebe7;border:1px solid rgba(224,99,72,.55);
+  box-shadow:0 14px 36px rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;
+}
+html:root[data-device="phone"][data-shell] .m-save-alert button{
+  height:30px!important;padding:0 11px!important;border-radius:999px!important;
+  background:#e06348!important;color:#fff!important;border:0!important;font-size:12px!important;flex-shrink:0;
+}
+
+/* ---------- 12. 减弱动效兼容 ---------- */
 @media (prefers-reduced-motion:reduce){
   html:root[data-device="phone"][data-shell] .m-sheet,
   html:root[data-device="phone"][data-shell] .m-tabbar,

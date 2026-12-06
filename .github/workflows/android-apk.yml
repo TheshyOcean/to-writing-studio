@@ -136,7 +136,10 @@ jobs:
           if os.path.isfile("README.md"):
               with open("README.md", "r", encoding="utf-8") as f:
                   readme = f.read()
-              m = re.search(r"\*\*Beta V[0-9.]+\s*·[^*]+\*\*\s*\n+([^\n]+)", readme)
+              # Prefer Android-specific changelog entry so Mac release notes never leak into Android updater
+              m = re.search(r"\*\*Beta V[0-9.]+\s*·[^*]*(?:Android|手机)[^*]*\*\*\s*\n+([^\n]+)", readme, re.I)
+              if not m:
+                  m = re.search(r"\*\*Beta V[0-9.]+\s*·[^*]+\*\*\s*\n+([^\n]+)", readme)
               if m:
                   notes = m.group(1).strip()
           if not notes:
@@ -177,6 +180,13 @@ jobs:
           NOTES="$(python3 -c 'import json; print(json.load(open("dist/android-update.json"))["notes"])')"
           if gh release view android-latest >/dev/null 2>&1; then
             gh release edit android-latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+            # Remove stale older versioned APKs so android-latest never mixes old and new APKs
+            CURRENT_APK="ToWritingStudio-${VER_SAFE}-Android.apk"
+            for old_asset in $(gh release view android-latest --json assets -q '.assets[].name' | grep -E '^ToWritingStudio-Beta-V.*-Android\.apk$' || true); do
+              if [[ "$old_asset" != "$CURRENT_APK" ]]; then
+                gh release delete-asset android-latest "$old_asset" --yes || true
+              fi
+            done
             gh release upload android-latest \
               "dist/web-core.zip" \
               "dist/ToWritingStudio-Android-latest.apk" \
