@@ -885,7 +885,7 @@
     }
     var maxV = Math.max.apply(null, bars.map(function (b) { return b.v; }).concat([40]));
     var bw = Math.min(28, Math.floor(760 / bars.length) - 8);
-    var gap = Math.max(6, Math.floor((780 - bw * bars.length) / Math.max(1, bars.length - 1)));
+    var gap = Math.min(18, Math.max(6, Math.floor((780 - bw * bars.length) / Math.max(1, bars.length - 1))));
     bars.forEach(function (b, idx) {
       var bh = Math.max(18, Math.round((b.v / maxV) * 124));
       var x = 144 + idx * (bw + gap);
@@ -1022,7 +1022,7 @@
       setTimeout(function () {
         var a = document.activeElement;
         if (!a || !a.matches(EDIT)) root.classList.remove('m-typing');
-        if (punctBar && (!a || a.tagName !== 'TEXTAREA' || !a.closest('#v-book'))) {
+        if (punctBar && (!a || (!a.closest('#mPunctBar') && (a.tagName !== 'TEXTAREA' || !a.closest('#v-book'))))) {
           punctBar.classList.remove('open');
         }
       }, 90);
