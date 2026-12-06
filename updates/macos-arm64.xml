@@ -7,6 +7,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>To Writing Studio update feed for macOS</description>
     <language>zh-CN</language>
     <item>
+      <title>To Writing Studio Beta V4.1.7</title>
+      <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.7-beta</link>
+      <description>左侧昼夜按钮每点一次即切换明暗。跟随系统可在外观设置里开启。</description>
+      <sparkle:version>4.1.7</sparkle:version>
+      <sparkle:shortVersionString>4.1.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.7-macOS-arm64.dmg" sparkle:edSignature="oLQbMWb05JNem07H0b8MTeZWQfOGEn0bzBSvqiTWuCZRnXO6lxgaMaxVIohWVGmcGoOpP6wwpeDP2G1RUiitDg==" length="68307289" type="application/octet-stream"></enclosure>
+      <sparkle:deltas>
+        <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-4.1.6-to-4.1.7-macOS-arm64.delta" sparkle:deltaFrom="4.1.6" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="vyVbihZ1B/RYPMgY7/WUK/i6vyhfnBZXvhUvTkb7npxY1dLLHpkkcDo7lPMag1L341GFDSxyu7jJcgqAjZ/ABg==" length="2894" type="application/octet-stream"></enclosure>
+      </sparkle:deltas>
+    </item>
+    <item>
       <title>To Writing Studio Beta V4.1.6</title>
       <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.6-beta</link>
       <description>macOS 应用包、安装盘和窗口统一采用英文名称 To Writing Studio。</description>
@@ -44,6 +56,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: iyo4rLlOnHmS1qHUXCsE2MRJIuKz9812CAr/QokxclTCAtrL8QceDkxXciJuLLPto9MUFeKtvPJIxyUcwjz+Ag==
-length: 3807
+edSignature: eMtDeBOF8f6hiiCgkQjSgdTYZ1PgzZD6izgoEff0KRFeNkpYefhxqBuHG65gPzVehlZwJJ+OW6GAaDBCDtxIDg==
+length: 5002
 -->
