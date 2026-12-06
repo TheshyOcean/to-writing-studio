@@ -1772,6 +1772,8 @@ html.kb-open .chat{padding-bottom:2px;}
 .anno-item i{font-style:normal;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
 .anno-item button{color:var(--tx-3);font-size:13px;line-height:1;padding:2px 4px;}
 .anno-item button:hover{color:var(--sig-red);}
+#themeSeg button{display:inline-flex;align-items:center;gap:6px;}
+#themeSeg button svg{width:16px;height:16px;flex:none;}
 @media (pointer:coarse){
   .anno-text{line-height:1.95;}
   .seg-edit textarea{font-size:16px;}
@@ -2005,7 +2007,7 @@ html.kb-open .chat{padding-bottom:2px;}
               <span class="ico" style="--c:var(--i7)" data-ico="sync">版</span>
               <span class="row-main">
                 <span class="row-ttl">版本与更新</span>
-                <span class="row-sub">Beta V4.1.7</span>
+                <span class="row-sub">Beta V4.1.8</span>
               </span>
               <button class="mini-btn" id="btnVersionUpdate">查看</button>
             </div>
@@ -2060,10 +2062,10 @@ html.kb-open .chat{padding-bottom:2px;}
 
           <div class="cfg-sec">
             <div class="cfg-label"><span class="sq"></span>外观 / Appearance</div>
-            <div class="seg" id="themeSeg">
-              <button data-t="dark">夜读</button>
-              <button data-t="light">昼读</button>
-              <button data-t="auto" class="on">跟随系统</button>
+            <div class="seg" id="themeSeg" role="group" aria-label="阅读配色">
+              <button type="button" data-t="dark" aria-pressed="false">夜读</button>
+              <button type="button" data-t="light" aria-pressed="false">昼读</button>
+              <button type="button" data-t="auto" class="on" aria-pressed="true">跟随系统</button>
             </div>
             <div class="cfg-hint" id="themeHint">跟随系统</div>
           </div>
@@ -2086,7 +2088,7 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="sb hide-sm">MODEL <b id="sbModel">deepseek-chat</b></span>
     <span class="sp"></span>
     <span class="hz"></span>
-    <span class="sb hide-sm">BUILD <b>Beta V4.1.7</b></span>
+    <span class="sb hide-sm">BUILD <b>Beta V4.1.8</b></span>
     <span class="sb">© To Writing Studio</span>
   </footer>
 </div>
@@ -2302,9 +2304,14 @@ function themeLabel(t){
 function paintTheme(t){
   S.resolved=resolveTheme(t);
   document.documentElement.setAttribute('data-theme',S.resolved);
+  document.documentElement.setAttribute('data-theme-mode',t);
   var m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content',S.resolved==='light'?'#efeef6':'#141317');
-  $$('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  $$('#themeSeg button').forEach(function(b){
+    var selected=b.dataset.t===t;
+    b.classList.toggle('on',selected);
+    b.setAttribute('aria-pressed',String(selected));
+  });
   var hint=$('themeHint');
   if(hint){
     hint.textContent=(t==='auto')
@@ -4077,7 +4084,7 @@ window.TWSApiSettings({
 
 })();
 </script>
-<script src="terminal-redesign.js?v=3.5.3&amp;rev=theme-toggle"></script>
+<script src="terminal-redesign.js?v=3.5.3&amp;rev=reading-icons"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
 <script src="js/tws-views.js?v=4.0.0&amp;rev=temp-guard"></script>
@@ -4100,7 +4107,7 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=3.8.12"></script>
-<script src="studio.js?v=4.1.7&amp;ui=welcome&amp;art=studio"></script>
+<script src="studio.js?v=4.1.8&amp;ui=welcome&amp;art=studio"></script>
 <script src="js/tws-updates.js"></script>
 <script src="js/tws-cloud.js"></script>
 </body>

@@ -12,6 +12,9 @@
     settings:'<path d="M4 7h16M4 17h16"/><rect x="7" y="4" width="4" height="6"/><rect x="14" y="14" width="4" height="6"/>',
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5l1.5 1.5M5 19l1.5-1.5M17.5 6.5l1.5-1.5"/>',
     moon:'<path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/>',
+    readingDay:'<path d="M5 20V10a7 7 0 0 1 14 0v10M3 20h18M12 3v17M5 12h14"/><path d="m14.8 16.8 1.8-1.8" opacity=".6"/>',
+    readingNight:'<path d="M12 5h5l3 7H9l3-7Z" fill="currentColor" fill-opacity=".12"/><path d="M12 5a4 4 0 0 0-6 3.5V19M3.5 19H11M12 16l-1 2m5-2v2m3-2 1 2"/>',
+    readingAuto:'<path d="M4.2 9.4a8.2 8.2 0 0 1 13.9-3.2l1.5 1.6m0-4v4h-4M19.8 14.6a8.2 8.2 0 0 1-13.9 3.2l-1.5-1.6m0 4v-4h4M12 8.2V12l2.5 1.5" stroke-linecap="round" stroke-linejoin="round"/>',
     copy:'<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>',
     edit:'<path d="m4 16 12-12 4 4-12 12H4v-4Z"/><path d="m13 7 4 4"/>',
     regen:'<path d="M20 7V3M20 7h-4M20 7a9 9 0 1 0 1 8"/>',
@@ -90,21 +93,42 @@
     var em=chat.querySelector('.empty');if(em&&!em.dataset.styled){em.dataset.styled='1';em.querySelector('.em-t').innerHTML='让故事，<br>在此发生<span class="studio-period">.</span>';em.querySelector('.em-d').textContent='从一个人物、一场相遇，或一句尚未完成的话开始。';em.querySelector('.em-en').textContent='EVERY WORLD BEGINS WITH A WORD';em.querySelector('.em-mark').innerHTML=svg('pen');var c=em.querySelector('[data-cfg]');if(c)c.textContent='配置创作引擎';}
   }
   new MutationObserver(function(){if(!frame)frame=requestAnimationFrame(enhance);}).observe(chat,{childList:true,subtree:true,characterData:true});enhance();
+  var readingModes={
+    light:{icon:'readingDay',label:'昼读'},
+    dark:{icon:'readingNight',label:'夜读'},
+    auto:{icon:'readingAuto',label:'跟随系统'}
+  };
+  if(root.dataset.themeMode){
+    document.querySelectorAll('#themeSeg button[data-t]').forEach(function(control){
+      var mode=readingModes[control.dataset.t];
+      if(mode)control.insertAdjacentHTML('afterbegin',svg(mode.icon));
+    });
+  }
   function themePaint(){
     if(theme){
       var dark=root.dataset.theme==='dark';
-      theme.innerHTML=svg(dark?'sun':'moon');
-      if(mobile){
-        theme.title=dark?'切换日间 / 跟随系统':'切换夜间 / 跟随系统';
-      }else{
-        var label=dark?'切换到昼读':'切换到夜读';
+      var mode=readingModes[root.dataset.themeMode];
+      if(mode){
+        var next=dark?'昼读':'夜读';
+        var label=mode.label+' · 切换到'+next;
+        theme.innerHTML=svg(mode.icon);
         theme.title=label;
         theme.setAttribute('aria-label',label);
+        theme.classList.toggle('on',root.dataset.themeMode==='auto');
+      }else{
+        theme.innerHTML=svg(dark?'sun':'moon');
+        if(mobile){
+          theme.title=dark?'切换日间 / 跟随系统':'切换夜间 / 跟随系统';
+        }else{
+          var fallbackLabel=dark?'切换到昼读':'切换到夜读';
+          theme.title=fallbackLabel;
+          theme.setAttribute('aria-label',fallbackLabel);
+        }
       }
     }
     root.style.colorScheme=root.dataset.theme;
   }
-  new MutationObserver(themePaint).observe(root,{attributes:true,attributeFilter:['data-theme']});themePaint();
+  new MutationObserver(themePaint).observe(root,{attributes:true,attributeFilter:['data-theme','data-theme-mode']});themePaint();
   document.querySelectorAll('.cfg-sec .ico[data-ico]').forEach(function(e){e.innerHTML=svg(e.dataset.ico);e.classList.add('studio-ico');});
   var railButtons=document.querySelectorAll('.rail-btn');railButtons.forEach(function(b){if(b.dataset.go)b.setAttribute('aria-label',b.dataset.go==='v-chat'?'创作对话':'系统配置');});
   /* ---- 侧栏滑动高亮：黄色选中块平滑移动 ---- */

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>在线体验</strong></a> ·
-  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.7-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
+  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg"><strong>下载 Mac 内测版（Apple 芯片）</strong></a> ·
   <a href="https://github.com/TheshyOcean/to-writing-studio/releases">发布记录</a>
 </p>
 
@@ -41,6 +41,10 @@ To Writing Studio 是为小说和长篇创作做的 AI 工作台。把书稿、�
 > - **6 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）都只升这一位。
 >
 > 升前面的号时，后面的号归零（如 V3.4.6 → V3.5.0）。
+
+**Beta V4.1.8 · 2026-12-06（Mac）**
+
+外观设置新增夜读台灯、昼读拱窗和跟随系统时钟图标。左侧工具栏显示当前阅读模式。 [查看发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.8-beta)
 
 **Beta V4.1.7 · 2026-12-06（Mac）**
 
