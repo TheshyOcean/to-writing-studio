@@ -24,7 +24,24 @@
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   function store(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function patch(p) { var v = load(); Object.keys(p).forEach(function (k) { if (p[k] === undefined) delete v[k]; else v[k] = p[k]; }); store(v); return v; }
-  function clientId() { return root.getAttribute('data-device') === 'phone' ? 'to-mobile' : 'to-web'; }
+  function clientId() {
+    if (window.TWSAndroid && window.TWSAndroid.requestAccount) return 'to-android';
+    var nativeAccount = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toAccount;
+    if (nativeAccount) return window.chrome && window.chrome.webview ? 'to-windows' : 'to-macos';
+    return root.getAttribute('data-device') === 'phone' ? 'to-mobile' : 'to-web';
+  }
+  var CLIENT_LABELS = {
+    'to-web': '网页版',
+    'to-mobile': '移动端',
+    'to-windows': 'Windows 客户端',
+    'to-macos': 'macOS 客户端',
+    'to-android': 'Android 客户端'
+  };
+  function clientLabel(device) {
+    var id = device.current ? clientId() : device.client;
+    if (id === 'to-web' && !device.current) return '网页或旧版客户端';
+    return Object.hasOwn(CLIENT_LABELS, id) ? CLIENT_LABELS[id] : (id || '未知客户端');
+  }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* ============================================================
@@ -539,7 +556,7 @@
     authed('/v1/sessions').then(function (list) {
       var ul = st.querySelector('.ac-devs'); if (!ul) return;
       ul.innerHTML = list.map(function (d) {
-        return '<li' + (d.current ? ' class="cur"' : '') + '><div><b>' + esc(d.device_name || '未知设备') + '</b><span>' + esc(d.client) + ' · ' + (d.current ? '当前设备' : ago(d.last_used_at)) + '</span></div>' +
+        return '<li' + (d.current ? ' class="cur"' : '') + '><div><b>' + esc(d.device_name || '未知设备') + '</b><span>' + esc(clientLabel(d)) + ' · ' + (d.current ? '当前设备' : ago(d.last_used_at)) + '</span></div>' +
           (d.current ? '<em>此处</em>' : '<button type="button" class="ac-link mute" data-a="kick" data-id="' + esc(d.id) + '">移除</button>') + '</li>';
       }).join('') || '<li class="ac-ph">没有其他设备</li>';
     }, function () {});
