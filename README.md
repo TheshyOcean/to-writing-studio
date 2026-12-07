@@ -16,6 +16,7 @@
 <p>
   <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-在线体验-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Online" /></a>
   <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.1.8-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.1.8" /></a>
+  <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.1.8-0078d4?style=flat-square" alt="Windows Beta V4.1.8" /></a>
   <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.1.4-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.1.4" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="GitHub Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
@@ -190,6 +191,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Web 网页版** | 最新持续同步 | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 零安装，支持 PWA 离线缓存与设备自适应；也可下载仓库双击 `index.html` 本地运行 |
 | **macOS 客户端** | `Beta V4.1.8` | [**下载 DMG（Apple 芯片）→**](https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg) | 原生离线应用，支持软件内 Sparkle 签名自动检查更新与账号云备份 |
+| **Windows 客户端** | `Beta V4.1.8` | 本地预览 | Windows x64，与 macOS 共用桌面工作台界面 |
 | **Android 客户端** | `Beta V4.1.4` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏；永久固定签名、内置 **~500 KB 秒级热更新**与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
 
 ### 从哪里开始
