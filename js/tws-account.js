@@ -26,6 +26,9 @@
     if (window.TWSAndroid && window.TWSAndroid.requestAccount) return 'to-android';
     var nativeAccount = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toAccount;
     if (nativeAccount) return window.chrome && window.chrome.webview ? 'to-windows' : 'to-macos';
+    return legacyClientId();
+  }
+  function legacyClientId() {
     return root.getAttribute('data-device') === 'phone' ? 'to-mobile' : 'to-web';
   }
   var CLIENT_LABELS = {
@@ -260,7 +263,10 @@
   function ping(base) {
     if (!base) { health = { base: '', ok: null, registration: 'invite', at: Date.now() }; return Promise.resolve(health); }
     return raw('/v1/health', { base: base, timeout: 6000 }).then(function (j) {
-      health = { base: base, ok: !!j.ok, registration: j.registration || 'invite', at: Date.now() };
+      health = {
+        base: base, ok: !!j.ok, registration: j.registration || 'invite', at: Date.now(),
+        sessionClientIds: Array.isArray(j.session_client_ids) ? j.session_client_ids : []
+      };
       return health;
     }, function (e) { health = { base: base, ok: false, registration: 'invite', at: Date.now(), err: e.message }; return health; });
   }
@@ -333,7 +339,10 @@
       if (!pw) { $('acPw').focus(); return say(msg, '请填写密码'); }
       if (mode === 'register' && pw.length < 8) { $('acPw').focus(); return say(msg, '密码至少 8 位'); }
       busy(btn, true); say(msg, '');
-      var body = { name: name, password: pw, client_id: clientId() };
+      var id = clientId();
+      // Preserve the login contract for servers that do not advertise native client IDs.
+      var supported = health.base === server() && health.ok && health.sessionClientIds.includes(id);
+      var body = { name: name, password: pw, client_id: supported ? id : legacyClientId() };
       if (mode === 'register') body.invite = (($('acInv') || {}).value || '').trim();
       raw(mode === 'login' ? '/v1/login' : '/v1/register', { body: body }).then(function (j) {
         take(j);
