@@ -101,7 +101,7 @@
 
 - **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (or clone and open `index.html` locally — zero build step!)
 - **macOS (Apple Silicon)**: [Download DMG (`Beta V4.1.8`) →](https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg)
-- **Windows (x64)**: `Beta V4.1.8` local preview with the same writing workspace as macOS.
+- **Windows (x64)**: [Download the Beta V4.1.8 preview →](https://github.com/TheshyOcean/to-writing-studio/releases/tag/windows-latest) for the same writing workspace as macOS.
 - **Android**: [Download APK (`Beta V4.1.4`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
 
 ## License
