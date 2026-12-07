@@ -9,7 +9,7 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-v4.1.4';
+var CACHE = 'tws-v4.1.8';
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
   'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg',
@@ -21,7 +21,7 @@ var CORE = [
   'js/tws-chat-scroll.js', 'js/tws-writing.js', 'js/tws-api.js', 'js/tws-api-settings.js', 'js/tws-data.js', 'js/tws-features.js', 'js/tws-views.js', 'js/tws-define.js', 'js/tws-brain.js',
   'js/tws-fun.js', 'js/tws-persona.js', 'js/tws-backup.js', 'js/tws-flow.js', 'js/tws-search.js',
   'js/tws-kit.js', 'js/tws-io.js', 'js/tws-craft.js', 'js/tws-meter.js', 'js/tws-sync.js', 'js/tws-finis.js', 'js/tws-account.js', 'js/tws-cloud.js',
-  'js/tws-entrance.js', 'js/tws-entrance.css',
+  'js/tws-entrance.js', 'js/tws-entrance.css', 'js/tws-updates.js',
   'js/tws-pdf.js', 'vendor/pdfjs/asset-index.json',
   'vendor/pdfjs/pdf.min.mjs.gz', 'vendor/pdfjs/pdf.worker.min.mjs.gz',
   'vendor/pdfjs/assets-0.bin.gz', 'vendor/pdfjs/assets-1.bin.gz',

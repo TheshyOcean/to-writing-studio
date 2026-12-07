@@ -23,6 +23,8 @@
   }
 
   start.href = modes[mode];
+  var version = document.querySelector('.welcome-version[data-mobile-version]');
+  if (version && mode === 'mobile') version.textContent = version.dataset.mobileVersion;
   modeLinks.forEach(function (link) {
     if (link.dataset.mode === mode) link.setAttribute('aria-current', 'true');
   });
