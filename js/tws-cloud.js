@@ -211,7 +211,7 @@
     entry = document.createElement('div');
     entry.className = 'row';
     entry.style.marginTop = '8px';
-    entry.innerHTML = '<span class="ico" style="--c:var(--i4)" aria-hidden="true">云</span>' +
+    entry.innerHTML = '<span class="ico" style="--c:var(--i4)" data-settings-icon="cloud" aria-hidden="true">云</span>' +
       '<span class="row-main"><span class="row-ttl">账号云备份</span><span class="row-sub">保存书稿和模型设置</span></span>' +
       '<button type="button" class="mini-btn">打开</button>';
     backup.closest('.row').after(entry);

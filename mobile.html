@@ -1780,6 +1780,7 @@ html.kb-open .chat{padding-bottom:2px;}
 }
 </style>
 <link rel="stylesheet" href="terminal-redesign.css?v=3.5.3">
+<link rel="stylesheet" href="js/tws-settings-icons.css">
 <link rel="stylesheet" href="boot-ink.css?v=3.4.2&amp;art=studio">
 <link rel="stylesheet" href="js/tws.css?v=4.0.0">
 <link rel="stylesheet" href="studio.css?v=3.8.12&amp;ui=welcome&amp;art=studio&amp;rev=characters-documents">
@@ -1993,7 +1994,7 @@ html.kb-open .chat{padding-bottom:2px;}
               <button class="mini-btn" id="btnProvider">选服务商</button>
             </div>
             <div class="row" style="margin-top:8px">
-              <span class="ico" style="--c:var(--i7)" data-ico="sync">串</span>
+              <span class="ico" style="--c:var(--i7)" data-settings-icon="config" aria-hidden="true">串</span>
               <span class="row-main">
                 <span class="row-ttl">配置串 / Sync</span>
                 <span class="row-sub">搬运接口、模型和生成参数 · 导出不含密钥</span>
@@ -2002,7 +2003,7 @@ html.kb-open .chat{padding-bottom:2px;}
               <button class="mini-btn" id="btnImport">导入</button>
             </div>
             <div class="row" style="margin-top:8px">
-              <span class="ico" style="--c:var(--i7)" data-ico="book">备</span>
+              <span class="ico" style="--c:var(--i7)" data-settings-icon="book" aria-hidden="true">备</span>
               <span class="row-main">
                 <span class="row-ttl">全书备份 / Backup</span>
                 <span class="row-sub" id="bkHint">把整本书存成一个文件，换设备也能接着写</span>
@@ -4107,7 +4108,7 @@ window.TWSApiSettings({
 <script src="js/tws-meter.js?v=3.7.1"></script>
 <script src="js/tws-sync.js?v=3.5.0"></script>
 <script src="js/tws-finis.js?v=3.8.13"></script>
-<script src="js/tws-account.js?v=4.1.4&amp;art=studio&amp;rev=default-server"></script>
+<script src="js/tws-account.js?v=4.1.4&amp;art=studio&amp;rev=default-server&amp;icons=1"></script>
 <script src="js/tws-revision.js?v=3.8.8"></script>
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
@@ -4116,6 +4117,6 @@ window.TWSApiSettings({
 <!-- 手机版外壳：只改布局与手势，功能模块与电脑版共用 -->
 <link rel="stylesheet" href="mobile.css?v=4.1.4&amp;ui=welcome&amp;art=studio&amp;rev=mobile-kbfix">
 <script src="mobile.js?v=4.1.4&amp;ui=welcome&amp;art=studio&amp;rev=mobile-kbfix"></script>
-<script src="js/tws-cloud.js"></script>
+<script src="js/tws-cloud.js?rev=settings-icons"></script>
 </body>
 </html>
