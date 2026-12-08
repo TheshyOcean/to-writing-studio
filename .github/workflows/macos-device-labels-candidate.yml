@@ -1,0 +1,62 @@
+name: macOS device labels candidate
+
+on:
+  push:
+    branches: [build/macos-device-labels-preview]
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build against the existing Sparkle public key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous=ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg
+          gh release download v4.1.8-beta --pattern "$previous" --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' b29d145d1ad39f173bceeb42ae4d86f404a045c2583486d93b89202bb05967e2 "$RUNNER_TEMP/$previous" | shasum -a 256 -c -
+          mount="$RUNNER_TEMP/previous-to-writing-studio"
+          mkdir -p "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/$previous"
+          trap 'hdiutil detach "$mount" >/dev/null || true' EXIT
+          previous_app="$mount/To Writing Studio.app/Contents"
+          export TWS_UPDATE_PUBLIC_KEY="$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$previous_app/Info.plist")"
+          export TWS_SPARKLE_DIST="$RUNNER_TEMP/tws-sparkle"
+          mkdir -p "$TWS_SPARKLE_DIST"
+          ditto "$previous_app/Frameworks/Sparkle.framework" "$TWS_SPARKLE_DIST/Sparkle.framework"
+          hdiutil detach "$mount"
+          trap - EXIT
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for name in ('studio.js', 'desktop.html', 'index.html'):
+              path = Path(name)
+              original = path.read_text(encoding='utf-8')
+              if 'Beta V4.1.8' not in original:
+                  raise RuntimeError(f'Unexpected version in {name}')
+              path.write_text(original.replace('Beta V4.1.8', 'Beta V4.1.9').replace('studio.js?v=4.1.8', 'studio.js?v=4.1.9'), encoding='utf-8')
+          PY
+          bash tools/build-macos-dmg.sh
+
+          app='dist/To Writing Studio.app'
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = 4.1.9
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$TWS_UPDATE_PUBLIC_KEY"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SURequireSignedFeed' "$plist")" = true
+          test "$(lipo -archs "$app/Contents/MacOS/ToWritingStudio")" = arm64
+          codesign --verify --deep --strict "$app"
+          grep -q 'session_client_ids' "$app/Contents/Resources/web/js/tws-account.js"
+          grep -q 'Beta V4.1.9' "$app/Contents/Resources/web/desktop.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToWritingStudio-Beta-V4.1.9-macOS-arm64-candidate
+          path: dist/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg
+          if-no-files-found: error
+          retention-days: 7
