@@ -52,7 +52,7 @@
   };
   var ids = {twsBtnNewCard:'add',twsBtnExtract:'extract',twsBtnNewThread:'add',dfNewChar:'person',btnMore:'more',twsChapterChip:'library',btnCfgBack:'back',twsBtnPrompts:'term',twsBtnTpl:'template',btnNewAgent:'add',btnNewSkill:'add'};
   var kind = {character:'person',person:'person',location:'place',place:'place',term:'term',concept:'term',item:'term',relation:'relation',thread:'thread',timeline:'timeline',char:'person',chars:'person',rel:'relation',plot:'plot',film:'film',template:'template',tpl:'template',lore:'library',world:'world'};
-  var selector='#btnMore,#twsChapterChip,button.mini-btn,button.tws-btn,button.btn.ghost,button.tws-tpl-btn,.tws-ai-bar button,.df-bar button,.br-seg button,#themeSeg button,#stNight button,button[data-pact=addvol],#twsLoreTabs [data-kind],#twsThreadTabs [data-tab],#dfTabs [data-t]';
+  var selector='#btnMore,#twsChapterChip,button.mini-btn,button.tws-btn,button.btn.ghost,button.tws-tpl-btn,.tws-ai-bar button,.df-bar button,.br-seg button,#themeSeg:not([data-reading-icons]) button,#stNight button,button[data-pact=addvol],#twsLoreTabs [data-kind],#twsThreadTabs [data-tab],#dfTabs [data-t]';
   function convert(el) {
     if (el.classList.contains('tws-ib') || el.classList.contains('tws-head-goal') || el.closest('.tws-sel-bar')) return;
     if (el.closest('#stNight')) { var name=Array.from(el.childNodes).filter(function(n){return n.nodeType===3;}).map(function(n){return n.nodeValue;}).join('').trim(); if(name){el.setAttribute('aria-label',name);el.title=name;} el.classList.add('tws-theme-icon'); return; }

@@ -7,6 +7,19 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>To Writing Studio update feed for macOS</description>
     <language>zh-CN</language>
     <item>
+      <title>To Writing Studio Beta V4.1.9</title>
+      <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.9-beta</link>
+      <description>修复三个阅读模式的重复图标，并区分 To Account 会话的设备平台。</description>
+      <sparkle:version>4.1.9</sparkle:version>
+      <sparkle:shortVersionString>4.1.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <pubDate>Tue, 08 Dec 2026 14:10:08 +0000</pubDate>
+      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg" sparkle:edSignature="L1n77zqhu/ydbydTcM9/fWPtq/DpbFJXuDYLw31rdXss2t+79C/8r3dLbCAQWH9PyzlwDvqxS8G1E46aKc0EBA==" length="71356592" type="application/octet-stream"></enclosure>
+      <sparkle:deltas>
+        <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-4.1.8-to-4.1.9-macOS-arm64.delta" sparkle:deltaFrom="4.1.8" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="qZVEPBc3wnsB24TifNmR0Wzqhi/NTGh10/xk4bvMb24MSGlgjVxUD2Q7HlTrr2ZukPGJ44ILJVaJ0f0n/kk4Ag==" length="3586" type="application/octet-stream"></enclosure>
+      </sparkle:deltas>
+    </item>
+    <item>
       <title>To Writing Studio Beta V4.1.8</title>
       <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.8-beta</link>
       <description>外观设置新增夜读台灯、昼读拱窗和跟随系统时钟图标。侧栏显示当前模式。</description>
@@ -68,6 +81,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: xkiOjt08XwXKNGrFpt8n78rQosXfJKecCE0szE759YR1Iolv0QttTF0Yw+URNtQXFLWhsvs/A3ycf/b22hzZCA==
-length: 6209
+edSignature: g3R5njE5ijaPJ2WZwgZweXFhQeuAPqYvwlICJ4uGKijI3RNIzUeCxaSBrfrkDQ7yEIUYtlePet76VJ3TzObqBA==
+length: 7458
 -->

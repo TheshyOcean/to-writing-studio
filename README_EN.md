@@ -15,8 +15,8 @@
 
 <p>
   <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Live%20Demo-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Live Demo" /></a>
-  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.1.8-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.1.8" /></a>
-  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.1.8-0078d4?style=flat-square" alt="Windows Beta V4.1.8" /></a>
+  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.1.9-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.1.9" /></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.1.9-0078d4?style=flat-square" alt="Windows Beta V4.1.9" /></a>
   <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.1.4-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
@@ -100,8 +100,8 @@
 ## Downloads
 
 - **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (or clone and open `index.html` locally — zero build step!)
-- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.1.8`) →](https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg)
-- **Windows (x64)**: [Download the Beta V4.1.8 preview →](https://github.com/TheshyOcean/to-writing-studio/releases/tag/windows-latest) for the same writing workspace as macOS.
+- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.1.9`) →](https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg)
+- **Windows (x64)**: [Download the Beta V4.1.9 preview →](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.1.9-windows-beta) for the same writing workspace as macOS.
 - **Android**: [Download APK (`Beta V4.1.4`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
 
 ## License

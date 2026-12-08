@@ -99,12 +99,10 @@
     auto:{icon:'readingAuto',label:'跟随系统'}
   };
   var desktopReading=root.dataset.device!=='phone'&&Boolean(root.dataset.themeMode);
-  if(desktopReading){
-    document.querySelectorAll('#themeSeg button[data-t]').forEach(function(control){
-      var mode=readingModes[control.dataset.t];
-      if(mode)control.insertAdjacentHTML('afterbegin',svg(mode.icon));
-    });
-  }
+  document.querySelectorAll('#themeSeg[data-reading-icons] button[data-t]').forEach(function(control){
+    var mode=readingModes[control.dataset.t];
+    if(mode&&!control.querySelector('svg'))control.insertAdjacentHTML('afterbegin',svg(mode.icon));
+  });
   function themePaint(){
     if(theme){
       var dark=root.dataset.theme==='dark';
