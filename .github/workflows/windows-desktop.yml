@@ -46,8 +46,21 @@ jobs:
           $base = "windows/build/To-Writing-Studio-Beta-V$version-Windows-x64"
           foreach ($path in @("$base.exe", "$base-Setup.exe")) {
             $file = Get-Item -LiteralPath $path
-            if ($file.VersionInfo.FileVersion -ne "$version.0") { throw "Incorrect version in $path" }
+            $info = $file.VersionInfo
+            $actual = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
+            if ($actual -ne "$version.0") { throw "Incorrect numeric version $actual in $path" }
           }
+          $assembly = [Reflection.Assembly]::LoadFile((Get-Item -LiteralPath "$base.exe").FullName)
+          $payload = [IO.Compression.ZipArchive]::new($assembly.GetManifestResourceStream('To.Payload'))
+          try {
+            $reader = [IO.StreamReader]::new($payload.GetEntry('www/desktop.html').Open())
+            try {
+              $html = $reader.ReadToEnd()
+              if (!$html.Contains('data-reading-icons') -or !$html.Contains("Beta V$version")) {
+                throw 'Packaged workspace is missing the reading mode repair or desktop version'
+              }
+            } finally { $reader.Dispose() }
+          } finally { $payload.Dispose() }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-desktop-x64
