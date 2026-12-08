@@ -43,12 +43,13 @@ jobs:
           $version = [regex]::Match($studio, "(?m)^var VERSION='Beta V(\d+\.\d+\.\d+)';").Groups[1].Value
           if (!$version) { throw 'Missing desktop version' }
           .\windows\build.ps1 -SdkPath (Join-Path $env:RUNNER_TEMP 'webview2') -InstallerCompiler (Join-Path $env:RUNNER_TEMP 'inno\ISCC.exe')
+          $build = Get-Content -Raw windows/build/windows-update-build.json | ConvertFrom-Json
           $base = "windows/build/To-Writing-Studio-Beta-V$version-Windows-x64"
           foreach ($path in @("$base.exe", "$base-Setup.exe")) {
             $file = Get-Item -LiteralPath $path
             $info = $file.VersionInfo
             $actual = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
-            if ($actual -ne "$version.0") { throw "Incorrect numeric version $actual in $path" }
+            if ($actual -ne "$version.$($build.nativeRevision)") { throw "Incorrect numeric version $actual in $path" }
           }
           $assembly = [Reflection.Assembly]::LoadFile((Get-Item -LiteralPath "$base.exe").FullName)
           $payload = [IO.Compression.ZipArchive]::new($assembly.GetManifestResourceStream('To.Payload'))
