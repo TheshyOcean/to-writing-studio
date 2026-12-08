@@ -9,7 +9,7 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-v4.1.9';
+var CACHE = 'tws-v4.1.9-settings-icons';
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
   'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg',
@@ -26,7 +26,7 @@ var CORE = [
   'vendor/pdfjs/pdf.min.mjs.gz', 'vendor/pdfjs/pdf.worker.min.mjs.gz',
   'vendor/pdfjs/assets-0.bin.gz', 'vendor/pdfjs/assets-1.bin.gz',
   'vendor/pdfjs/assets-2.bin.gz', 'vendor/pdfjs/assets-3.bin.gz',
-  'js/tws-action-icons.js',
+  'js/tws-action-icons.js', 'js/tws-settings-icons.css',
   'js/tws-revision.js', 'js/tws-revision.css', 'js/tws-desk.js', 'js/tws-desk.css', 'js/tws-ask.js', 'js/tws-ask.css',
   'logo/to-feather.png', 'logo/to-wordmark.png', 'logo/to-app-32.png',
   'logo/to-app-180.png', 'logo/to-app-192.png', 'logo/to-app-512.png',

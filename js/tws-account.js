@@ -610,7 +610,7 @@
     if (row && !$('btnAcct')) {
       var r = document.createElement('div');
       r.className = 'row'; r.style.marginTop = '8px';
-      r.innerHTML = '<span class="ico" style="--c:var(--i3)" data-ico="user">账</span><span class="row-main"><span class="row-ttl">账号 / Account</span>' +
+      r.innerHTML = '<span class="ico" style="--c:var(--i3)" data-settings-icon="account" aria-hidden="true">账</span><span class="row-main"><span class="row-ttl">账号 / Account</span>' +
         '<span class="row-sub" id="acctHint"></span></span><button class="mini-btn" id="btnAcct">登录</button>';
       row.parentNode.insertBefore(r, row);
       $('btnAcct').addEventListener('click', function () { open(); });
