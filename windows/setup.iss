@@ -9,7 +9,10 @@ AppId={#StudioAppId}
 AppName={#StudioAppName}
 AppVersion={#AppVersion}
 AppPublisher=To Writing Studio
-VersionInfoVersion={#AppVersion}.0
+#ifndef AppBuild
+#define AppBuild "0"
+#endif
+VersionInfoVersion={#AppVersion}.{#AppBuild}
 VersionInfoDescription=To Writing Studio Setup
 DefaultDirName={autopf}\To Writing Studio
 DisableProgramGroupPage=yes

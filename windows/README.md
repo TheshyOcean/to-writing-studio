@@ -1,6 +1,8 @@
 # To Writing Studio · Windows
 
-Windows 与 macOS 使用 `desktop` 分支上的同一套工作台资源。构建脚本从 `studio.js` 读取版本号。Windows 通过 WebView2 运行离线工作台，并复用 To Account 的桌面客户端接口。「版本与更新」可以打开 GitHub 发布页。
+Windows 与 macOS 使用 `desktop` 分支上的同一套工作台资源。构建脚本从 `studio.js` 读取版本号。Windows 通过 WebView2 运行离线工作台，并复用 To Account 的桌面客户端接口。
+
+应用启动后会检查更新，也可在「版本与更新」中手动检查。可兼容的网页资源在应用内下载、验证并重新载入。程序本身升级时，安装版会打开已验证的安装包，免安装版会打开已下载的新版程序。已有的旧 Windows 客户端需要先换用包含应用内更新功能的版本。
 
 ## Windows x64 构建
 
@@ -12,3 +14,11 @@ Windows 与 macOS 使用 `desktop` 分支上的同一套工作台资源。构建
 ```
 
 产物位于 `windows/build`。安装包为当前用户安装，并创建桌面和开始菜单快捷方式。免安装版可直接运行。两个版本共用 `%LOCALAPPDATA%\To Writing Studio\profile`，卸载保留书稿和设置。
+
+## 发布 Windows 更新
+
+构建时通过 `-NativeRevision` 和 `-WebRevision` 指定递增的更新序号。脚本和样式更新可只递增网页资源序号。宿主程序、字体、背景或供应商资源发生变化时，应递增宿主程序序号。
+
+构建后，在持有原发布密钥并已登录 GitHub CLI 的 Windows 账号下，用 PowerShell 7 运行 `windows/publish-update.ps1`。脚本用该账号加密保存的私钥签署更新清单，校验版本化的安装包和资源包都已上传，再切换 `windows-latest` 的更新清单。仅发布网页资源时加 `-WebOnly`，脚本会保留上一份签名清单中的宿主程序包。保持仓库中的更新公钥与原发布密钥配对，现有客户端才能验证新版本。
+
+签名后可运行 `windows/tests/verify-windows-update.ps1`，在临时目录验证热更新。发布后加 `-Live`，可同时验证线上清单和资源下载。

@@ -56,7 +56,8 @@ namespace ToWritingStudio
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static void RunWindow(string package, string localData)
         {
-            Application.Run(new StudioWindow(Path.Combine(package, "www"), Path.Combine(localData, "profile")));
+            var updates = new WindowsUpdates(localData, Path.Combine(package, "www"));
+            Application.Run(new StudioWindow(updates, Path.Combine(localData, "profile")));
         }
 
         private static string Unpack(string packageRoot)
