@@ -1,0 +1,56 @@
+name: Windows desktop build
+
+on:
+  push:
+    branches: [desktop]
+    paths:
+      - studio.js
+      - windows/**
+      - .github/workflows/windows-desktop.yml
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare WebView2 SDK and Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdkZip = Join-Path $env:RUNNER_TEMP 'webview2.zip'
+          $sdk = Join-Path $env:RUNNER_TEMP 'webview2'
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          $inno = Join-Path $env:RUNNER_TEMP 'inno'
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg' -OutFile $sdkZip
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $installer
+          if ((Get-FileHash $sdkZip).Hash -ne '56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db') {
+            throw 'WebView2 SDK checksum mismatch'
+          }
+          if ((Get-FileHash $installer).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') {
+            throw 'Inno Setup checksum mismatch'
+          }
+          Expand-Archive -Path $sdkZip -DestinationPath $sdk
+          $install = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$inno`"") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Inno Setup install failed ($($install.ExitCode))" }
+      - name: Build and check x64 packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $studio = Get-Content studio.js -Raw
+          $version = [regex]::Match($studio, "(?m)^var VERSION='Beta V(\d+\.\d+\.\d+)';").Groups[1].Value
+          if (!$version) { throw 'Missing desktop version' }
+          .\windows\build.ps1 -SdkPath (Join-Path $env:RUNNER_TEMP 'webview2') -InstallerCompiler (Join-Path $env:RUNNER_TEMP 'inno\ISCC.exe')
+          $base = "windows/build/To-Writing-Studio-Beta-V$version-Windows-x64"
+          foreach ($path in @("$base.exe", "$base-Setup.exe")) {
+            $file = Get-Item -LiteralPath $path
+            if ($file.VersionInfo.FileVersion -ne "$version.0") { throw "Incorrect version in $path" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-desktop-x64
+          path: windows/build/*.exe
+          if-no-files-found: error
+          retention-days: 7
