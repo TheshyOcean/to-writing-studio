@@ -5,12 +5,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
+      - "desktop.html"
       - "mobile.html"
       - "mobile.css"
       - "mobile.js"
       - "studio.js"
       - "studio.css"
+      - "bg/**"
       - "README.md"
       - "js/**"
       - "tools/android/**"
@@ -33,9 +34,9 @@ jobs:
           if [[ -z "$VERSION_LABEL" ]]; then
             VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
           fi
-          VERSION_LABEL="${VERSION_LABEL:-Beta V4.1.4}"
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.3.0}"
           SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
-          SEMVER="${SEMVER:-4.1.4}"
+          SEMVER="${SEMVER:-4.3.0}"
           IFS='.' read -r MAJ MIN PAT <<< "$SEMVER"
           VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
           SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
@@ -119,7 +120,8 @@ jobs:
 
           # Pack ultra-lightweight mobile hot-update bundle (~400 KB, excluding unchanged heavy static assets already bundled in APK)
           (cd tools/android/app/src/main/assets && zip -r -9 "$GITHUB_WORKSPACE/$WEB_ZIP" . \
-            -x "fonts/*" "vendor/*" "bg/*" "logo/*" "desktop.html" "boot-art-desktop.js" \
+            -x "fonts/*" "vendor/*" "bg/*" "logo/*" "index.html" "welcome.css" "welcome.js" \
+               "desktop.html" "boot-art-desktop.js" \
                "icon-512.png" "icon-192.png" "apple-touch-icon.png")
 
           APK_SHA256="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
@@ -149,7 +151,7 @@ jobs:
               "versionName": os.environ["VER_SEMVER"],
               "versionLabel": os.environ["VER_LABEL"],
               "versionCode": int(os.environ["VER_CODE"]),
-              "nativeVersion": 3,
+              "nativeVersion": 4,
               "commit": os.environ["VER_COMMIT"],
               "buildTime": int(os.environ["VER_BUILD_TIME"]),
               "webUrl": web_url,

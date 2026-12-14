@@ -208,7 +208,7 @@
     if (!sec) return false;
     var box = document.createElement('div');
     box.innerHTML =
-      '<div class="st-luxrow br-cfg"><div class="k"><b>剧情完成 <span class="lat" style="font-size:15px;color:var(--mut)">Finis</span></b>' +
+      '<div class="st-luxrow br-cfg"><div class="k"><b>剧情完成 <span class="lat" style="font-size:0.9375rem;color:var(--mut)">Finis</span></b>' +
         '<span>写完一段剧情时，弹一条「《剧情名》已完成」的横幅。停笔一会儿后，用便宜的快模型读一下本章结尾判断，每章只庆祝一次；拿不准就不弹。需要 API Key，每次判断用很少的 Token。</span>' +
         '<div class="br-seg" id="finSeg"><button type="button" data-v="1">开启</button><button type="button" data-v="0">关闭</button><button type="button" id="finDemo">看看效果</button></div></div></div>';
     while (box.firstChild) sec.appendChild(box.firstChild);

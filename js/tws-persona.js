@@ -83,12 +83,15 @@
     });
     return el;
   }
+  function trackMode() { return document.documentElement.dataset.twsTrack || 'novel'; }
   function open() {
+    if (trackMode() === 'thesis') { F.toast('学生论文与文章模式已将角色入戏替换为「认识自己」'); return; }
     if (!pid()) { F.toast('先在书稿里建一本书'); return; }
     if (T.entrance) return T.entrance.play('persona', openNow);
     openNow();
   }
   function openNow() {
+    if (trackMode() === 'thesis') { F.toast('学生论文与文章模式已将角色入戏替换为「认识自己」'); return; }
     if (!pid()) { F.toast('先在书稿里建一本书'); return; }
     var el = mount(); if (!el) return;
     el.classList.add('on'); el.setAttribute('aria-hidden', 'false');
@@ -368,22 +371,27 @@
     var kept = items.filter(function (x) { return x.keep; }).length;
     var words = prose.reduce(function (a, p) { return a + String(p.t).replace(/\s/g, '').length; }, 0);
     chrome(false);
-    body().innerHTML = '<div class="pr">' +
-      '<div class="pr-top"><div><div class="pz-eye">提纯报告 <span class="lat">Distillatio</span></div><h2>这一场留下了什么</h2></div>' +
-      '<div class="pr-stat"><div><b>' + items.length + '</b>条互动</div><div><b>' + kept + '</b>条保留</div><div class="hot"><b id="prWords">' + words + '</b>字正文</div></div></div>' +
-      '<div class="pr-grid"><div class="pr-col"><div class="pr-h">原始互动 <span class="lat">Acta</span><span class="r">灰掉的不进书稿，可以捞回</span></div><div id="prRaw">' +
+      var isPro = trackMode() === 'pro';
+      var prOutHtml = isPro
+        ? '<div class="tws-pro-guard-banner"><span><b>专业作家模式</b>：入戏仅用于体验角色口吻与获取对话灵感，不能直接采纳写入正文；如需留存灵感可存为备用素材或仅更新设定。</span></div>' +
+          '<div class="pr-out"><span class="pr-h">保留灵感</span><div class="seg" id="prSeg"><button type="button" class="on" data-o="spare">存为备用素材</button><button type="button" data-o="lore">只更新设定</button></div><span class="pz-sp"></span>' +
+          '<button type="button" class="fn-btn" id="prBack">回到戏里</button><button type="button" class="fn-btn on" id="prOk">保存灵感</button></div></div>'
+        : '<div class="pr-out"><span class="pr-h">写到哪里</span><div class="seg" id="prSeg"><button type="button" class="on" data-o="draft">进本章草稿</button><button type="button" data-o="spare">存为备用素材</button><button type="button" data-o="lore">只更新设定</button></div><span class="pz-sp"></span>' +
+          '<button type="button" class="fn-btn" id="prBack">回到戏里</button><button type="button" class="fn-btn on" id="prOk">确认写入</button></div></div>';
+      body().innerHTML = '<div class="pr">' +
+      '<div class="pr-top"><div><div class="pz-eye">' + (isPro ? '对话灵感回放' : '提纯报告') + ' <span class="lat">Distillatio</span></div><h2>' + (isPro ? '这一场碰撞出哪些灵感' : '这一场留下了什么') + '</h2></div>' +
+      '<div class="pr-stat"><div><b>' + items.length + '</b>条互动</div><div><b>' + kept + '</b>条保留</div><div class="hot"><b id="prWords">' + words + '</b>字参考</div></div></div>' +
+      '<div class="pr-grid"><div class="pr-col"><div class="pr-h">原始互动 <span class="lat">Acta</span><span class="r">灰掉的不进记录，可以捞回</span></div><div id="prRaw">' +
       items.map(function (x) {
         var tag = x.keep ? '<span class="kind k-' + x.k + '">' + KIND[x.k] + '</span>' : '<span class="why">' + esc(x.why) + '</span>' + (x.why === '读档' ? '' : '<button type="button" class="tog" data-back="' + x.i + '">捞回</button>');
         return '<div class="pr-item' + (x.keep ? '' : ' drop') + '" data-i="' + x.i + '"><span class="no">' + x.i + '</span><span class="tx"><em>' + esc(x.who) + '：</em>' + esc(x.t.length > 70 ? x.t.slice(0, 70) + '…' : x.t) + '</span>' + tag + '</div>';
       }).join('') + '</div></div>' +
-      '<div class="pr-right"><div class="pr-col"><div class="pr-h">提纯后的正文 <span class="lat">Textus</span><span class="r">对白保留原话 · 旁白改第三人称</span></div><div class="pr-prose" id="prProse">' +
+      '<div class="pr-right"><div class="pr-col"><div class="pr-h">' + (isPro ? '灵感片段摘录' : '提纯后的正文') + ' <span class="lat">Textus</span><span class="r">' + (isPro ? '仅作灵感参考，不直接写进书稿' : '对白保留原话 · 旁白改第三人称') + '</span></div><div class="pr-prose" id="prProse">' +
       prose.map(function (p, k) { return '<div class="pr-p" data-src="' + (p.src || []).join(',') + '"><p contenteditable="true" spellcheck="false">' + esc(p.t) + '</p><span class="pr-src">' + (p.src || []).join('·') + '</span><button type="button" class="tog" data-cut="' + k + '">去掉</button></div>'; }).join('') +
-      '</div><span class="pr-note">正文可以直接点进去改。</span></div>' +
+      '</div><span class="pr-note">' + (isPro ? '专业作家模式下仅作台词灵感留存，正文仍由你独立执笔。' : '正文可以直接点进去改。') + '</span></div>' +
       '<div class="pr-col"><div class="pr-h">设定变化 <span class="lat">Cerebrum</span></div><div class="pr-set" id="prSet">' +
       (ops.length ? ops.map(function (o, k) { return '<label><input type="checkbox" data-op="' + k + '"' + (o.pending ? '' : ' checked') + '> ' + esc(opLabel(o)) + (o.pending ? ' <span class="pend">戏中设定 · 待确认</span>' : '') + '</label>'; }).join('') : '<span class="pr-note">这一场没有带来新的设定。</span>') +
-      '</div></div></div></div>' +
-      '<div class="pr-out"><span class="pr-h">写到哪里</span><div class="seg" id="prSeg"><button type="button" class="on" data-o="draft">进本章草稿</button><button type="button" data-o="spare">存为备用素材</button><button type="button" data-o="lore">只更新设定</button></div><span class="pz-sp"></span>' +
-      '<button type="button" class="fn-btn" id="prBack">回到戏里</button><button type="button" class="fn-btn on" id="prOk">确认写入</button></div></div>';
+      '</div></div></div></div>' + prOutHtml;
     var raw = $('prRaw'), pr = $('prProse');
     function light(i) {
       raw.querySelectorAll('.pr-item').forEach(function (x) { x.classList.toggle('lit', !!i && x.dataset.i === String(i)); });
@@ -414,6 +422,10 @@
     });
     $('prOk').addEventListener('click', function () {
       var mode = document.querySelector('#prSeg .on').dataset.o, out = text(), msg = [];
+      if (trackMode() === 'pro' && mode === 'draft') {
+        F.toast('专业作家模式下入戏仅提供对话灵感，不能直接采纳写入正文');
+        return;
+      }
       var chosen = [].slice.call(document.querySelectorAll('#prSet input[data-op]')).filter(function (x) { return x.checked; }).map(function (x) { var o = ops[+x.dataset.op], c = {}; Object.keys(o).forEach(function (k) { if (k !== 'pending') c[k] = o[k]; }); return c; });
       if (mode === 'draft') {
         var ch = st.chId && D.getChapter(st.chId);

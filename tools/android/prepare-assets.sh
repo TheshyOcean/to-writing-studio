@@ -10,8 +10,8 @@ rm -rf "$ASSETS_DIR"
 mkdir -p "$ASSETS_DIR"
 
 for f in \
-  index.html desktop.html mobile.html manifest.webmanifest sw.js \
-  welcome.css welcome.js studio.css studio.js mobile.css mobile.js \
+  desktop.html mobile.html manifest.webmanifest sw.js \
+  studio.css studio.js mobile.css mobile.js \
   terminal-redesign.css terminal-redesign.js \
   boot-ink.css boot-ink.js boot-strokes.js boot-draw.css boot-draw.js \
   boot-art-desktop.js boot-art-mobile.js lq-glass.js \

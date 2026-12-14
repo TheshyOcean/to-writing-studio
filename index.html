@@ -3,50 +3,473 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f0eee8">
-<meta name="theme-color" content="#141319" media="(prefers-color-scheme: dark)">
-<meta name="description" content="在 To 写作工作台构思故事、梳理设定、打磨书稿。">
-<title>To 写作工作台</title>
+<script>
+/* 欢迎页仅在网页端生效：客户端（Windows / macOS / Android）与已安装 PWA 直接进入工作台 */
+(function(){
+  try{
+    var w=window,nav=w.navigator||{},ua=String(nav.userAgent||''),loc=w.location||{};
+    var proto=String(loc.protocol||''),host=String(loc.hostname||'');
+    var mh=w.webkit&&w.webkit.messageHandlers;
+    var isNative=Boolean(
+      w.__TWS_CLIENT__ ||
+      w.TWSAndroid ||
+      host==='appassets.androidplatform.net' ||
+      (mh&&(mh.toAccount||mh.toUpdate)) ||
+      (w.chrome&&w.chrome.webview) ||
+      w.__TAURI__ || w.__TAURI_INTERNALS__ || w.Capacitor || w.cordova ||
+      w.electron || w.electronAPI || (w.process&&w.process.versions&&w.process.versions.electron) ||
+      /\bElectron\/\d|ToWritingStudio/i.test(ua) ||
+      proto==='capacitor:' || proto==='app:' || proto==='tauri:' || proto==='ms-appx:' || proto==='ms-appx-web:'
+    );
+    var isStandalone=Boolean(
+      nav.standalone===true ||
+      (w.matchMedia&&w.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches) ||
+      (loc.search&&/(?:^|[?&])app=1(?:&|$)/.test(loc.search))
+    );
+    if(!isNative&&!isStandalone) return;
+    document.documentElement.setAttribute('data-tws-skip-welcome','1');
+    document.documentElement.style.visibility='hidden';
+    var target='desktop.html';
+    if(w.TWSAndroid||host==='appassets.androidplatform.net'||w.__TWS_CLIENT__==='to-android'){
+      target='mobile.html';
+    }else if(!(w.chrome&&w.chrome.webview)&&w.__TWS_CLIENT__!=='to-macos'&&w.__TWS_CLIENT__!=='to-windows'){
+      var saved='';
+      try{saved=localStorage.getItem('tows_mode')||'';}catch(_){}
+      if(saved==='mobile') target='mobile.html';
+      else if(saved==='desktop') target='desktop.html';
+      else{
+        var phone=/Android.*Mobile|iPhone|iPod|Windows Phone|HarmonyOS.*Mobile/i.test(ua)||
+          (w.matchMedia&&w.matchMedia('(pointer: coarse) and (max-width: 740px)').matches);
+        if(phone) target='mobile.html';
+      }
+    }
+    loc.replace(target+(loc.hash||''));
+  }catch(_){}
+})();
+</script>
+<meta name="theme-color" content="#f5f4f0">
+<meta name="theme-color" content="#181818" media="(prefers-color-scheme: dark)">
+<meta name="description" content="To 写作工作台：专为专业作家、个人小说作者与学生论文写作者打造的三轨本地优先写作空间。">
+<meta property="og:title" content="To 写作工作台 · 三轨沉浸创作空间">
+<meta property="og:description" content="专业作家极简独立执笔、个人小说全功能自由写作、学生论文典籍分析与认识自己，本地优先，随时整书备份。">
+<meta property="og:image" content="bg/track-novel.jpg">
+<title>To 写作工作台 · 三轨沉浸创作空间</title>
 <link rel="icon" type="image/png" sizes="32x32" href="logo/to-app-32.png">
 <link rel="apple-touch-icon" href="logo/to-app-180.png">
 <link rel="manifest" href="manifest.webmanifest?art=studio">
 <link rel="stylesheet" href="fonts/studio-fonts.css">
-<link rel="stylesheet" href="welcome.css?art=studio">
-<script src="welcome.js?v=4.1.8" defer></script>
+<link rel="stylesheet" href="welcome.css?v=4.3.3">
+<script src="welcome.js?v=4.3.3" defer></script>
 </head>
 <body>
-<div class="welcome">
-  <header class="welcome-header">
-    <a class="welcome-brand" href="./" aria-label="To 写作工作台首页">
-      <img class="welcome-symbol" src="logo/to-feather.png" alt="" width="57" height="57">
-      <img class="welcome-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio" width="93" height="37">
-    </a>
-    <span class="welcome-version" data-mobile-version="Beta V4.1.4">Beta V4.1.9</span>
-  </header>
+<a class="skip-link visually-hidden" href="#main-content">跳至主要内容</a>
 
-  <main class="welcome-main" id="welcomeMain">
-    <div class="welcome-copy">
-      <p class="welcome-label">写作工作台</p>
-      <h1>故事在这里<span>发生。</span></h1>
-      <p class="welcome-intro">从一个念头，到一部作品。构思、整理和写作，都在这里展开。</p>
-      <a class="welcome-start" id="welcomeStart" href="desktop.html">
-        开始你的创作旅程 <span aria-hidden="true">↗</span>
-      </a>
-      <details class="welcome-mode">
-        <summary>选择界面</summary>
-        <nav aria-label="选择工作台界面">
-          <a href="desktop.html" data-mode="desktop">电脑版</a>
-          <a href="mobile.html" data-mode="mobile">手机版</a>
-        </nav>
-      </details>
+<!-- 浮动半透明顶栏（B7 Navigation） -->
+<header class="w-nav-wrap">
+  <nav class="w-nav" aria-label="主导航">
+    <a class="w-brand" href="./" aria-label="To 写作工作台首页">
+      <img class="w-symbol" src="logo/to-feather.png" alt="" width="32" height="32">
+      <img class="w-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio" width="76" height="30">
+    </a>
+
+    <ul class="w-nav-links">
+      <li><a href="#tracks">三大模式</a></li>
+      <li><a href="#engines">创作引擎</a></li>
+      <li><a href="#workflow">使用方式</a></li>
+      <li><a href="#faq">常见问题</a></li>
+    </ul>
+
+    <div class="w-nav-actions">
+      <span class="w-ver welcome-version" data-mobile-version="Beta V4.3.0">Beta V4.3.0</span>
+      <a class="w-btn w-btn-primary w-btn-sm" id="navStart" href="desktop.html">进入工作台</a>
+      <button type="button" class="w-menu-btn" id="wMenuBtn" aria-label="展开导航菜单" aria-expanded="false" aria-controls="wMobileMenu">
+        <span class="w-menu-lines" aria-hidden="true"><i></i><i></i></span>
+      </button>
     </div>
-    <div class="welcome-art" aria-hidden="true">
-      <div class="welcome-image">
-        <img src="bg/welcome-ink.jpg" alt="" fetchpriority="high" decoding="async">
+  </nav>
+</header>
+
+<!-- 移动端全高导航面板（B7 Mobile Menu + 60ms 阶梯入场） -->
+<div class="w-mobile-menu" id="wMobileMenu" hidden aria-hidden="true">
+  <nav class="w-mobile-nav" aria-label="移动端导航">
+    <a href="#tracks" style="--mi:0">三大模式</a>
+    <a href="#engines" style="--mi:1">本地创作引擎</a>
+    <a href="#workflow" style="--mi:2">三步上手</a>
+    <a href="#faq" style="--mi:3">常见问题</a>
+    <div class="w-mobile-cta" style="--mi:4">
+      <a class="w-btn w-btn-primary w-btn-md" id="mobileStart" href="mobile.html">进入创作工作台</a>
+      <div class="w-mobile-modes">
+        <a href="desktop.html" data-mode="desktop">电脑版界面</a>
+        <a href="mobile.html" data-mode="mobile">手机版界面</a>
       </div>
-      <div class="welcome-graticule"></div>
     </div>
-  </main>
+  </nav>
 </div>
+
+<main id="main-content" class="w-main">
+  <!-- 1. Hero 首屏（A2 + B5：无冗余眉标，渐变主标题限宽 680px，无句号，单一主行动按钮） -->
+  <section class="w-hero" aria-labelledby="hero-title">
+    <div class="w-container w-hero-inner">
+      <div class="w-hero-copy">
+        <h1 id="hero-title" class="w-h1" tabindex="-1">
+          把喧嚣留在门外<br>把书桌还给写作
+        </h1>
+        <p class="w-sub">
+          面向专业作家、个人小说作者与学生论文写作者的三轨工作台。独立手稿、长篇设定、去套话体检与典籍拆解各就各位，所有稿件默认留在你的本地设备。
+        </p>
+        <div class="w-cta-row">
+          <a class="w-btn w-btn-primary w-btn-lg" id="welcomeStart" href="desktop.html">
+            <span>进入创作工作台</span>
+            <svg class="w-ico" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+              <path d="M40 128h176M144 56l72 72-72 72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+        <div class="w-proof-row" aria-label="核心特性">
+          <span class="w-proof-item">
+            <svg class="w-ico" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M40 136l56 56L216 72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            本地优先，无需强制登录
+          </span>
+          <span class="w-proof-item">
+            <svg class="w-ico" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M40 136l56 56L216 72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            三套独立模式与主题画境
+          </span>
+          <span class="w-proof-item">
+            <svg class="w-ico" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M40 136l56 56L216 72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            支持电脑端、移动端与整书备份
+          </span>
+        </div>
+        <div class="w-device-bar" role="group" aria-label="切换端入口">
+          <span class="w-device-lbl">指定端进入</span>
+          <a href="desktop.html" data-mode="desktop">电脑版工作台</a>
+          <a href="mobile.html" data-mode="mobile">手机版工作台</a>
+        </div>
+      </div>
+
+      <!-- 首屏互动预览窗：展示三套真实日系插画画境与权限隔离 -->
+      <div class="w-showcase" data-preview-track="pro">
+        <div class="w-showcase-chrome">
+          <div class="w-showcase-tabs" role="tablist" aria-label="预览三种创作模式">
+            <button type="button" role="tab" class="on" data-w-track="pro" aria-selected="true">01 专业作家</button>
+            <button type="button" role="tab" data-w-track="novel" aria-selected="false">02 个人小说</button>
+            <button type="button" role="tab" data-w-track="thesis" aria-selected="false">03 学生论文</button>
+          </div>
+          <span class="w-showcase-badge" id="wShowcaseBadge">浅蓝渐变 · 独立手稿</span>
+        </div>
+
+        <div class="w-showcase-stage">
+          <div class="w-showcase-art" aria-hidden="true">
+            <img class="w-art-layer on" data-art="pro" src="bg/track-pro.jpg?v=4.3.1" alt="" fetchpriority="high" decoding="async">
+            <img class="w-art-layer" data-art="novel" src="bg/track-novel.jpg?v=4.3.1" alt="" decoding="async">
+            <img class="w-art-layer" data-art="thesis" src="bg/track-thesis.jpg?v=4.3.1" alt="" decoding="async">
+          </div>
+
+          <div class="w-showcase-panel">
+            <div class="w-panel-head">
+              <strong id="wPanelTitle">专业作家 · 独立落笔书桌</strong>
+              <span class="w-panel-pill" id="wPanelPill">正文零 AI 介入</span>
+            </div>
+            <p class="w-panel-desc" id="wPanelDesc">
+              收起代写输入台与正文润色入口，只保留作家版灵感塔罗与角色对戏启发，让每一个句子都完全属于作者本人。
+            </p>
+            <div class="w-panel-metrics" id="wPanelMetrics">
+              <div class="w-metric">
+                <span>核心原则</span>
+                <strong>正文 100% 独立执笔</strong>
+              </div>
+              <div class="w-metric">
+                <span>配套工具</span>
+                <strong>去 AI 味雷达 · 文风指纹</strong>
+              </div>
+              <div class="w-metric">
+                <span>灵光模式</span>
+                <strong>鎏金与浅蓝双色流光</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 三大模式与问题拆解（非对称 Bento 布局，不做生硬三等分） -->
+  <section id="tracks" class="w-section w-reveal" aria-labelledby="tracks-heading">
+    <div class="w-container">
+      <div class="w-sec-head">
+        <h2 id="tracks-heading" class="w-h2">同在一张书桌，按写作目的划清边界</h2>
+        <p class="w-sec-sub">严肃创作讨厌工具越界，自由连载需要灵感加速器，学术论文则容不得拼贴抄袭。切换模式，界面、权限与画境即刻切换。</p>
+      </div>
+
+      <div class="w-bento">
+        <article class="w-card w-card-featured" data-accent="pro">
+          <div class="w-card-top">
+            <span class="w-step-tag">01 · 专业作家</span>
+            <span class="w-ico-box" aria-hidden="true">
+              <svg class="w-ico" viewBox="0 0 256 256" fill="none"><path d="M128 32L48 168l80 56 80-56L128 32z" fill="currentColor" opacity=".14"/><path d="M128 32L48 168l80 56 80-56L128 32zM128 32v112" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="128" cy="144" r="14" stroke="currentColor" stroke-width="16"/></svg>
+            </span>
+          </div>
+          <h3 class="w-h3">极简独立编写，把文字主权彻底交还作者</h3>
+          <p class="w-body">
+            隐藏 AI 代写输入台、润色改写与一键采纳入章。仍保留 API 接口，但严格限定给专业作家版灵感塔罗与纯对话角色入戏，只给意象与口吻启发，绝不越权改写正文。
+          </p>
+          <ul class="w-bullet-list">
+            <li><strong>无干扰章节纸面</strong>，内置字数目标、版本快照对比与离线备份</li>
+            <li><strong>海滨车站浅蓝画境</strong>，开启灵光切换为鎏金与浅蓝双色流光</li>
+            <li><strong>本地零 Token 体检</strong>，自检套话与个人文风漂移而不外传文稿</li>
+          </ul>
+        </article>
+
+        <div class="w-bento-stack">
+          <article class="w-card" data-accent="novel">
+            <div class="w-card-top">
+              <span class="w-step-tag">02 · 个人小说</span>
+              <span class="w-ico-box" aria-hidden="true">
+                <svg class="w-ico" viewBox="0 0 256 256" fill="none"><path d="M128 32l24 64 64 24-64 24-24 64-24-64-64-24 64-24 24-64z" fill="currentColor" opacity=".14"/><path d="M128 32l24 64 64 24-64 24-24 64-24-64-64-24 64-24 24-64z" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <h3 class="w-h3">自由写作与长篇设定全功能开放</h3>
+            <p class="w-body">
+              保留完整对话续写、对白润色、一键采纳入章、完整版命运塔罗、入戏提纯与故事大脑。搭配逢魔时刻堇紫暮光画境，支持将个人文风指纹与双轨防剧透卡自动注入续写上下文。
+            </p>
+          </article>
+
+          <article class="w-card" data-accent="thesis">
+            <div class="w-card-top">
+              <span class="w-step-tag">03 · 学生论文与文章</span>
+              <span class="w-ico-box" aria-hidden="true">
+                <svg class="w-ico" viewBox="0 0 256 256" fill="none"><path d="M24 96l104-48 104 48-104 48L24 96z" fill="currentColor" opacity=".14"/><path d="M24 96l104-48 104 48-104 48L24 96zM56 112v60c0 16 32 32 72 32s72-16 72-32v-60" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <h3 class="w-h3">典籍论文拆解讲解与「认识自己」自省</h3>
+            <p class="w-body">
+              剔除塔罗与入戏，替换为学术自省工作坊「认识自己」。内置中国古典文化集与开放学术论文抓取分析，全程禁用直接复制，引导你用自己的话转述并归档为文献卡。
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 强制核心标语逐词显现区（B11 Tagline Reveal Section） -->
+  <section class="w-tagline-sec" aria-label="核心理念">
+    <div class="w-container">
+      <p class="w-tagline" id="wTagline">
+        <span class="w-word">好作品从不是被模板生成的</span><span class="w-word">，</span><br>
+        <span class="w-word">它诞生于克制的工具</span><span class="w-word">、</span><span class="w-word">清醒的边界</span><span class="w-word">，</span><br>
+        <span class="w-word">与作者日复一日落下的真实笔触</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. 三大本地 P0 创作引擎（双列非对称矩阵） -->
+  <section id="engines" class="w-section w-reveal" aria-labelledby="engines-heading">
+    <div class="w-container">
+      <div class="w-sec-head">
+        <h2 id="engines-heading" class="w-h2">三套本地引擎，先于成稿守住文风与逻辑</h2>
+        <p class="w-sec-sub">无需消耗额外 Token，在浏览器本地即时完成套话排查、文风量化对照与角色信息差管理。</p>
+      </div>
+
+      <div class="w-engine-grid">
+        <article class="w-card">
+          <div class="w-card-top">
+            <span class="w-ico-box" aria-hidden="true">
+              <svg class="w-ico" viewBox="0 0 256 256" fill="none"><circle cx="128" cy="128" r="84" fill="currentColor" opacity=".12"/><circle cx="128" cy="128" r="84" stroke="currentColor" stroke-width="16"/><circle cx="128" cy="128" r="44" stroke="currentColor" stroke-width="16"/><path d="M128 128l54-54" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+            </span>
+            <span class="w-cap-badge">零 Token 本地扫描</span>
+          </div>
+          <h3 class="w-h3">去 AI 味与学术套话体检雷达</h3>
+          <p class="w-body">支持当前章节、全书扫描与自由粘贴，即时标出 AI 腔词汇、机械连接句式、节奏失衡与学术空壳句，点击条目直接跳回原句位置。</p>
+        </article>
+
+        <article class="w-card">
+          <div class="w-card-top">
+            <span class="w-ico-box" aria-hidden="true">
+              <svg class="w-ico" viewBox="0 0 256 256" fill="none"><path d="M128 44a84 84 0 0 1 84 84c0 36-10 64-24 84M76 62a84 84 0 0 0-32 66c0 28 8 52 20 72M128 84a44 44 0 0 1 44 44c0 32-12 58-28 80M128 84a44 44 0 0 0-44 44c0 24 6 44 16 64M128 128c0 26-8 50-18 72" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+            </span>
+            <span class="w-cap-badge">6 项量化文风指标</span>
+          </div>
+          <h3 class="w-h3">个人文风指纹与漂移对照镜</h3>
+          <p class="w-body">从你自己的代表章节提取均句长、短句占比、对话占比、均段长、「的」字密度与标点习惯，并配合自定义禁词表实时对照本章是否写跑偏。</p>
+        </article>
+
+        <article class="w-card w-card-wide">
+          <div class="w-card-wide-l">
+            <div class="w-card-top">
+              <span class="w-ico-box" aria-hidden="true">
+                <svg class="w-ico" viewBox="0 0 256 256" fill="none"><path d="M24 128s40-64 104-64 104 64 104 64-40 64-104 64S24 128 24 128z" fill="currentColor" opacity=".12"/><path d="M24 128s40-64 104-64 104 64 104 64-40 64-104 64S24 128 24 128z" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/><circle cx="128" cy="128" r="24" stroke="currentColor" stroke-width="16"/><path d="M128 40v176" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+              </span>
+              <span class="w-cap-badge">防剧透双轨账本</span>
+            </div>
+            <h3 class="w-h3">作者真相与读者已知双轨信息差</h3>
+            <p class="w-body">每一条设定与伏笔都可标记「仅作者知情」「仅部分角色知情」或「读者已知」，三栏总览一目了然，并在个人小说模式下自动压缩为 12KB 以内的写前防剧透状态卡。</p>
+          </div>
+          <div class="w-fog-preview" aria-hidden="true">
+            <div class="w-fog-col">
+              <span>仅作者知情</span>
+              <b>幕后真相与未揭示动机</b>
+            </div>
+            <div class="w-fog-col">
+              <span>部分角色知情</span>
+              <b>阵营密约与个体秘密</b>
+            </div>
+            <div class="w-fog-col">
+              <span>读者已知</span>
+              <b>正文已回收的明线线索</b>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 三步上手（How It Works） -->
+  <section id="workflow" class="w-section w-reveal" aria-labelledby="workflow-heading">
+    <div class="w-container">
+      <div class="w-sec-head">
+        <h2 id="workflow-heading" class="w-h2">三步进入你的写作节奏</h2>
+        <p class="w-sec-sub">无需繁琐初始化，打开即写；想要接入自定义模型，也随时可在设置页一键配置。</p>
+      </div>
+
+      <ol class="w-steps">
+        <li class="w-step-card">
+          <span class="w-step-num">01</span>
+          <h3 class="w-h3">选定创作身份</h3>
+          <p class="w-body">在首页切换专业作家、个人小说或学生论文，界面布局、工具边界与专属主题画境同步到位。</p>
+        </li>
+        <li class="w-step-card">
+          <span class="w-step-num">02</span>
+          <h3 class="w-h3">建立作品与设定</h3>
+          <p class="w-body">在书稿页分卷分章执笔，或导入已有 DOCX、PDF、TXT 与 Markdown 文档；随时沉淀人物、地点与伏笔信息差。</p>
+        </li>
+        <li class="w-step-card">
+          <span class="w-step-num">03</span>
+          <h3 class="w-h3">体检打磨并随时备份</h3>
+          <p class="w-body">完稿后运行本地去套话雷达与文风指纹对照，支持一键导出整书备份文件或绑定本地文件夹自动存档。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. 常见问题（无障碍手风琴：标题包裹 button，不把 heading 塞进 summary） -->
+  <section id="faq" class="w-section w-reveal" aria-labelledby="faq-heading">
+    <div class="w-container w-faq-wrap">
+      <div class="w-sec-head">
+        <h2 id="faq-heading" class="w-h2">开始前，你可能关心的问题</h2>
+        <p class="w-sec-sub">关于本地隐私、API 密钥、模式差异与数据迁移，这里一次说清。</p>
+      </div>
+
+      <div class="w-faq-list">
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="true" aria-controls="faq-a1">
+              <span>不填 API 密钥也能正常写作吗？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a1">
+            <p>完全可以。书稿编辑、分卷分章、设定库、伏笔信息差、去 AI 味体检雷达、个人文风指纹、中国古典文化集检索、字号调节与全书备份全部在本地运行，无需任何 API 密钥。仅在主动调用 AI 对话、塔罗解读或角色入戏时，系统会清晰引导你前往设置页填入自己的密钥。</p>
+          </div>
+        </div>
+
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="false" aria-controls="faq-a2">
+              <span>我的书稿和 API 密钥会被上传到第三方服务器吗？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a2" hidden>
+            <p>不会。书稿、设定、文风指纹与配置默认保存在当前浏览器本地存储中；导出的配置串也不包含密钥。只有在你主动发送 AI 请求时，浏览器才会直接向你指定的模型服务商地址发起调用。</p>
+          </div>
+        </div>
+
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="false" aria-controls="faq-a3">
+              <span>专业作家模式和个人小说模式到底有什么区别？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a3" hidden>
+            <p>专业作家模式隐藏了一切代写、润色、构思、改写与采纳入章入口，仅保留纯灵感版塔罗与纯对话角色入戏，确保正文完全由作者独立完成；个人小说模式则保持全功能自由写作，所有 AI 协作与一键采纳能力均不受限制。</p>
+          </div>
+        </div>
+
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="false" aria-controls="faq-a4">
+              <span>学生论文模式为什么禁止直接复制典籍与论文内容？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a4" hidden>
+            <p>学术写作的核心是理解、消化与独立论证。学生论文模式在拆解古籍和开放学术论文时主动拦截直接复制与粘贴，鼓励你阅读结构讲解后用自己的语言转述并沉淀到文献卡中，从源头避免误抄与高查重风险。</p>
+          </div>
+        </div>
+
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="false" aria-controls="faq-a5">
+              <span>换电脑或重装浏览器后，如何带走全部稿件？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a5" hidden>
+            <p>打开设置页的「全书备份」，一键即可把全部作品、卷章、设定卡、伏笔时间线、字号设置与个人文风指纹打包保存为单个本地备份文件，随时在另一台设备完整恢复；桌面端还支持绑定本地目录自动备份。</p>
+          </div>
+        </div>
+
+        <div class="w-faq-item">
+          <h3>
+            <button type="button" class="w-faq-q" aria-expanded="false" aria-controls="faq-a6">
+              <span>支持调节整体字号和夜间护眼配色吗？</span>
+              <svg class="w-ico w-faq-chevron" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path d="M64 104l64 64 64-64" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </h3>
+          <div class="w-faq-a" id="faq-a6" hidden>
+            <p>支持。电脑端与手机端设置页都内置 85% 至 140% 的整体字号无级调节，以及昼读和四套夜读配色，调节后全界面等比缩放并自动持久化。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 零门槛承诺与收尾主行动区 -->
+  <section class="w-section w-reveal" aria-labelledby="final-cta-heading">
+    <div class="w-container">
+      <div class="w-final-card">
+        <h2 id="final-cta-heading" class="w-h2">现在就可以落笔，不设门槛</h2>
+        <p class="w-sec-sub">无需注册账号，无需绑定订阅，所有草稿留存在你的设备里，随时完整导出带走。</p>
+        <div class="w-cta-row">
+          <a class="w-btn w-btn-primary w-btn-lg" id="finalStart" href="desktop.html">
+            <span>进入创作工作台</span>
+            <svg class="w-ico" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+              <path d="M40 128h176M144 56l72 72-72 72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 语义页脚（B10：版权、隐私与条款说明、双端入口，无死链） -->
+<footer class="w-footer">
+  <div class="w-container w-footer-inner">
+    <div class="w-footer-brand">
+      <img class="w-symbol" src="logo/to-feather.png" alt="" width="28" height="28">
+      <div>
+        <strong>To 写作工作台</strong>
+        <span>Beta V4.3.0 · 本地优先三轨写作空间</span>
+      </div>
+    </div>
+    <nav class="w-footer-links" aria-label="页脚链接">
+      <a href="desktop.html" data-mode="desktop">电脑版</a>
+      <a href="mobile.html" data-mode="mobile">手机版</a>
+      <a href="#faq">隐私与数据说明</a>
+      <a href="#tracks">模式说明</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

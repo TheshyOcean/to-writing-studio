@@ -127,7 +127,7 @@ html:root[data-device="phone"][data-shell]:has(#pzStage.on) .m-tabbar{
 html:root[data-device="phone"][data-shell] .m-tabbar button{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   min-width:0;height:100%;padding:0;
-  color:var(--mut)!important;font-family:var(--ui)!important;font-size:11px!important;letter-spacing:.02em!important;
+  color:var(--mut)!important;font-family:var(--ui)!important;font-size:0.6875rem!important;letter-spacing:.02em!important;
   background:none!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
   transition:color .26s var(--ez),transform .18s var(--ez)!important;
 }
@@ -179,16 +179,16 @@ html:root[data-device="phone"][data-shell] #stHead .st-crumb{
 html:root[data-device="phone"][data-shell] #stHead .st-crumb:active{background:var(--soft)}
 html:root[data-device="phone"][data-shell] #stHead .st-crumb .sl{display:none!important}
 html:root[data-device="phone"][data-shell] #stHead .st-crumb .bk{
-  font-size:11px!important;line-height:1.2;color:var(--mut)!important;
+  font-size:0.6875rem!important;line-height:1.2;color:var(--mut)!important;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 html:root[data-device="phone"][data-shell] #stHead .st-crumb .bk:empty{display:none}
 html:root[data-device="phone"][data-shell] #stHead .st-crumb b{
-  font-size:15px!important;font-weight:500!important;line-height:1.25;color:var(--fg)!important;
+  font-size:0.9375rem!important;font-weight:500!important;line-height:1.25;color:var(--fg)!important;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 html:root[data-device="phone"][data-shell].lux #stHead .st-crumb b::before{
-  content:"✦ ";color:var(--ac);font-size:12px;
+  content:"✦ ";color:var(--ac);font-size:0.75rem;
 }
 
 html:root[data-device="phone"][data-shell] #stHead .m-head-acts{
@@ -227,9 +227,9 @@ html:root[data-device="phone"][data-shell] .m-tools-pop.open{
   transition:opacity .24s var(--ez),transform .36s var(--ez),visibility 0s;
 }
 html:root[data-device="phone"][data-shell] .m-pop-title{
-  font-size:12px;color:var(--mut);letter-spacing:.06em;padding:0 4px 10px;
+  font-size:0.75rem;color:var(--mut);letter-spacing:.06em;padding:0 4px 10px;
 }
-html:root[data-device="phone"][data-shell] .m-pop-title .lat{margin-left:5px;color:var(--mut2);font-size:13px}
+html:root[data-device="phone"][data-shell] .m-pop-title .lat{margin-left:5px;color:var(--mut2);font-size:0.8125rem}
 html:root[data-device="phone"][data-shell] .m-tools-grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
 }
@@ -255,11 +255,11 @@ html:root[data-device="phone"][data-shell] .m-lux-row span{
 }
 html:root[data-device="phone"][data-shell] .m-tool-tile b,
 html:root[data-device="phone"][data-shell] .m-lux-row b{
-  font-size:13.5px;font-weight:500;color:var(--fg);line-height:1.25;
+  font-size:0.84375rem;font-weight:500;color:var(--fg);line-height:1.25;
 }
 html:root[data-device="phone"][data-shell] .m-tool-tile small,
 html:root[data-device="phone"][data-shell] .m-lux-row small{
-  font-size:11px;color:var(--mut);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:0.6875rem;color:var(--mut);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 html:root[data-device="phone"][data-shell] .m-lux-row{
   margin-top:8px;width:100%!important;height:auto!important;
@@ -324,7 +324,7 @@ html:root[data-device="phone"][data-shell] #v-chat .composer>#twsBtnPrompts{
 /* iOS 防止聚焦缩放 */
 html:root[data-device="phone"][data-shell] textarea,
 html:root[data-device="phone"][data-shell] input,
-html:root[data-device="phone"][data-shell] select{font-size:16px!important}
+html:root[data-device="phone"][data-shell] select{font-size:1rem!important}
 
 html:root[data-device="phone"][data-shell] #v-chat .composer>.input-wrap{
   display:grid!important;
@@ -350,37 +350,40 @@ html:root[data-device="phone"][data-shell] .m-tray-btn{
   border-radius:17px!important;border:1px solid var(--m-hair)!important;
   background:var(--soft)!important;color:var(--ink)!important;box-shadow:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  transition:transform .28s var(--ez),background-color .22s!important;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),background-color .3s cubic-bezier(.22,1,.36,1),border-color .3s cubic-bezier(.22,1,.36,1)!important;
 }
 html:root[data-device="phone"][data-shell] .m-tray-btn svg{
-  width:17px;height:17px;transition:transform .3s var(--ez);
+  width:17px;height:17px;transition:transform .36s cubic-bezier(.22,1,.36,1);
 }
 html:root[data-device="phone"][data-shell] .m-tray-btn.open{
   background:var(--ac)!important;color:#fff!important;border-color:transparent!important;
 }
 html:root[data-device="phone"][data-shell] .m-tray-btn.open svg{transform:rotate(45deg)}
-html:root[data-device="phone"][data-shell] .m-tray-badge{
-  position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;padding:0 4px;
-  border-radius:999px;font-style:normal;font-size:10px;line-height:15px;text-align:center;
-  background:var(--ac);color:#fff;box-shadow:0 0 0 2px var(--card);
+html:root[data-device="phone"][data-shell] .m-tray-badge{display:none!important}
+html:root[data-device="phone"][data-shell] .m-cmp-left > #skillChips{
+  flex:none!important;margin:0!important;padding:0!important;overflow:visible!important;
 }
-html:root[data-device="phone"][data-shell] .m-tray-btn.open .m-tray-badge{display:none!important}
+html:root[data-device="phone"][data-shell] .m-cmp-left > #skillChips .tws-skill-dock-btn{
+  height:34px!important;min-height:34px!important;padding:0 11px!important;
+  border-radius:17px!important;font-size:0.78125rem!important;
+  border-color:var(--m-hair)!important;background:var(--soft)!important;color:var(--ink)!important;
+}
 
 html:root[data-device="phone"][data-shell] .m-mode-pill{
   flex:none;height:30px!important;padding:0 10px!important;
   border-radius:999px!important;border:1px solid var(--m-ac-border)!important;
-  background:var(--soft)!important;color:var(--ink)!important;font-size:12px!important;box-shadow:none!important;
+  background:var(--soft)!important;color:var(--ink)!important;font-size:0.75rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-mode-pill[hidden]{display:none!important}
 
 html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill{
   height:34px!important;padding:0 11px 0 5px!important;border-radius:17px!important;
-  font-size:12.5px!important;gap:6px!important;
+  font-size:0.78125rem!important;gap:6px!important;
   background:var(--soft)!important;
   border:1px solid var(--m-hair)!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill .T{
-  width:22px!important;height:22px!important;border-radius:11px!important;font-size:13px!important;
+  width:22px!important;height:22px!important;border-radius:11px!important;font-size:0.8125rem!important;
 }
 
 html:root[data-device="phone"][data-shell] #v-chat .composer .send{
@@ -396,7 +399,7 @@ html:root[data-device="phone"][data-shell] #v-chat .composer .send svg{width:17p
 html:root[data-device="phone"][data-shell] #v-chat .composer>.studio-input-meta>:not(#studioChars){display:none!important}
 html:root[data-device="phone"][data-shell] #v-chat .composer>.studio-input-meta{
   position:absolute;right:56px;bottom:18px;pointer-events:none;
-  font-size:11.5px!important;color:var(--mut2)!important;opacity:0;transition:opacity .2s;
+  font-size:0.71875rem!important;color:var(--mut2)!important;opacity:0;transition:opacity .2s;
 }
 html:root[data-device="phone"][data-shell] #v-chat .composer.has-text>.studio-input-meta{opacity:1}
 
@@ -410,23 +413,23 @@ html:root[data-device="phone"][data-shell] .m-cmp-tray{
   backdrop-filter:blur(28px) saturate(1.45)!important;
   border:1px solid var(--m-glass-edge)!important;
   box-shadow:0 20px 50px -18px rgba(20,14,48,.42),inset 0 1px 0 var(--m-glass-hi)!important;
-  opacity:0;visibility:hidden;transform:translateY(10px) scale(.97);transform-origin:12% 100%;
-  transition:opacity .24s var(--ez),transform .34s var(--ez),visibility 0s linear .24s;
+  opacity:0;visibility:hidden;transform:translate3d(0,10px,0) scale(.97);transform-origin:12% 100%;
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .44s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s;
 }
 html:root[data-device="phone"][data-shell] .m-cmp-tray.open{
-  opacity:1;visibility:visible;transform:none;
-  transition:opacity .24s var(--ez),transform .36s var(--ez),visibility 0s;
+  opacity:1;visibility:visible;transform:translate3d(0,0,0) scale(1);
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility 0s;
 }
 html:root[data-device="phone"][data-shell] .m-tray-sec{display:flex;flex-direction:column;gap:8px}
 html:root[data-device="phone"][data-shell] .m-tray-h{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  font-size:12px;color:var(--mut);padding:0 2px;
+  font-size:0.75rem;color:var(--mut);padding:0 2px;
 }
-html:root[data-device="phone"][data-shell] .m-tray-h small{font-size:11px;color:var(--mut2)}
+html:root[data-device="phone"][data-shell] .m-tray-h small{font-size:0.6875rem;color:var(--mut2)}
 html:root[data-device="phone"][data-shell] .m-tray-scope{
   max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   height:24px!important;padding:0 9px!important;border-radius:999px!important;
-  font-size:11.5px!important;color:var(--ink)!important;background:var(--soft)!important;
+  font-size:0.71875rem!important;color:var(--ink)!important;background:var(--soft)!important;
   border:0!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-seg{
@@ -435,7 +438,7 @@ html:root[data-device="phone"][data-shell] .m-seg{
 }
 html:root[data-device="phone"][data-shell] .m-seg button{
   height:32px!important;padding:0 6px!important;border-radius:11px!important;border:0!important;
-  background:transparent!important;color:var(--mut)!important;font-size:12.5px!important;box-shadow:none!important;
+  background:transparent!important;color:var(--mut)!important;font-size:0.78125rem!important;box-shadow:none!important;
   transition:background-color .22s,color .22s!important;
 }
 html:root[data-device="phone"][data-shell] .m-seg button.on{
@@ -448,7 +451,7 @@ html:root[data-device="phone"][data-shell] .m-skills-slot .chip-row{
 }
 html:root[data-device="phone"][data-shell] .m-skills-slot .chip-row .chip{
   height:32px!important;padding:0 12px!important;border-radius:999px!important;
-  font-size:12.5px!important;flex:none!important;
+  font-size:0.78125rem!important;flex:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-quick-row{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
@@ -457,7 +460,7 @@ html:root[data-device="phone"][data-shell] .m-quick-btn{
   display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
   height:38px!important;padding:0 12px!important;border-radius:14px!important;
   background:var(--m-tile-bg)!important;
-  border:1px solid var(--m-hair)!important;color:var(--fg)!important;font-size:13px!important;box-shadow:none!important;
+  border:1px solid var(--m-hair)!important;color:var(--fg)!important;font-size:0.8125rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-quick-btn:active{background:var(--soft)!important;color:var(--ink)!important}
 html:root[data-device="phone"][data-shell] .m-quick-btn svg{width:16px;height:16px;color:var(--ink)}
@@ -507,8 +510,8 @@ html:root[data-device="phone"][data-shell] .m-sheet-head{
   flex:none;display:flex;align-items:baseline;gap:8px;
   padding:2px var(--m-pad) 10px;
 }
-html:root[data-device="phone"][data-shell] .m-sheet-head b{font-size:19px;font-weight:500;color:var(--fg)}
-html:root[data-device="phone"][data-shell] .m-sheet-head .lat{font-size:15px;color:var(--mut2)}
+html:root[data-device="phone"][data-shell] .m-sheet-head b{font-size:1.1875rem;font-weight:500;color:var(--fg)}
+html:root[data-device="phone"][data-shell] .m-sheet-head .lat{font-size:0.9375rem;color:var(--mut2)}
 html:root[data-device="phone"][data-shell] .m-sheet-body{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:4px var(--m-pad) calc(24px + var(--m-sb));
@@ -546,7 +549,7 @@ html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{
   height:52px!important;padding:0 14px!important;border-radius:16px!important;margin:0!important;
   justify-content:flex-start!important;gap:10px!important;
   background:var(--card)!important;border:1px solid var(--m-hair)!important;box-shadow:none!important;
-  color:var(--fg)!important;font-size:14px!important;
+  color:var(--fg)!important;font-size:0.875rem!important;
 }
 html:root[data-device="phone"][data-shell] .m-more-grid>.rail-btn.active{
   color:var(--ink)!important;background:var(--soft)!important;border-color:var(--m-ac-border)!important;
@@ -586,7 +589,7 @@ html:root[data-device="phone"][data-shell] .m-theme-auto{
   height:36px!important;padding:0 11px!important;border-radius:11px!important;
   display:inline-flex!important;align-items:center!important;gap:5px!important;
   background:var(--m-tile-bg)!important;border:1px solid var(--m-hair)!important;
-  color:var(--mut)!important;font-size:12.5px!important;box-shadow:none!important;
+  color:var(--mut)!important;font-size:0.78125rem!important;box-shadow:none!important;
   white-space:nowrap;flex-shrink:0;
 }
 html:root[data-device="phone"][data-shell] .m-theme-auto svg{
@@ -599,13 +602,13 @@ html:root[data-device="phone"][data-shell] .m-theme-auto.on{
 
 /* 今日创作数据卡：横滑吸附 */
 html:root[data-device="phone"][data-shell] .m-sec-title{
-  font-family:var(--zh);font-size:13.5px;letter-spacing:.05em;color:var(--mut);padding:4px 2px 0;
+  font-family:var(--zh);font-size:0.84375rem;letter-spacing:.05em;color:var(--mut);padding:4px 2px 0;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 html:root[data-device="phone"][data-shell] .m-sec-title .lat{font-family:var(--disp);font-style:italic;color:var(--mut2);margin-left:6px}
 html:root[data-device="phone"][data-shell] .m-poster-trigger{
   height:28px!important;padding:0 11px!important;border-radius:999px!important;
-  font-size:12px!important;color:var(--ink)!important;
+  font-size:0.75rem!important;color:var(--ink)!important;
   background:var(--soft)!important;border:1px solid var(--m-ac-border)!important;
   display:inline-flex!important;align-items:center!important;gap:5px!important;
   box-shadow:none!important;flex-shrink:0;
@@ -634,7 +637,7 @@ html:root[data-device="phone"][data-shell] .m-update-card{
   border-radius:16px!important;background:var(--card)!important;
   border:1px solid var(--m-ac-border)!important;box-shadow:none!important;
   display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
-  color:var(--fg)!important;font-size:14px!important;font-weight:500!important;
+  color:var(--fg)!important;font-size:0.875rem!important;font-weight:500!important;
   transition:transform .12s ease,opacity .12s ease;
 }
 html:root[data-device="phone"][data-shell] .m-update-card:active{
@@ -647,13 +650,13 @@ html:root[data-device="phone"][data-shell] .m-update-card .m-uc-l svg{
   width:18px;height:18px;color:var(--ink);flex-shrink:0;
 }
 html:root[data-device="phone"][data-shell] .m-update-card .m-uc-r{
-  font-size:12px;color:var(--ink);background:var(--soft);
+  font-size:0.75rem;color:var(--ink);background:var(--soft);
   border:1px solid var(--m-ac-border);border-radius:999px;padding:3px 10px;
 }
 html:root[data-device="phone"][data-shell] .m-update-btn{
   margin-left:auto;height:30px!important;padding:0 12px!important;border-radius:999px!important;
   background:var(--soft)!important;color:var(--ink)!important;
-  border:1px solid var(--m-ac-border)!important;font-size:12px!important;box-shadow:none!important;
+  border:1px solid var(--m-ac-border)!important;font-size:0.75rem!important;box-shadow:none!important;
 }
 
 /* ---------- 6. 二级视图（书稿 / 设定 / 伏笔 / 设置）清爽页头与底部留白 ---------- */
@@ -667,10 +670,10 @@ html:root[data-device="phone"][data-shell] .sec-head .sec-meta{
 }
 html:root[data-device="phone"][data-shell] .sec-head .sec-cn{
   max-width:none!important;overflow:visible!important;white-space:normal!important;
-  font-size:21px!important;letter-spacing:.04em!important;line-height:1.25!important;
+  font-size:1.3125rem!important;letter-spacing:.04em!important;line-height:1.25!important;
 }
 html:root[data-device="phone"][data-shell] .sec-head .st-eye{
-  order:2;font-size:13.5px!important;color:var(--mut2)!important;margin:0!important;
+  order:2;font-size:0.84375rem!important;color:var(--mut2)!important;margin:0!important;
 }
 html:root[data-device="phone"][data-shell] .sec-head .sec-right{
   flex:1 1 100%;margin-left:0!important;margin-right:0!important;
@@ -681,7 +684,7 @@ html:root[data-device="phone"][data-shell] .sec-head .sec-right{
 html:root[data-device="phone"][data-shell] .sec-head .sec-right::-webkit-scrollbar{display:none}
 html:root[data-device="phone"][data-shell] .sec-head .sec-right>*:not(.tws-action-icon){
   flex:none!important;height:34px!important;padding:0 13px!important;
-  border-radius:17px!important;font-size:13px!important;white-space:nowrap!important;
+  border-radius:17px!important;font-size:0.8125rem!important;white-space:nowrap!important;
 }
 html:root[data-device="phone"][data-shell] .sec-head .sec-right>.tws-action-icon{
   flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;
@@ -738,12 +741,12 @@ html:root[data-device="phone"][data-shell][data-m-book="edit"] .m-book-back{
   height:36px;margin:10px 0 2px var(--m-pad);padding:0 14px 0 8px!important;
   border-radius:999px!important;border:1px solid var(--m-hair)!important;
   background:var(--soft)!important;color:var(--ink)!important;
-  font-family:var(--zh)!important;font-size:14px!important;box-shadow:none!important;
+  font-family:var(--zh)!important;font-size:0.875rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-book-back svg{width:18px;height:18px}
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-head{padding:4px var(--m-pad) 10px!important}
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-title{
-  font-size:21px!important;padding:6px 0!important;border:0!important;box-shadow:none!important;
+  font-size:1.3125rem!important;padding:6px 0!important;border:0!important;box-shadow:none!important;
   background:transparent!important;width:100%;
 }
 html:root[data-device="phone"][data-shell] #v-book .tws-ch-row{flex-wrap:wrap;row-gap:8px}
@@ -751,7 +754,7 @@ html:root[data-device="phone"][data-shell] #v-book .tws-spacer{flex-basis:100%!i
 html:root[data-device="phone"][data-shell] #v-book .tws-content{
   padding:14px var(--m-pad) calc(var(--m-dock-total) + 78px)!important;
   border:0!important;box-shadow:none!important;background:transparent!important;
-  font-size:var(--m-ed-fs, 17px)!important;line-height:var(--m-ed-lh, 2)!important;
+  font-size:var(--m-ed-fs, 1.0625rem)!important;line-height:var(--m-ed-lh, 2)!important;
 }
 
 /* ---------- 8. 入戏全屏舞台与账号铭牌移动端适配 ---------- */
@@ -789,11 +792,11 @@ html:root[data-device="phone"][data-shell] .ac-nameplate-choice .ac-nameplate{
   html:root[data-device="phone"][data-shell]{--m-pad:14px;--m-dock-h:56px}
   html:root[data-device="phone"][data-shell] .m-tabbar{left:10px;right:10px}
   html:root[data-device="phone"][data-shell] #v-chat .composer{margin-left:10px!important;margin-right:10px!important;padding:10px 8px 8px 12px!important}
-  html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill{padding:0 9px 0 4px!important;font-size:12px!important;gap:5px!important}
+  html:root[data-device="phone"][data-shell] .m-cmp-left>.st-tpill{padding:0 9px 0 4px!important;font-size:0.75rem!important;gap:5px!important}
   html:root[data-device="phone"][data-shell] .m-tools-pop{right:10px;padding:12px}
   html:root[data-device="phone"][data-shell] .m-tool-tile{padding:9px 10px!important;gap:8px!important}
   html:root[data-device="phone"][data-shell] .m-more-grid>.rail-btn,
-  html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{padding:0 11px!important;font-size:13.5px!important}
+  html:root[data-device="phone"][data-shell] .m-more-grid>#studioNew{padding:0 11px!important;font-size:0.84375rem!important}
 }
 
 @media (min-width:560px){
@@ -845,7 +848,7 @@ html:root[data-device="phone"][data-shell] .m-read-btn{
   height:34px!important;padding:0 13px!important;border-radius:999px!important;
   background:var(--soft)!important;color:var(--ink)!important;
   border:1px solid var(--m-ac-border)!important;box-shadow:none!important;
-  font-family:var(--en,Georgia,serif)!important;font-size:14px!important;font-weight:600!important;
+  font-family:var(--en,Georgia,serif)!important;font-size:0.875rem!important;font-weight:600!important;
   display:inline-flex!important;align-items:center!important;gap:4px!important;
 }
 html:root[data-device="phone"][data-shell] .m-read-pop{
@@ -868,7 +871,7 @@ html:root[data-device="phone"][data-shell] .m-rp-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 html:root[data-device="phone"][data-shell] .m-rp-lbl{
-  font-size:12.5px;color:var(--mut);flex-shrink:0;
+  font-size:0.78125rem;color:var(--mut);flex-shrink:0;
 }
 html:root[data-device="phone"][data-shell] .m-rp-seg{
   display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;
@@ -876,13 +879,13 @@ html:root[data-device="phone"][data-shell] .m-rp-seg{
 html:root[data-device="phone"][data-shell] .m-rp-seg button{
   height:30px!important;min-width:36px;padding:0 10px!important;border-radius:10px!important;
   background:var(--card)!important;color:var(--fg)!important;
-  border:1px solid var(--m-hair)!important;font-size:12.5px!important;box-shadow:none!important;
+  border:1px solid var(--m-hair)!important;font-size:0.78125rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-rp-seg button.on{
   background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
 }
 html:root[data-device="phone"][data-shell] .m-rp-val{
-  min-width:42px;text-align:center;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums;
+  min-width:42px;text-align:center;font-size:0.8125rem;color:var(--fg);font-variant-numeric:tabular-nums;
 }
 html:root[data-device="phone"][data-shell] .m-rp-pal{
   display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:16px;
@@ -894,7 +897,7 @@ html:root[data-device="phone"][data-shell] .m-rp-pal button{
   height:30px!important;padding:0 10px!important;border-radius:999px!important;flex-shrink:0;
   display:inline-flex!important;align-items:center!important;gap:5px!important;
   background:var(--card)!important;color:var(--fg)!important;
-  border:1px solid var(--m-hair)!important;font-size:12px!important;box-shadow:none!important;
+  border:1px solid var(--m-hair)!important;font-size:0.75rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-rp-pal button.on{
   background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
@@ -928,14 +931,14 @@ html:root[data-device="phone"][data-shell] .m-punct-scroll::-webkit-scrollbar{di
 html:root[data-device="phone"][data-shell] .m-punct-bar button{
   height:32px!important;min-width:38px;padding:0 10px!important;border-radius:10px!important;flex-shrink:0;
   background:var(--card)!important;color:var(--fg)!important;
-  border:1px solid var(--m-hair)!important;font-size:13.5px!important;box-shadow:none!important;
+  border:1px solid var(--m-hair)!important;font-size:0.84375rem!important;box-shadow:none!important;
 }
 html:root[data-device="phone"][data-shell] .m-punct-bar button:active{
   background:var(--soft)!important;color:var(--ink)!important;transform:scale(.95);
 }
 html:root[data-device="phone"][data-shell] .m-punct-done{
   background:var(--soft)!important;color:var(--ink)!important;border-color:var(--m-ac-border)!important;
-  font-size:12px!important;padding:0 11px!important;
+  font-size:0.75rem!important;padding:0 11px!important;
 }
 
 html:root[data-device="phone"][data-shell] .m-poster-modal{
@@ -957,10 +960,10 @@ html:root[data-device="phone"][data-shell] .m-poster-card{
 html:root[data-device="phone"][data-shell] .m-poster-head{
   display:flex;align-items:center;justify-content:space-between;
 }
-html:root[data-device="phone"][data-shell] .m-poster-head b{font-size:15.5px;color:var(--fg)}
+html:root[data-device="phone"][data-shell] .m-poster-head b{font-size:0.96875rem;color:var(--fg)}
 html:root[data-device="phone"][data-shell] .m-poster-x{
   width:30px!important;height:30px!important;border-radius:50%!important;padding:0!important;
-  background:var(--soft)!important;color:var(--fg)!important;border:0!important;font-size:16px!important;
+  background:var(--soft)!important;color:var(--fg)!important;border:0!important;font-size:1rem!important;
 }
 html:root[data-device="phone"][data-shell] .m-poster-preview{
   width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;
@@ -973,7 +976,7 @@ html:root[data-device="phone"][data-shell] .m-poster-themes{
   display:flex;gap:8px;justify-content:center;
 }
 html:root[data-device="phone"][data-shell] .m-poster-themes button{
-  flex:1;height:32px!important;border-radius:10px!important;font-size:12.5px!important;
+  flex:1;height:32px!important;border-radius:10px!important;font-size:0.78125rem!important;
   background:transparent!important;color:var(--mut)!important;
   border:1px solid var(--m-hair)!important;box-shadow:none!important;
 }
@@ -983,7 +986,7 @@ html:root[data-device="phone"][data-shell] .m-poster-themes button.on{
 html:root[data-device="phone"][data-shell] .m-poster-save{
   width:100%;height:42px!important;border-radius:12px!important;
   background:var(--ac,#7b6df2)!important;color:#fff!important;
-  border:0!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important;
+  border:0!important;font-size:0.875rem!important;font-weight:500!important;box-shadow:none!important;
 }
 
 /* ---------- 11. 可选「纸墨朱砂 Atlas」主题 + 灵光鎏金最高优先级 + 现代 CSS 渐进增强 + P0/P1 存储与隐私卡 ---------- */
@@ -1049,10 +1052,10 @@ html:root[data-device="phone"][data-shell] .m-storage-card{
   display:flex;flex-direction:column;gap:8px;
 }
 html:root[data-device="phone"][data-shell] .m-storage-top{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.8125rem;
 }
 html:root[data-device="phone"][data-shell] .m-storage-top b{color:var(--fg);font-weight:500}
-html:root[data-device="phone"][data-shell] .m-storage-stat{font-size:12px;color:#3a8361;font-variant-numeric:tabular-nums}
+html:root[data-device="phone"][data-shell] .m-storage-stat{font-size:0.75rem;color:#3a8361;font-variant-numeric:tabular-nums}
 html:root[data-device="phone"][data-shell] .m-storage-card.warn .m-storage-stat{color:#d98236}
 html:root[data-device="phone"][data-shell] .m-storage-card.danger .m-storage-stat{color:#c84b31;font-weight:600}
 html:root[data-device="phone"][data-shell] .m-storage-bar{
@@ -1064,11 +1067,11 @@ html:root[data-device="phone"][data-shell] .m-storage-bar i{
 html:root[data-device="phone"][data-shell] .m-storage-card.warn .m-storage-bar i{background:#d98236}
 html:root[data-device="phone"][data-shell] .m-storage-card.danger .m-storage-bar i{background:#c84b31}
 html:root[data-device="phone"][data-shell] .m-storage-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.71875rem;color:var(--mut);
 }
 html:root[data-device="phone"][data-shell] .m-storage-bk{
   height:26px!important;padding:0 10px!important;border-radius:999px!important;
-  font-size:11.5px!important;color:var(--ink)!important;
+  font-size:0.71875rem!important;color:var(--ink)!important;
   background:var(--soft)!important;border:1px solid var(--m-ac-border)!important;box-shadow:none!important;flex-shrink:0;
 }
 
@@ -1079,12 +1082,12 @@ html:root[data-device="phone"][data-shell] .m-trust-card{
   display:flex;flex-direction:column;gap:8px;
 }
 html:root[data-device="phone"][data-shell] .m-trust-card p{
-  margin:0;font-size:12px;line-height:1.58;color:var(--mut);
+  margin:0;font-size:0.75rem;line-height:1.58;color:var(--mut);
 }
 html:root[data-device="phone"][data-shell] .m-trust-card p strong{color:var(--fg);font-weight:500}
 html:root[data-device="phone"][data-shell] .m-trust-links{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-top:7px;border-top:1px solid var(--m-hair);font-size:12px;
+  padding-top:7px;border-top:1px solid var(--m-hair);font-size:0.75rem;
 }
 html:root[data-device="phone"][data-shell] .m-trust-links a{
   color:var(--ink);text-decoration:none;font-weight:500;
@@ -1096,11 +1099,11 @@ html:root[data-device="phone"][data-shell] .m-save-alert{
   padding:12px 14px;border-radius:14px;
   background:#2a1714;color:#fdebe7;border:1px solid rgba(224,99,72,.55);
   box-shadow:0 14px 36px rgba(0,0,0,.45);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.8125rem;
 }
 html:root[data-device="phone"][data-shell] .m-save-alert button{
   height:30px!important;padding:0 11px!important;border-radius:999px!important;
-  background:#e06348!important;color:#fff!important;border:0!important;font-size:12px!important;flex-shrink:0;
+  background:#e06348!important;color:#fff!important;border:0!important;font-size:0.75rem!important;flex-shrink:0;
 }
 
 /* ---------- 12. 减弱动效兼容 ---------- */

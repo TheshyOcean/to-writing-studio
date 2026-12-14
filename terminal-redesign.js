@@ -62,7 +62,7 @@
   var top=document.querySelector('.top-right');
   var theme=document.getElementById('btnTheme');
   if(mobile&&theme){theme.classList.add('studio-mobile-theme');top.insertBefore(theme,top.firstChild);}
-  var version=document.createElement('span');version.className='studio-version';version.textContent='Beta V2.3.0';version.style.cssText='font:9px var(--mono);color:var(--tx-3);margin-left:4px;white-space:nowrap';if(mobile){version.style.fontSize='8px';document.querySelector('#v-chat .sec-head').appendChild(version);}else{document.querySelector('.brand').appendChild(version);}
+  var version=document.createElement('span');version.className='studio-version';version.textContent='Beta V4.3.0';version.style.cssText='font:9px var(--mono);color:var(--tx-3);margin-left:4px;white-space:nowrap';if(mobile){version.style.fontSize='8px';document.querySelector('#v-chat .sec-head').appendChild(version);}else{document.querySelector('.brand').appendChild(version);}
   var title=document.querySelector('#v-chat .sec-en');if(title)title.textContent='CREATIVE OPERATIONS / WRITING CONSOLE';
   var composer=document.querySelector('.composer');
   var meta=document.createElement('div');meta.className='studio-input-meta';meta.innerHTML='<span id="studioChars">0 字</span><span>'+(mobile?'写下灵感，或长按正文选择批注':'<kbd>ENTER</kbd> 发送 <i>/</i> <kbd>SHIFT + ENTER</kbd> 换行')+'</span>';
@@ -76,7 +76,7 @@
   /* Keep the existing parallax option, but default new workstations to stable reading. */
   try{if(!localStorage.getItem('liangye_studio_initialized')){api.S.motionOn=false;var motion=document.getElementById('motionBtn');if(motion)motion.classList.remove('on');var stage=document.getElementById('stage');if(stage){stage.style.transform='';stage.style.willChange='';}api.save();localStorage.setItem('liangye_studio_initialized','1');}}catch(e){}
   size=Math.max(14,Math.min(22,size));
-  function setSize(v){size=Math.max(14,Math.min(22,v));root.style.setProperty('--story-size',size+'px');document.getElementById('studioTextDown').disabled=size<=14;document.getElementById('studioTextUp').disabled=size>=22;try{localStorage.setItem('liangye_studio_fontsize',String(size));}catch(e){}}
+  function setSize(v){size=Math.max(14,Math.min(22,v));root.style.setProperty('--story-size',(size/16)+'rem');document.getElementById('studioTextDown').disabled=size<=14;document.getElementById('studioTextUp').disabled=size>=22;try{localStorage.setItem('liangye_studio_fontsize',String(size));}catch(e){}}
   document.getElementById('studioTextDown').onclick=function(){setSize(size-1);};document.getElementById('studioTextUp').onclick=function(){setSize(size+1);};setSize(size);
   var seen=new Set(),frame=0;
   function enhance(){

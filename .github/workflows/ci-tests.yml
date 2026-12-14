@@ -1,0 +1,36 @@
+name: CI Tests & Web-Only Guard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax-check core JavaScript and manifest JSON
+        run: |
+          node --check studio.js
+          node --check mobile.js
+          node --check welcome.js
+          node --check sw.js
+          node --check terminal-redesign.js
+          for f in js/*.js; do
+            node --check "$f"
+          done
+          node -e "const m = JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); if (m.start_url !== './?app=1') throw new Error('start_url must route installed PWAs directly into workspace');"
+
+      - name: Run unit tests
+        run: node --test tools/tests/*.test.cjs

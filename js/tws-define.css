@@ -13,15 +13,15 @@
 #v-def .df-add-character{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;
   padding:0 14px!important;border:1px solid var(--line2)!important;border-radius:10px!important;
-  background:var(--card)!important;color:var(--ink)!important;white-space:nowrap;font-size:13px;cursor:pointer
+  background:var(--card)!important;color:var(--ink)!important;white-space:nowrap;font-size:0.8125rem;cursor:pointer
 }
 #v-def .df-add-character:hover{background:var(--soft)!important;border-color:var(--ac)!important}
-#v-def .df-add-character span{font-size:17px;line-height:1}
+#v-def .df-add-character span{font-size:1.0625rem;line-height:1}
 #v-def .df-tabs{display:flex;align-items:stretch;flex-wrap:wrap;gap:0 6px;border-bottom:1px solid var(--line2)}
 #v-def .df-tabs button{
   position:relative;min-height:44px;padding:0 13px!important;border:0!important;border-radius:9px 9px 0 0!important;
   background:transparent!important;color:var(--fg2)!important;box-shadow:none!important;
-  font-size:14px;line-height:1.35;white-space:nowrap;cursor:pointer
+  font-size:0.875rem;line-height:1.35;white-space:nowrap;cursor:pointer
 }
 #v-def .df-tabs button:hover{color:var(--ink)!important;background:var(--soft)!important}
 #v-def .df-tabs button.on{color:var(--ink)!important;background:var(--soft)!important;font-weight:600}
@@ -34,11 +34,11 @@
 @keyframes dfRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #v-def .df-bar,.df-ced .df-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #v-def .df-sp,.df-ced .df-sp{flex:1}
-#v-def .df-note,.df-ced .df-note{margin:0;font-family:var(--zh);font-size:12.5px;line-height:1.8;color:var(--mut)}
+#v-def .df-note,.df-ced .df-note{margin:0;font-family:var(--zh);font-size:0.78125rem;line-height:1.8;color:var(--mut)}
 .df-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .df-chk input{accent-color:var(--ac)}
-#v-def .df-lab,.df-ced .df-lab{display:block;margin:8px 0 6px;font-family:var(--zh);font-size:12.5px;color:var(--mut)}
-#v-def .df-ta,.df-ced .df-ta,#v-def .df-in,.df-ced .df-in,#v-def .df-sel{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line2);background:var(--paper);color:var(--fg);font-family:var(--zh);font-size:14px;line-height:1.8;transition:border-color .3s,box-shadow .3s}
+#v-def .df-lab,.df-ced .df-lab{display:block;margin:8px 0 6px;font-family:var(--zh);font-size:0.78125rem;color:var(--mut)}
+#v-def .df-ta,.df-ced .df-ta,#v-def .df-in,.df-ced .df-in,#v-def .df-sel{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line2);background:var(--paper);color:var(--fg);font-family:var(--zh);font-size:0.875rem;line-height:1.8;transition:border-color .3s,box-shadow .3s}
 #v-def .df-ta,.df-ced .df-ta{padding:10px 14px;resize:vertical}
 #v-def .df-in,.df-ced .df-in,#v-def .df-sel{height:38px;padding:0 12px}
 #v-def .df-sel{width:auto;padding-right:8px}
@@ -55,10 +55,10 @@
 #v-def .df-card:hover{border-color:var(--ac)!important;transform:translateY(-1px)}
 #v-def .df-card .df-portrait{width:60px;height:60px;aspect-ratio:1;border-radius:11px}
 #v-def .df-info{display:grid;gap:4px;min-width:0;white-space:normal;overflow-wrap:anywhere}
-#v-def .df-info b{font-family:var(--zh)!important;font-size:18px;font-weight:600;letter-spacing:.025em;line-height:1.35}
-#v-def .df-role{font-size:12.5px;color:var(--ink);line-height:1.55}
-#v-def .df-bio{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--fg2);font-size:12.5px;line-height:1.7}
-#v-def .df-tags,#v-def .df-off{color:var(--mut);font-size:11.5px;line-height:1.55}
+#v-def .df-info b{font-family:var(--zh)!important;font-size:1.125rem;font-weight:600;letter-spacing:.025em;line-height:1.35}
+#v-def .df-role{font-size:0.78125rem;color:var(--ink);line-height:1.55}
+#v-def .df-bio{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--fg2);font-size:0.78125rem;line-height:1.7}
+#v-def .df-tags,#v-def .df-off{color:var(--mut);font-size:0.71875rem;line-height:1.55}
 #v-def .df-tags{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #v-def .df-off{border-inline-start:1px solid var(--line2);padding-inline-start:6px}
 #v-def .df-card-arrow{
@@ -83,19 +83,19 @@
 .df-ced .df-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .df-ced .df-foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .df-imgcfg{margin-top:6px;border-radius:14px;background:var(--soft);padding:8px 12px}
-.df-imgcfg summary{cursor:pointer;font-family:var(--zh);font-size:12.5px;color:var(--ink)}
+.df-imgcfg summary{cursor:pointer;font-family:var(--zh);font-size:0.78125rem;color:var(--ink)}
 .df-imgcfg[open] summary{margin-bottom:6px}
 
 /* 关系图 */
 #v-def .df-relwrap{border-radius:22px;background:var(--card);box-shadow:var(--shadow);padding:10px;overflow-x:auto}
 #dfRelSvg{display:block;width:100%;min-width:560px;height:auto}
 #dfRelSvg .df-edge{stroke:var(--line2);stroke-width:1.5;fill:none}
-#dfRelSvg .df-elab{font-family:var(--zh);font-size:12px;fill:var(--ink)}
+#dfRelSvg .df-elab{font-family:var(--zh);font-size:0.75rem;fill:var(--ink)}
 #dfRelSvg .df-elbg{fill:var(--card)}
 #dfRelSvg .df-nd circle{fill:var(--soft);stroke:var(--ac);stroke-width:1.5}
-#dfRelSvg .df-nd text{font-family:var(--zh);font-size:14px;font-weight:600;fill:var(--fg);text-anchor:middle}
-#dfRelSvg .df-nd text.sub{font-size:11px;font-weight:400;fill:var(--mut)}
-#dfRelSvg .df-relempty{font-family:var(--zh);font-size:14px;fill:var(--mut);text-anchor:middle}
+#dfRelSvg .df-nd text{font-family:var(--zh);font-size:0.875rem;font-weight:600;fill:var(--fg);text-anchor:middle}
+#dfRelSvg .df-nd text.sub{font-size:0.6875rem;font-weight:400;fill:var(--mut)}
+#dfRelSvg .df-relempty{font-family:var(--zh);font-size:0.875rem;fill:var(--mut);text-anchor:middle}
 #dfRelSvg .df-anim{opacity:0;animation:dfRise .7s var(--ez) forwards}
 
 /* 情节图 */
@@ -104,9 +104,9 @@
 #v-def .df-plot:not(.df-plot-empty)::before{content:"";position:absolute;left:9px;top:10px;bottom:34px;width:2px;border-radius:1px;background:linear-gradient(var(--ac),var(--ac2))}
 #v-def .df-beat{position:relative;padding:4px 0 18px;opacity:0;animation:dfRise .7s var(--ez) forwards}
 #v-def .df-beat::before{content:"";position:absolute;left:-22px;top:10px;width:12px;height:12px;border-radius:6px;background:var(--card);box-shadow:0 0 0 2px var(--ac)}
-#v-def .df-bh{display:flex;align-items:baseline;gap:10px;font-family:var(--zh);font-size:12px;color:var(--ink);letter-spacing:.2em}
-#v-def .df-bh .lat{font-size:14px;color:var(--mut);letter-spacing:.04em}
-#v-def .df-bb{margin-top:6px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:12px 16px;font-family:var(--zh);font-size:14.5px;line-height:1.9;color:var(--fg)}
+#v-def .df-bh{display:flex;align-items:baseline;gap:10px;font-family:var(--zh);font-size:0.75rem;color:var(--ink);letter-spacing:.2em}
+#v-def .df-bh .lat{font-size:0.875rem;color:var(--mut);letter-spacing:.04em}
+#v-def .df-bb{margin-top:6px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:12px 16px;font-family:var(--zh);font-size:0.90625rem;line-height:1.9;color:var(--fg)}
 #v-def .df-bb:focus{outline:2px solid var(--ac);outline-offset:2px}
 
 /* 故事模板 / 世界设定 */
@@ -114,13 +114,13 @@
 #v-def .df-tcard,#v-def .df-lore{border:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit}
 #v-def .df-lore{cursor:pointer;transition:transform .45s var(--ez)}
 #v-def .df-lore:hover{transform:translateY(-2px)}
-#v-def .df-tcard b,#v-def .df-lore b{font-family:var(--zh);font-size:16.5px;font-weight:600;letter-spacing:.08em}
-#v-def .df-tcard .lat{font-size:15px;color:var(--mut);font-weight:400}
-#v-def .df-tcard p,#v-def .df-lore p{margin:0;font-family:var(--zh);font-size:13.5px;line-height:1.85;color:var(--fg2)}
+#v-def .df-tcard b,#v-def .df-lore b{font-family:var(--zh);font-size:1.03125rem;font-weight:600;letter-spacing:.08em}
+#v-def .df-tcard .lat{font-size:0.9375rem;color:var(--mut);font-weight:400}
+#v-def .df-tcard p,#v-def .df-lore p{margin:0;font-family:var(--zh);font-size:0.84375rem;line-height:1.85;color:var(--fg2)}
 #v-def .df-bt{display:flex;flex-wrap:wrap;gap:5px}
-#v-def .df-bt span{height:22px;padding:0 9px;border-radius:11px;background:var(--track);font-family:var(--zh);font-size:11.5px;display:inline-flex;align-items:center;color:var(--fg2)}
+#v-def .df-bt span{height:22px;padding:0 9px;border-radius:11px;background:var(--track);font-family:var(--zh);font-size:0.71875rem;display:inline-flex;align-items:center;color:var(--fg2)}
 #v-def .df-tcard .mini-btn{align-self:flex-start;margin-top:4px}
-#v-def .df-k{font-family:var(--zh);font-size:11.5px;color:var(--ink);letter-spacing:.2em}
+#v-def .df-k{font-family:var(--zh);font-size:0.71875rem;color:var(--ink);letter-spacing:.2em}
 
 /* 预告短片 */
 #v-def .df-film{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0b0912;box-shadow:var(--shadow-lg);color:#f3efe6;isolation:isolate;container-type:inline-size}
@@ -140,18 +140,18 @@
 .df-shot .df-pf>svg,.df-shot .df-pf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:dfKb var(--d) ease-out both}
 @keyframes dfKb{from{transform:scale(1.14)}to{transform:scale(1)}}
 .df-shot .df-pf::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(5,4,8,.7))}
-.df-shot .df-pf b{position:absolute;left:0;right:0;bottom:7%;z-index:1;text-align:center;font-family:var(--zh);font-weight:500;font-size:clamp(12px,2cqw,18px);letter-spacing:.3em;color:#f3efe6}
+.df-shot .df-pf b{position:absolute;left:0;right:0;bottom:7%;z-index:1;text-align:center;font-family:var(--zh);font-weight:500;font-size:clamp(0.75rem,2cqw,1.125rem);letter-spacing:.3em;color:#f3efe6}
 .df-fcap{position:absolute;bottom:17%;width:50%;z-index:3;display:flex;flex-direction:column;gap:1.2cqw}
 .df-fcap.l{left:8%}
 .df-fcap.r{right:8%;text-align:right}
-.df-fcap .k{font-family:var(--zh);font-size:clamp(10px,1.3cqw,13px);letter-spacing:.42em;color:#d8c69c;opacity:0;animation:dfCap 1s ease .3s forwards}
-.df-fcap .t{font-family:var(--zh);font-size:clamp(13px,2.3cqw,23px);line-height:1.85;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.df-fcap .k{font-family:var(--zh);font-size:clamp(0.625rem,1.3cqw,0.8125rem);letter-spacing:.42em;color:#d8c69c;opacity:0;animation:dfCap 1s ease .3s forwards}
+.df-fcap .t{font-family:var(--zh);font-size:clamp(0.8125rem,2.3cqw,1.4375rem);line-height:1.85;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .df-fcap .t span{opacity:0;animation:dfCap .9s ease forwards}
 @keyframes dfCap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .df-ttl{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;text-align:center;padding:0 14%}
-.df-ttl .lat{font-size:clamp(12px,1.8cqw,18px);color:#d8c69c;letter-spacing:.2em;opacity:0;animation:dfCap 1.2s ease .2s forwards}
-.df-ttl h2{margin:0;font-family:var(--zh);font-weight:500;font-size:clamp(24px,6cqw,58px);letter-spacing:.32em;text-indent:.32em;color:#f3efe6;opacity:0;animation:dfTtl 2.2s var(--ez) .5s forwards}
-.df-ttl p{margin:0;font-family:var(--zh);font-size:clamp(12px,1.9cqw,17px);line-height:1.9;color:#cfc8de;opacity:0;animation:dfCap 1.4s ease 1.4s forwards}
+.df-ttl .lat{font-size:clamp(0.75rem,1.8cqw,1.125rem);color:#d8c69c;letter-spacing:.2em;opacity:0;animation:dfCap 1.2s ease .2s forwards}
+.df-ttl h2{margin:0;font-family:var(--zh);font-weight:500;font-size:clamp(1.5rem,6cqw,3.625rem);letter-spacing:.32em;text-indent:.32em;color:#f3efe6;opacity:0;animation:dfTtl 2.2s var(--ez) .5s forwards}
+.df-ttl p{margin:0;font-family:var(--zh);font-size:clamp(0.75rem,1.9cqw,1.0625rem);line-height:1.9;color:#cfc8de;opacity:0;animation:dfCap 1.4s ease 1.4s forwards}
 @keyframes dfTtl{from{opacity:0;letter-spacing:.6em}to{opacity:1}}
 #v-def .df-prog{flex:1;min-width:140px;display:flex;gap:4px;align-items:center}
 #v-def .df-prog button{flex:1;height:14px;display:flex;align-items:center;border:0;padding:0;background:none;cursor:pointer}
@@ -162,12 +162,12 @@
 #v-def .df-sh{border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 #v-def .df-sh .df-bh{letter-spacing:.16em}
 #v-def .df-sh .df-bh .lat{margin-left:auto}
-#v-def .df-sh .df-ta{font-size:13px;line-height:1.75}
+#v-def .df-sh .df-ta{font-size:0.8125rem;line-height:1.75}
 
 @media (max-width:760px){.df-ced-in{grid-template-columns:1fr}.df-ced .df-row2{grid-template-columns:1fr}.df-shot .df-pf{width:34%}.df-fcap{width:52%}}
 @media (max-width:530px){
   #v-def .df-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-  #v-def .df-tabs button{padding:0 4px!important;font-size:13px}
+  #v-def .df-tabs button{padding:0 4px!important;font-size:0.8125rem}
   #v-def .df-card{gap:12px;min-height:88px;padding:12px!important}
   #v-def .df-card .df-portrait{width:51px;height:51px;border-radius:9px}
   html:root[data-device="phone"][data-shell] #v-def>.sec-head .sec-meta{flex:1 1 auto}
@@ -177,5 +177,5 @@
 
 #v-def .df-dup{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 #v-def .df-dup[hidden]{display:none}
-#v-def .df-dupl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--soft,rgba(111,99,230,.1));font-family:var(--zh);font-size:13px;color:var(--fg2,inherit);line-height:1.7}
+#v-def .df-dupl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--soft,rgba(111,99,230,.1));font-family:var(--zh);font-size:0.8125rem;color:var(--fg2,inherit);line-height:1.7}
 #v-def .df-dupl span{flex:1;min-width:200px}

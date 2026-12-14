@@ -21,13 +21,28 @@
       return top;
     }
 
+    function isEmptyHome() {
+      return !!chat.querySelector(':scope > .empty');
+    }
+
     function updateJump() {
+      if (isEmptyHome()) {
+        jump.classList.remove('show');
+        jump.tabIndex = -1;
+        return;
+      }
       var visible = !following && distance() > 2;
       jump.classList.toggle('show', visible);
       jump.tabIndex = visible ? 0 : -1;
     }
 
     function afterRender(previousTop, reset) {
+      if (isEmptyHome()) {
+        chat.scrollTop = 0;
+        lastTop = 0;
+        updateJump();
+        return;
+      }
       if (reset) following = true;
       chat.scrollTop = following ? chat.scrollHeight : previousTop;
       lastTop = chat.scrollTop;
@@ -36,6 +51,10 @@
 
     function sync() {
       if (!chat.clientHeight) return;
+      if (isEmptyHome()) {
+        updateJump();
+        return;
+      }
       var top = readPosition();
       if (following) afterRender(top, false);
       else updateJump();

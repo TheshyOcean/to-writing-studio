@@ -1,0 +1,91 @@
+name: Windows Desktop Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "studio.js"
+      - "studio.css"
+      - "desktop.html"
+      - "terminal-redesign.css"
+      - "terminal-redesign.js"
+      - "js/**"
+      - "bg/**"
+      - "windows/**"
+      - ".github/workflows/windows-desktop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare WebView2 SDK and Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdkZip = Join-Path $env:RUNNER_TEMP 'webview2.zip'
+          $sdk = Join-Path $env:RUNNER_TEMP 'webview2'
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          $inno = Join-Path $env:RUNNER_TEMP 'inno'
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg' -OutFile $sdkZip
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $installer
+          if ((Get-FileHash $sdkZip).Hash -ne '56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db') {
+            throw 'WebView2 SDK checksum mismatch'
+          }
+          if ((Get-FileHash $installer).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') {
+            throw 'Inno Setup checksum mismatch'
+          }
+          Expand-Archive -Path $sdkZip -DestinationPath $sdk
+          $install = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$inno`"") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Inno Setup install failed ($($install.ExitCode))" }
+
+      - name: Build and verify Windows x64 packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $studio = Get-Content studio.js -Raw
+          $version = [regex]::Match($studio, "(?m)^var VERSION='Beta V(\d+\.\d+\.\d+)';").Groups[1].Value
+          if (!$version) { throw 'Missing desktop version' }
+          .\windows\build.ps1 `
+            -SdkPath (Join-Path $env:RUNNER_TEMP 'webview2') `
+            -InstallerCompiler (Join-Path $env:RUNNER_TEMP 'inno\ISCC.exe') `
+            -NativeRevision 2 `
+            -WebRevision 3
+          $build = Get-Content -Raw windows/build/windows-update-build.json | ConvertFrom-Json
+          $base = "windows/build/To-Writing-Studio-Beta-V$version-Windows-x64"
+          foreach ($path in @("$base.exe", "$base-Setup.exe")) {
+            $file = Get-Item -LiteralPath $path
+            $info = $file.VersionInfo
+            $actual = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
+            if ($actual -ne "$version.$($build.nativeRevision)") { throw "Incorrect numeric version $actual in $path" }
+          }
+          $assembly = [Reflection.Assembly]::LoadFile((Get-Item -LiteralPath "$base.exe").FullName)
+          $payload = [IO.Compression.ZipArchive]::new($assembly.GetManifestResourceStream('To.Payload'))
+          try {
+            if ($payload.GetEntry('www/index.html') -ne $null) {
+              throw 'Windows bundle must not include web-only index.html'
+            }
+            $reader = [IO.StreamReader]::new($payload.GetEntry('www/desktop.html').Open())
+            try {
+              $html = $reader.ReadToEnd()
+              if (!$html.Contains('data-reading-icons') -or !$html.Contains("Beta V$version")) {
+                throw 'Packaged workspace is missing expected desktop version or reading mode markers'
+              }
+            } finally { $reader.Dispose() }
+          } finally { $payload.Dispose() }
+
+      - name: Upload Windows x64 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-desktop-x64
+          path: |
+            windows/build/*.exe
+            windows/build/windows-web-*.zip
+            windows/build/windows-update-build.json
+          if-no-files-found: error
+          retention-days: 30

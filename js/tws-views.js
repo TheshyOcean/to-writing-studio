@@ -101,7 +101,10 @@
       '<div class="sec-head">' +
         '<span class="sec-no">04</span>' +
         '<span class="sec-meta"><span class="sec-en">// Lore</span><span class="sec-cn">设定库</span></span>' +
-        '<span class="sec-right"><button class="mini-btn" id="twsBtnNewCard">新建卡片</button></span>' +
+        '<span class="sec-right">' +
+          '<button class="mini-btn" id="twsBtnEpistemicLore" title="作者真相 vs 读者已知双轨信息差">信息差总览</button>' +
+          '<button class="mini-btn" id="twsBtnNewCard">新建卡片</button>' +
+        '</span>' +
       '</div>' +
       '<div class="tws-tabs" id="twsLoreTabs"></div>' +
       '<div class="tws-lore-hint" id="twsLoreHint"></div>' +
@@ -114,6 +117,7 @@
         '<span class="sec-no">05</span>' +
         '<span class="sec-meta"><span class="sec-en">// Threads</span><span class="sec-cn">伏笔与时间线</span></span>' +
         '<span class="sec-right">' +
+          '<button class="mini-btn" id="twsBtnEpistemicThreads" title="作者真相 vs 读者已知双轨信息差">信息差总览</button>' +
           '<button class="mini-btn" id="twsBtnExtract">从本章提取</button>' +
           '<button class="mini-btn" id="twsBtnNewThread">记一条</button>' +
         '</span>' +
@@ -450,8 +454,13 @@
   }
 
 
+  function isProTrack() {
+    return document.documentElement.getAttribute('data-tws-track') === 'pro';
+  }
+
   /* ---------- AI 润色 ---------- */
   function needKeyGuide() {
+    if (T.requireApiPrompt) { T.requireApiPrompt({ nudge: false }); return; }
     modal('还差一步',
       '<p class="tws-p">AI 功能需要你的 API Key。它只存在这台设备的浏览器里，不会上传。</p>' +
       '<p class="tws-p" style="margin-top:10px">到「系统配置」里填入 Key（DeepSeek 等都可以），' +
@@ -461,6 +470,7 @@
   }
 
   function openPolish() {
+    if (isProTrack()) { toast('专业作家模式保持独立写作，不启用 AI 润色'); return; }
     flushSave();
     var ta = $('twsContent'), c = D.getChapter(ui.chapterId);
     if (!ta || !c) return;
@@ -558,6 +568,7 @@
 
   /* ---------- AI 辅助构思 ---------- */
   function openIdeate() {
+    if (isProTrack()) { toast('专业作家模式保持独立写作，不启用 AI 构思'); return; }
     flushSave();
     var c = D.getChapter(ui.chapterId);
     if (!c) { toast('先选一章'); return; }
@@ -623,6 +634,7 @@
 
   /* ---------- 从本章正文提取伏笔与时间线 ---------- */
   function openExtract() {
+    if (isProTrack()) { toast('专业作家模式保持独立整理，不启用 AI 提取'); return; }
     flushSave();
     var pid = D.D.activeProject;
     if (!pid) { toast('先建一部作品'); return; }
@@ -813,9 +825,15 @@
     box.innerHTML = list.map(function (c) {
       var attrs = c.attrs || {};
       var brief = c.body || Object.keys(attrs).map(function (k) { return attrs[k]; }).filter(Boolean).join(' · ');
+      var epTag = c.epistemic === 'author_only'
+        ? '<span class="tws-ep-tag author_only">仅作者真相</span>'
+        : (c.epistemic === 'char_only'
+          ? '<span class="tws-ep-tag char_only">局部知情' + (c.knowers ? ' · ' + esc(c.knowers) : '') + '</span>'
+          : '');
       return '<div class="tws-card' + (c.on ? ' on' : '') + '" data-card="' + c.id + '">' +
         '<div class="tws-card-h">' +
           '<b>' + esc(c.name) + '</b>' +
+          epTag +
           '<span class="tws-sw' + (c.on ? ' on' : '') + '" data-on="' + c.id + '" title="写这一章时带上这条设定"></span>' +
         '</div>' +
         (c.aliases && c.aliases.length ? '<div class="tws-card-al">' + esc(c.aliases.join('、')) + '</div>' : '') +
@@ -846,6 +864,13 @@
         }).join('') + '</select>' +
       '<label class="tws-l">别名（逗号分隔）</label><input class="tws-i" id="cAlias" value="' + esc((c.aliases || []).join(',')) + '" placeholder="阿砚, 沈七">' +
       '<label class="tws-l">描述</label><textarea class="tws-i tws-ta" id="cBody" placeholder="性格、外貌、关系、来历…">' + esc(c.body || '') + '</textarea>' +
+      '<label class="tws-l">知情范围（作者真相 vs 读者已知）</label>' +
+      '<select class="tws-i" id="cEpistemic">' +
+        '<option value="reader_known"' + ((!c.epistemic || c.epistemic === 'reader_known') ? ' selected' : '') + '>读者与主角已知（默认）</option>' +
+        '<option value="author_only"' + (c.epistemic === 'author_only' ? ' selected' : '') + '>仅作者真相 · 严禁提前剧透</option>' +
+        '<option value="char_only"' + (c.epistemic === 'char_only' ? ' selected' : '') + '>仅指定角色知情</option>' +
+      '</select>' +
+      '<label class="tws-l">知情角色（仅“指定角色知情”时填写，可选）</label><input class="tws-i" id="cKnowers" value="' + esc(c.knowers || '') + '" placeholder="例如：沈砚、守灯人">' +
       '<label class="tws-chk"><input type="checkbox" id="cPin"' + (c.pinned ? ' checked' : '') + '> 常驻（每次续写默认带上）</label>';
 
     modal(isNew ? '新建卡片' : '编辑卡片', body, {
@@ -858,12 +883,14 @@
           kind: w.querySelector('#cKind').value,
           body: w.querySelector('#cBody').value.trim(),
           aliases: w.querySelector('#cAlias').value.split(/[,，\s]+/).map(function (s) { return s.trim(); }).filter(Boolean),
+          epistemic: w.querySelector('#cEpistemic').value,
+          knowers: w.querySelector('#cKnowers').value.trim(),
           pinned: w.querySelector('#cPin').checked ? 1 : 0
         };
         if (isNew) D.addCard(pid, patch.kind, patch.name, patch.body, {}, patch.aliases);
         if (isNew) {
           var last = D.D.cards[D.D.cards.length - 1];
-          if (last) D.updateCard(last.id, { pinned: patch.pinned });
+          if (last) D.updateCard(last.id, { pinned: patch.pinned, epistemic: patch.epistemic, knowers: patch.knowers });
         } else {
           D.updateCard(c.id, patch);
         }
@@ -901,12 +928,17 @@
         var pc = t.plantChapter && D.getChapter(t.plantChapter);
         var oc = t.payoffChapter && D.getChapter(t.payoffChapter);
         var st = t.status === 'done' ? 'done' : (t.status === 'dropped' ? 'dropped' : 'open');
+        var ep = t.epistemic || (st === 'open' ? 'author_only' : 'reader_known');
+        var epBadge = ep === 'author_only'
+          ? '<span class="tws-ep-tag author_only">作者真相</span>'
+          : (ep === 'char_only' ? '<span class="tws-ep-tag char_only">局部知情</span>' : '');
         return '<div class="tws-thread" data-thread="' + t.id + '">' +
           '<span class="tws-dot ' + st + '"></span>' +
           '<div class="tws-thread-m">' +
             '<b>' + esc(t.name) + '</b>' +
             (t.note ? '<span class="tws-thread-n">' + esc(t.note) + '</span>' : '') +
           '</div>' +
+          epBadge +
           '<div class="tws-thread-c">埋 ' + (pc ? esc(pc.title) : '—') +
             ' · 收 ' + (oc ? esc(oc.title) : '—') + '</div>' +
           '<span class="tws-tag ' + st + '">' + (st === 'done' ? '已回收' : st === 'dropped' ? '已废弃' : '未回收') + '</span>' +
@@ -1705,6 +1737,11 @@
           '<option value="">（未回收）</option>' +
           chs.map(function (c) { return '<option value="' + c.id + '"' + (c.id === th.payoffChapter ? ' selected' : '') + '>' + esc(c.title) + '</option>'; }).join('') +
         '</select>' +
+        '<label class="tws-l">知情范围（作者真相 vs 读者已知）</label><select class="tws-i" id="tEpistemic">' +
+          '<option value="author_only"' + ((th.epistemic || (th.status === 'open' ? 'author_only' : 'reader_known')) === 'author_only' ? ' selected' : '') + '>仅作者真相 · 严禁剧透</option>' +
+          '<option value="char_only"' + (th.epistemic === 'char_only' ? ' selected' : '') + '>仅指定角色知情</option>' +
+          '<option value="reader_known"' + ((th.epistemic === 'reader_known' || (!th.epistemic && th.status !== 'open')) ? ' selected' : '') + '>读者已揭晓</option>' +
+        '</select>' +
         '<label class="tws-chk"><input type="checkbox" id="tDropped"' + (th.status === 'dropped' ? ' checked' : '') + '> 标记为已废弃</label>',
         {
           okText: '保存',
@@ -1713,6 +1750,7 @@
             D.updateThread(th.id, {
               plantChapter: w.querySelector('#tPlant').value,
               payoffChapter: pay,
+              epistemic: w.querySelector('#tEpistemic').value,
               status: w.querySelector('#tDropped').checked ? 'dropped' : (pay ? 'done' : 'open')
             });
             renderThreads(); toast('已保存');
@@ -1728,6 +1766,11 @@
       });
       document.querySelector('.tws-modal-b').appendChild(del);
     });
+
+    var epLoreBtn = document.getElementById('twsBtnEpistemicLore');
+    if (epLoreBtn) epLoreBtn.addEventListener('click', function () { T.proSuite && T.proSuite.openEpistemic(); });
+    var epThBtn = document.getElementById('twsBtnEpistemicThreads');
+    if (epThBtn) epThBtn.addEventListener('click', function () { T.proSuite && T.proSuite.openEpistemic(); });
 
     // 模板入口：挂在输入框上方（对话视图）
     addTemplateEntry();

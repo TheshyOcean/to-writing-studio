@@ -1,0 +1,514 @@
+/* ==========================================================================
+   To Writing Studio · Beta V4.3.0 · 光学聚光 · 流体高亮滑动 · 原位展开返回 · 界面精修
+   忠实延续「书斋 · 堇紫 × 鎏金」原有设计元素、四套夜读配色与霞鹜文楷/Garamond 排版，
+   融入温润编排层次、克制边界线、嵌套圆角与合成层优先的物理动效体系。
+   ========================================================================== */
+
+@property --spot-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ---------- 1. 语义表面与光学令牌（自动跟随昼读 / 四套夜读 / 灵光鎏金） ---------- */
+:root[data-shell] {
+  --v43-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --v43-ease-close: cubic-bezier(0.32, 0.72, 0, 1);
+  --v43-hairline: color-mix(in srgb, var(--line2) 72%, transparent);
+  --v43-surface-border: color-mix(in srgb, var(--line2) 58%, transparent);
+  --v43-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent);
+  --spot-tint: color-mix(in srgb, var(--ac) 17%, transparent);
+  --spot-tint-primary: rgba(255, 255, 255, 0.32);
+  --spot-border: color-mix(in srgb, var(--ac) 46%, var(--line2));
+  --spot-rim: 0 0 0 1px color-mix(in srgb, var(--ac) 26%, transparent), 0 8px 22px -14px var(--glow);
+  --fluid-pill-bg: linear-gradient(135deg, color-mix(in srgb, var(--ac) 15%, var(--card)), var(--soft));
+  --fluid-pill-border: color-mix(in srgb, var(--ac) 42%, transparent);
+  --fluid-pill-shadow: 0 2px 10px -5px color-mix(in srgb, var(--ac) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --fluid-hover-bg: color-mix(in srgb, var(--ac) 9%, transparent);
+}
+
+:root[data-shell][data-theme="dark"] {
+  --v43-hairline: color-mix(in srgb, var(--line2) 82%, transparent);
+  --v43-surface-border: color-mix(in srgb, var(--line2) 74%, transparent);
+  --v43-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ac) 24%, transparent);
+  --spot-tint: color-mix(in srgb, var(--ac2) 22%, transparent);
+  --spot-tint-primary: rgba(255, 255, 255, 0.28);
+  --spot-border: color-mix(in srgb, var(--ac) 54%, var(--line2));
+  --spot-rim: 0 0 0 1px color-mix(in srgb, var(--ac) 34%, transparent), 0 10px 26px -14px var(--glow);
+  --fluid-pill-bg: linear-gradient(135deg, color-mix(in srgb, var(--ac) 24%, var(--card)), color-mix(in srgb, var(--ac2) 12%, var(--soft)));
+  --fluid-pill-border: color-mix(in srgb, var(--ac) 48%, transparent);
+  --fluid-pill-shadow: 0 4px 16px -6px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --fluid-hover-bg: color-mix(in srgb, var(--ac2) 12%, transparent);
+}
+
+/* ---------- 2. 编排层次、克制边界线、排版平衡与完整交互态 ---------- */
+:root[data-shell] :is(.sec-cn, .st-chhead h1, .tws-modal-h b, .sheet-head h3, .dr-head h3, .empty .em-t) {
+  text-wrap: balance;
+}
+:root[data-shell] :is(#chat .bub, .st-fpreview-sample, .empty .em-d, .st-desc, .row-sub) {
+  text-wrap: pretty;
+}
+
+/* 浮动纸面与弹窗：色块先行 + 1px 克制全周边界线（并确保弹窗层叠永远高于底部输入台） */
+:root[data-shell] .tws-modal-wrap {
+  z-index: 9500 !important;
+}
+:root[data-shell] :is(.drawer, .sheet, .tws-modal, .tws-opcard, .ctx-pop, .df-ced-in) {
+  border: 1px solid var(--v43-surface-border) !important;
+  border-radius: 24px !important;
+}
+:root[data-shell] :is(.tws-card, .tws-stat, .st-book) {
+  border: 1px solid var(--v43-hairline) !important;
+  border-radius: 16px !important;
+}
+:root[data-shell] .st-fpreview {
+  border: 1px solid var(--v43-hairline);
+  border-radius: 14px;
+}
+:root[data-shell] .composer {
+  border: 1px solid var(--v43-hairline) !important;
+  transition: border-color 0.24s var(--v43-ease), box-shadow 0.24s var(--v43-ease);
+}
+:root[data-shell] .composer:focus-within {
+  border-color: color-mix(in srgb, var(--ac) 62%, var(--line2)) !important;
+  box-shadow: var(--v43-focus-ring), var(--shadow-lg) !important;
+}
+
+/* 清晰可见的键盘焦点环（WCAG 合规，符合堇紫/鎏金主题；排除弹窗标题的读屏程序化聚焦框） */
+:root[data-shell] :is(button, a, [role="button"], input[type="range"]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ac) 82%, transparent) !important;
+  outline-offset: 2px;
+}
+:root[data-shell] :is(.tws-modal-h b, .sheet-head h3):focus {
+  outline: none !important;
+}
+
+/* 加权物理按压反馈（仅 transform，不改布局） */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-shell] :is(.btn, .mini-btn, .tws-btn, .tws-tpl-btn, .studio-new, .st-tpill, .st-bulb, .icon-btn, .st-ibtn, .chip, .st-nseg button, .st-fseg button, .br-seg button, .seg button, .tws-tabs button, .df-tabs button, .st-osw button, .hm-track, .hm-prompt, .hm-tile, .hm-cta, .hm-engine-badge, .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn, .m-tray-btn, .send):active:not(:disabled) {
+    transform: scale(0.972);
+  }
+}
+
+/* ---------- 3. 按钮聚光效果（Optical Pointer-Following Spotlight） ---------- */
+html:root[data-shell] :is(
+  .btn, .mini-btn, .tws-btn, .tws-tpl-btn, .rail-btn, .studio-new,
+  .st-book, .st-model, .st-tpill, .st-bulb, .icon-btn, .st-ibtn,
+  .st-nseg button, .st-fseg button, .br-seg button, .seg button,
+  .tws-tabs button, .df-tabs button, .desk-tabs button, .st-osw button,
+  .m-seg button, .m-rp-seg button, .chip, .row.tap, .tws-card,
+  .tws-thread, .dr-item, .tws-tpl, .fn-headbtn, .fn-btn,
+  .hm-track, .hm-prompt, .hm-tile, .hm-cta, .hm-engine-badge,
+  .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn,
+  .m-tray-btn, .send, .ds-cat-btn, .ep-card, .sp-stat
+) {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-r: 0px;
+  transition:
+    --spot-r 0.26s var(--v43-ease),
+    background-color 0.24s var(--v43-ease),
+    border-color 0.24s var(--v43-ease),
+    color 0.24s var(--v43-ease),
+    box-shadow 0.26s var(--v43-ease),
+    transform 0.22s var(--v43-ease) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-shell] [data-tws-spot="on"] {
+    --spot-r: 138px;
+    background-image: radial-gradient(
+      circle var(--spot-r) at var(--spot-x) var(--spot-y),
+      var(--spot-tint),
+      transparent 72%
+    ) !important;
+  }
+
+  /* 聚光关闭时保持同一 background-image 让 --spot-r 平滑收回，避免生硬闪烁 */
+  html:root[data-shell] [data-tws-spot="off"] {
+    --spot-r: 0px;
+    background-image: radial-gradient(
+      circle var(--spot-r) at var(--spot-x) var(--spot-y),
+      var(--spot-tint),
+      transparent 72%
+    ) !important;
+  }
+
+  /* 主操作按钮：在各模式高级渐变 / 灵光双色渐变之上叠加柔白光学聚光 */
+  html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .send, .tws-adopt, .fn-btn.on, .hm-cta.primary)[data-tws-spot="on"] {
+    --spot-r: 124px;
+    background-image:
+      radial-gradient(
+        circle var(--spot-r) at var(--spot-x) var(--spot-y),
+        var(--spot-tint-primary),
+        transparent 68%
+      ),
+      var(--tws-grad, linear-gradient(140deg, var(--ac), var(--ac2))) !important;
+    box-shadow: 0 10px 24px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  }
+  html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .send, .tws-adopt, .fn-btn.on, .hm-cta.primary)[data-tws-spot="off"] {
+    --spot-r: 0px;
+    background-image:
+      radial-gradient(
+        circle var(--spot-r) at var(--spot-x) var(--spot-y),
+        var(--spot-tint-primary),
+        transparent 68%
+      ),
+      var(--tws-grad, linear-gradient(140deg, var(--ac), var(--ac2))) !important;
+  }
+
+  /* 边框按钮与卡片悬停时增加细腻边缘高光 */
+  html:root[data-shell] :is(.mini-btn, .tws-btn:not(.primary), .st-book, .studio-new, .tws-card, .tws-tpl, .chip, .hm-track, .hm-prompt, .hm-tile, .hm-cta.secondary, .hm-engine-badge, .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn, .m-tray-btn, .ds-cat-btn, .ep-card, .sp-stat)[data-tws-spot="on"] {
+    border-color: var(--spot-border) !important;
+    box-shadow: var(--spot-rim) !important;
+  }
+}
+
+/* ---------- 4. 流体按钮高亮滑动设计（Fluid Sliding Highlight Pill） ---------- */
+:root[data-shell] .tws-fluid-host {
+  position: relative !important;
+  isolation: isolate;
+}
+
+/* 轨道式分段控件统一视觉微调（嵌套圆角：外层 14px/999px + 4px 内距 -> 内层 10px/999px） */
+:root[data-shell] #themeSeg.tws-fluid-host,
+:root[data-shell] #prSeg.tws-fluid-host,
+:root[data-shell] #mModeSeg.tws-fluid-host {
+  padding: 4px !important;
+  gap: 4px !important;
+  border-radius: 14px !important;
+  background: var(--track) !important;
+  border: 1px solid var(--v43-hairline) !important;
+}
+
+:root[data-shell] #themeSeg.tws-fluid-host > button,
+:root[data-shell] #prSeg.tws-fluid-host > button,
+:root[data-shell] #mModeSeg.tws-fluid-host > button {
+  border-radius: 10px !important;
+  border-color: transparent !important;
+}
+
+:root[data-shell] .tws-fluid-host > button,
+:root[data-shell] .tws-fluid-host > [role="tab"] {
+  position: relative;
+  z-index: 2;
+}
+
+.tws-fluid-pill,
+.tws-fluid-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.tws-fluid-pill {
+  z-index: 1;
+  background: var(--fluid-pill-bg);
+  border: 1px solid var(--fluid-pill-border);
+  box-shadow: var(--fluid-pill-shadow);
+  opacity: 0;
+  transition: opacity 0.22s var(--v43-ease);
+}
+
+.tws-fluid-hover {
+  z-index: 0;
+  background: var(--fluid-hover-bg);
+  border: 1px solid transparent;
+  opacity: 0;
+  transition: opacity 0.2s var(--v43-ease);
+}
+
+/* 流体高亮就绪后，将选中按钮自身底色交由滑块承载，实现真正的液态滑动高亮 */
+:root[data-shell] .tws-fluid-host.tws-fluid-ready > :is(button, [role="tab"]):is(.on, .active, [aria-pressed="true"], [aria-selected="true"]) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+
+/* 保留夜读配色等圆角胶囊未选中态的克制描边 */
+:root[data-shell] :is(#stNight, #stFontSeg, #brMode, #finSeg, #flMem).tws-fluid-host.tws-fluid-ready > button:not(.on):not([aria-pressed="true"]) {
+  border-color: var(--v43-hairline) !important;
+}
+
+/* 左栏主导航 .nav-highlight 同步升级为光学流体胶囊 */
+:root[data-shell] .nav-highlight {
+  background: var(--fluid-pill-bg) !important;
+  border: 1px solid var(--fluid-pill-border) !important;
+  box-shadow: var(--fluid-pill-shadow) !important;
+  transition:
+    transform 0.44s var(--v43-ease),
+    height 0.44s var(--v43-ease),
+    width 0.38s var(--v43-ease),
+    opacity 0.28s var(--v43-ease) !important;
+}
+
+/* ---------- 5. 点击按钮原位放大为详情视图 · 关闭原路返回（Origin FLIP Morph） ---------- */
+/* 统一接管 .tws-modal 初始位姿，避免与旧版 translateY(10px) 过渡叠打造成首帧闪跳 */
+html:root[data-shell] .tws-modal-wrap {
+  transition: opacity 0.18s var(--v43-ease) !important;
+}
+html:root[data-shell] .tws-modal-wrap .tws-modal {
+  transform: none;
+  transition: none !important;
+}
+
+:root[data-shell] .tws-morph-measure {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+:root[data-shell] .tws-morph-panel {
+  animation: none !important;
+  transition: none !important;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+/* 原位展开时，源按钮仅做克制弱化，不剧烈闪暗 */
+:root[data-shell] [data-tws-morph-origin="expanded"] {
+  opacity: 0.78 !important;
+  transition: opacity 0.2s var(--v43-ease) !important;
+}
+
+/* 关闭原路返回期间锁定 sheet 归零态（不加 !important，让 WAAPI 动画驱动 transform） */
+:root[data-shell] .sheet.tws-morph-closing {
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: none;
+}
+
+:root[data-shell] .tws-modal-wrap.tws-morph-closing {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.28s var(--v43-ease-close) !important;
+}
+
+/* 脱离 DOM 节点的无缝原路返回壳层 */
+.tws-return-ghost {
+  position: fixed;
+  z-index: 9990;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  background: var(--card, #fff);
+  border: 1px solid var(--fluid-pill-border, var(--line2));
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.tws-return-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, var(--spot-tint), transparent 72%);
+  opacity: 0.7;
+}
+
+/* 归位时在源按钮上绽放一圈柔和光学回弹 */
+@keyframes twsDockPulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 34%, transparent);
+  }
+  55% {
+    transform: scale(1.028);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-shell] .tws-dock-pulse {
+    animation: twsDockPulse 0.34s var(--v43-ease) both;
+  }
+}
+
+/* ---------- 6. 遵循 ai-design-skill (B7/B9) 的加权过渡与错峰入场体系 ---------- */
+/* 仅动画化 GPU 合成属性 transform / opacity，绝不使用 filter:blur，保证丝滑且零闪烁 */
+@keyframes twsViewEnter {
+  from {
+    opacity: 0.14;
+    transform: translate3d(0, 16px, 0) scale(0.993);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes twsStaggerRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes twsPaneEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes twsModalFallbackIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html:root[data-shell] .view {
+  z-index: 1;
+  filter: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, -8px, 0) scale(0.996);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s !important;
+}
+
+html:root[data-shell] .view.active {
+  z-index: 2;
+  filter: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: twsViewEnter 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 各视图卡片与列表项按 60ms 阶梯错峰入场（总时长封顶 360ms，遵循 B7） */
+  html:root[data-shell] .view.active :is(.sec-head, .tws-card, .tws-thread, .cfg-sec, .tws-stat) {
+    animation: twsStaggerRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:root[data-shell] .view.active :is(.tws-card, .tws-thread, .cfg-sec, .tws-stat):nth-child(2) { animation-delay: 60ms; }
+  html:root[data-shell] .view.active :is(.tws-card, .tws-thread, .cfg-sec, .tws-stat):nth-child(3) { animation-delay: 120ms; }
+  html:root[data-shell] .view.active :is(.tws-card, .tws-thread, .cfg-sec, .tws-stat):nth-child(4) { animation-delay: 180ms; }
+  html:root[data-shell] .view.active :is(.tws-card, .tws-thread, .cfg-sec, .tws-stat):nth-child(5) { animation-delay: 240ms; }
+  html:root[data-shell] .view.active :is(.tws-card, .tws-thread, .cfg-sec, .tws-stat):nth-child(n+6) { animation-delay: 300ms; }
+
+  /* 子页签与弹窗内容切换：加权平滑显影 */
+  html:root[data-shell] #v-def .df-pane.on,
+  html:root[data-shell] .sc-detail,
+  html:root[data-shell] .ep-card,
+  html:root[data-shell] .ds-item,
+  html:root[data-shell] .sp-stat {
+    animation: twsPaneEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(2) { animation-delay: 55ms; }
+  html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(3) { animation-delay: 110ms; }
+  html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(4) { animation-delay: 165ms; }
+  html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(n+5) { animation-delay: 220ms; }
+
+  /* 弹窗（非 FLIP 接管态）与内部条目错峰入场 */
+  html:root[data-shell] .tws-modal-wrap.on .tws-modal:not(.tws-morph-panel) {
+    animation: twsModalFallbackIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl, .api-gate-emblem, .api-gate-title, .api-gate-desc, .api-gate-actions) {
+    animation: twsStaggerRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(2) { animation-delay: 50ms; }
+  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(3) { animation-delay: 100ms; }
+  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(4) { animation-delay: 150ms; }
+  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(n+5) { animation-delay: 200ms; }
+  html:root[data-shell] .tws-modal-wrap.on .api-gate-title { animation-delay: 60ms; }
+  html:root[data-shell] .tws-modal-wrap.on .api-gate-desc { animation-delay: 120ms; }
+  html:root[data-shell] .tws-modal-wrap.on .api-gate-actions { animation-delay: 180ms; }
+
+  /* B9 交互微动效：悬停轻浮、箭头滑动、侧栏轻滑（duration-300 + 基础减速曲线） */
+  html:root[data-shell] :is(.hm-track, .hm-prompt, .hm-tile, .tws-card, .tws-thread, .ep-card, .sp-stat, .sc-item, .tws-tpl):hover {
+    transform: translate3d(0, -3px, 0);
+  }
+  html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .hm-cta, .send, .tws-adopt):hover:not(:disabled) {
+    transform: translate3d(0, -2px, 0);
+  }
+  html:root[data-shell] :is(.hm-prompt, .hm-tile) :is(.hm-tile-arrow, .hm-prompt-arrow, svg) {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:root[data-shell] :is(.hm-prompt, .hm-tile):hover :is(.hm-tile-arrow, .hm-prompt-arrow) {
+    transform: translate3d(3px, -3px, 0);
+  }
+  html:root[data-shell] .rail-btn,
+  html:root[data-shell] .tws-ch {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html:root[data-shell] .rail-btn:hover:not(.active),
+  html:root[data-shell] .tws-ch:hover:not(.on) {
+    transform: translate3d(3px, 0, 0);
+  }
+  html:root[data-shell] .m-nav button,
+  html:root[data-shell] .m-dock-btn {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:root[data-shell] .m-nav button:active,
+  html:root[data-shell] .m-dock-btn:active {
+    transform: scale(0.94);
+  }
+  /* 昼夜切换与灵光模式双色渐变平滑过色（500ms） */
+  html:root[data-shell] :is(.rail, .hm-stage, .hm-tracks, .composer, .tws-modal, .st-book) {
+    transition:
+      background-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* ---------- 7. View Transitions 渐进增强 & 减弱动态偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-shell] .view,
+  html:root[data-shell] .view.active {
+    animation: none !important;
+    transform: none !important;
+    transition: opacity 0.2s ease-out, visibility 0s !important;
+  }
+  html:root[data-shell] .view.active *,
+  html:root[data-shell] .tws-modal-wrap * {
+    animation: none !important;
+  }
+  :root[data-shell] [data-tws-spot="on"],
+  :root[data-shell] [data-tws-spot="off"] {
+    --spot-r: 0px !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

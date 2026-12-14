@@ -12,6 +12,8 @@
   'use strict';
   var T = window.TWS = window.TWS || {};
   var KEY = 'tws_account_v1';
+  var STUDIO_SERVER = 'https://to-account-production.up.railway.app';
+  var macAccountBridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toAccount;
   var root = document.documentElement;
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -26,6 +28,8 @@
     if (window.TWSAndroid && window.TWSAndroid.requestAccount) return 'to-android';
     var nativeAccount = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toAccount;
     if (nativeAccount) return window.chrome && window.chrome.webview ? 'to-windows' : 'to-macos';
+    if (window.__TWS_CLIENT__ === 'to-macos' || window.__TWS_CLIENT__ === 'to-windows' || window.__TWS_CLIENT__ === 'to-android') return window.__TWS_CLIENT__;
+    if (window.chrome && window.chrome.webview) return 'to-windows';
     return legacyClientId();
   }
   function legacyClientId() {
@@ -49,7 +53,7 @@
      与服务器通信
      ============================================================ */
   var access = null, accessExp = 0, accessSession = null;
-  function server() { return String(load().server || '').replace(/\/+$/, ''); }
+  function server() { return String(load().server || (macAccountBridge ? STUDIO_SERVER : '')).replace(/\/+$/, ''); }
   function normServer(s) {
     s = String(s || '').trim().replace(/\/+$/, '');
     if (!s) return '';
@@ -96,11 +100,14 @@
         }
       });
     }
-    return fetch(base + path, {
+    var request = macAccountBridge && base === STUDIO_SERVER ? macAccountBridge.postMessage({
+      path: path, method: method, body: payload, token: opt.token || ''
+    }).then(function (j) { return new Response(j.body, { status: j.status }); }) : fetch(base + path, {
       method: method, headers: headers, cache: 'no-store',
       body: payload !== null ? payload : undefined,
       signal: AbortSignal.timeout ? AbortSignal.timeout(opt.timeout || 12000) : undefined
-    }).then(function (r) {
+    });
+    return request.then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) { var e = new Error(j.error || ('请求失败（' + r.status + '）')); e.status = r.status; e.code = j.code; throw e; }
         return j;

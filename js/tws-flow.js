@@ -333,7 +333,10 @@
       });
       if (threads.length) out.push('【可承接的未回收伏笔】按本轮情节需要选用，保持原定揭晓时机。\n- ' + threads.join('\n- '));
     }
-    return out.length ? '\n\n' + out.join('\n\n') : '';
+    var proCtx = (T.proSuite && typeof T.proSuite.buildContextBlock === 'function')
+      ? T.proSuite.buildContextBlock(pid) : '';
+    var joined = out.length ? '\n\n' + out.join('\n\n') : '';
+    return joined + proCtx;
   }
 
   /* ---------------- 摘要面板 ---------------- */
@@ -421,7 +424,7 @@
     if (!sec) return false;
     var box = document.createElement('div');
     box.innerHTML =
-      '<div class="st-luxrow br-cfg"><div class="k"><b>长篇记忆 <span class="lat" style="font-size:15px;color:var(--mut)">Memoria</span></b>' +
+      '<div class="st-luxrow br-cfg"><div class="k"><b>长篇记忆 <span class="lat" style="font-size:0.9375rem;color:var(--mut)">Memoria</span></b>' +
         '<span>续写时带上最近的书稿、已有摘要和相关伏笔。章节摘要在后台生成，会额外使用少量 Token。</span>' +
         '<div class="br-seg" id="flMem"><button type="button" data-v="1">开启</button><button type="button" data-v="0">关闭</button><button type="button" id="flMemOpen">查看摘要</button></div>' +
         '<span class="br-desc" id="flMemCount"></span></div></div>';

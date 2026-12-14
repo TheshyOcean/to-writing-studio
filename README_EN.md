@@ -9,15 +9,15 @@
 
 <h1>To Writing Studio</h1>
 
-<p><strong>Paper-and-Ink AI Novel Writing Workbench</strong> · From the first sentence to the finished book.</p>
+<p><strong>Three-Track Local-First Writing Workbench · Beta V4.3.0</strong> · From the first sentence to the finished book.</p>
 
 <p><em>Become the writer you dreamed of being as a child.</em></p>
 
 <p>
-  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Live%20Demo-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Live Demo" /></a>
-  <a href="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.1.9-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.1.9" /></a>
-  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.1.9-0078d4?style=flat-square" alt="Windows Beta V4.1.9" /></a>
-  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.1.4-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android" /></a>
+  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.3.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.3.0" /></a>
+  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.3.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.3.0" /></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.3.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.3.0" /></a>
+  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.3.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.3.0" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Zero%20Build-Pure%20HTML%2FCSS%2FJS-4f46e5?style=flat-square" alt="Zero Build" />
@@ -31,45 +31,59 @@
 
 <br />
 
-**To Writing Studio** is a local-first, zero-build AI novel-writing workbench crafted with classic paper-and-ink typography. It keeps your **manuscript, character sheets, relationship maps, foreshadowing threads, and timelines** inside one unified workspace. When you want to brainstorm, continue a scene, or polish prose, AI collaborates with full chapter context—and every generated draft stays in an **author-reviewed preview & diff stage** until you choose what enters the manuscript. *(Note: the UI is currently in Chinese.)*
+**To Writing Studio (`Beta V4.3.0`)** is a local-first, zero-build three-track writing workbench crafted for **Professional Authors, Personal Novelists, and Student Thesis Writers**. It unifies manuscripts, worldbuilding cards, foreshadowing & timelines, a local **De-slop AI-cliché radar**, **Personal Style Fingerprint**, **Author-vs-Reader Anti-Spoiler ledger**, and an anti-copy **Classics & OpenAlex/Crossref Academic Paper analyzer**—all offline-ready on **Web, Windows, macOS, and Android**. *(Note: the UI is currently in Chinese.)*
 
 ---
 
-## Day & Night Study
+## Three-Track Studio & Dual-Tone Lux
 
 <p align="center">
-  <img src="docs/showcase-day-night.webp" alt="Daylight Paper and Midnight Nebula Themes" width="100%" />
+  <img src="docs/showcase-day-night.webp" alt="Daylight Pro Author Study and Midnight Lux Gold Novel Study" width="100%" />
 </p>
 
-- **Daylight Paper (*Diurnus*)** & **4 Midnight Palettes (*Ink / Lapis / Candle / Violet*)**, plus one-click **Lux Gold Mode** for deep-thinking drafting.
-- Self-hosted **LXGW WenKai** + **EB Garamond / Cormorant Garamond** typography — crisp and offline-ready.
+- **01 · Professional Author (Sky-Blue Gradient)**: 100% independent prose writing—removes AI drafting/polishing from the manuscript while keeping inspiration-only Tarot & Roleplay plus local De-slop & Style Drift tools.
+- **02 · Personal Novel (Imperial Violet)**: Unrestricted AI collaboration, preview-before-insert drafts, hunk-by-hunk diff review, 22-card Arcana Tarot, 3-way Persona Roleplay distillation, and 12 KB Anti-Spoiler context injection.
+- **03 · Student Thesis & Essays (Fresh Green)**: Removes entertainment tools and adds Classical Chinese texts + live OpenAlex/Crossref paper analysis (copy-protected to prevent plagiarism) alongside the **"Know Thyself"** thesis reflection canvas.
+- **Lux Dual-Tone Gradients**: Toggle Lux mode to animate gilded gold blended with each track's signature gradient on zero-flicker preloaded Japanese-anime backdrops.
 
 ---
 
-## Signature Creative Rituals (Live Demos)
+## Live Demos (`Beta V4.3.0`)
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
+      <img src="docs/demo-three-tracks.gif" alt="Three-Track Mode Switch and Lux Dual-Tone Gold Demo" width="100%" /><br />
+      <strong>🎨 Three-Track Switching × Lux Dual-Tone · <em>V4.3.0</em></strong><br />
+      <sub>Zero-flicker backdrop crossfade across Pro Author (Sky Blue), Personal Novel (Violet), and Student Thesis (Fresh Green), plus animated gold Lux mode.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/demo-pro-scholar.gif" alt="P0 Pro Suite and Student Thesis Classics Analyzer Demo" width="100%" /><br />
+      <strong>🛡️ P0 Pro Suite × Classics & Know Thyself · <em>V4.3.0</em></strong><br />
+      <sub>Zero-token De-slop Radar, Personal Style Fingerprint, Epistemic Anti-Spoiler ledger, plus Student Thesis copy-protected Classics/Paper analysis.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/demo-ink-lux.gif" alt="Web Welcome Landing Page and Day-Night Lux Demo" width="100%" /><br />
+      <strong>✨ Web-Only Welcome Page × Day/Night Lux · <em>V4.3.0</em></strong><br />
+      <sub>Refreshed editorial welcome page exclusively for web browsers—native Windows/macOS/Android apps and installed PWAs open directly into the studio.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
       <img src="docs/demo-arcana.gif" alt="Arcana Tarot Demo" width="100%" /><br />
       <strong>🃏 Fate Tarot · <em>Arcana</em></strong><br />
-      <sub>22 original line-art Major Arcana cards — shuffle, flip in 3D, and receive plot twists tailored to your characters and open foreshadowing.</sub>
+      <sub>22 original line-art Major Arcana cards—shuffle, flip in 3D, and receive plot twists tailored to your characters and open foreshadowing.</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center" valign="top">
       <img src="docs/demo-persona.gif" alt="Persona Roleplay Demo" width="100%" /><br />
       <strong>🎭 Step Into Character · <em>Persona</em></strong><br />
       <sub>Three-way separated roleplay (Narrator / Characters with independent memory / You) with one-click distillation into third-person novel prose.</sub>
     </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="docs/demo-ink-lux.gif" alt="Ink Splash and Lux Mode Demo" width="100%" /><br />
-      <strong>🖋 Ink-Stroke Boot × <em>Lux</em> Gold Mode</strong><br />
-      <sub>Authentic calligraphic stroke-order intro and instant violet-to-gold deep-thinking mode transition.</sub>
-    </td>
     <td width="50%" align="center" valign="top">
       <img src="docs/demo-revision-finis.gif" alt="AI Revision Diff and Finis Celebration Demo" width="100%" /><br />
-      <strong>✨ AI Revision Diff × <em>Finis</em> Banner</strong><br />
+      <strong>🖋 AI Revision Diff × <em>Finis</em> Banner</strong><br />
       <sub>Accept or reject edits hunk-by-hunk without risking your original prose; celebrate completed story arcs with a gilded <em>Finis</em> banner.</sub>
     </td>
   </tr>
@@ -80,29 +94,19 @@
 ## Full Workbench & Mobile Companion
 
 <p align="center">
-  <img src="docs/showcase-features.webp" alt="Core Workbench Features" width="100%" />
+  <img src="docs/showcase-features.webp" alt="Beta V4.3.0 Core Workbench Features" width="100%" />
 </p>
 
 <p align="center">
-  <img src="docs/showcase-mobile.webp" alt="Mobile Floating Pill Dock Showcase" width="100%" />
+  <img src="docs/showcase-mobile.webp" alt="Beta V4.3.0 Mobile Floating Pill Dock Showcase" width="100%" />
 </p>
 
-## Why To Writing Studio?
+## Downloads (`Beta V4.3.0`)
 
-| Capability | Generic AI Chat | Traditional Novel Apps | **To Writing Studio** |
-| :--- | :---: | :---: | :---: |
-| **Long-form Story Memory** | Forgets early lore | No AI | **Story Brain summaries + lore/timeline/foreshadowing injection** |
-| **Safe Author-Controlled Edits** | Copy-paste chaos | Manual | **One chat per chapter + draft preview + hunk-by-hunk AI diff** |
-| **Inspiration & Roleplay** | Plain Q&A | Outlines only | **22-card Arcana Tarot + 3-way Persona Roleplay & Distillation** |
-| **Privacy & Cost** | Cloud lock-in & subscription | Local files | **Local-first offline + Bring Your Own API Key + Optional Encrypted Sync** |
-| **Cross-Platform** | Web | Mostly Desktop | **Web PWA + macOS Native DMG + Android APK (~500 KB hot-updates)** |
-
-## Downloads
-
-- **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (or clone and open `index.html` locally — zero build step!)
-- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.1.9`) →](https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg)
-- **Windows (x64)** — Beta V4.1.9 with in-app updates. [Installer →](https://to-update-mirror-production.up.railway.app/windows/files/To-Writing-Studio-Beta-V4.1.9-Windows-x64-r1-Setup.exe) · [Portable →](https://to-update-mirror-production.up.railway.app/windows/files/To-Writing-Studio-Beta-V4.1.9-Windows-x64-r1.exe).
-- **Android**: [Download APK (`Beta V4.1.4`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
+- **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (web-only welcome landing page; installed PWAs launch directly into the studio)
+- **Windows (x64)**: [Installer (`Setup.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2-Setup.exe) · [Portable (`.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2.exe) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-windows-beta) (signed in-app updates)
+- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.3.0`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-beta)
+- **Android**: [Download APK (`Beta V4.3.0`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
 
 ## License
 

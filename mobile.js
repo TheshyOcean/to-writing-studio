@@ -10,7 +10,7 @@
   'use strict';
   var root = document.documentElement;
   if (root.dataset.device !== 'phone') return;
-  var MOBILE_VERSION = 'Beta V4.1.4';
+  var MOBILE_VERSION = 'Beta V4.3.0';
   var $ = function (id) { return document.getElementById(id); };
 
   var ICON = {
@@ -332,7 +332,7 @@
     }
 
     body.addEventListener('click', function (e) {
-      var b = e.target.closest('.rail-btn, [data-go], #studioNew, #stBook, #stModel');
+      var b = e.target.closest('.rail-btn, [data-go], #studioNew, #stBook, #stModel, .st-home[data-inapp-home="1"]');
       if (!b || b.id === 'railSoon') return;
       setTimeout(closeSheet, 60);
       setTimeout(syncActive, 120);
@@ -573,11 +573,11 @@
 
     trayBtn = document.createElement('button');
     trayBtn.type = 'button'; trayBtn.id = 'mTrayBtn'; trayBtn.className = 'm-tray-btn';
-    trayBtn.title = '写作模式、技能与模板';
+    trayBtn.title = '写作模式与快捷模板';
     trayBtn.setAttribute('aria-label', '展开创作工具');
     trayBtn.setAttribute('aria-expanded', 'false');
-    trayBtn.innerHTML = svg('plus') + '<i class="m-tray-badge" id="mTrayBadge" hidden></i>';
-    trayBadge = trayBtn.querySelector('#mTrayBadge');
+    trayBtn.innerHTML = svg('plus');
+    trayBadge = null;
 
     trayModeTag = document.createElement('button');
     trayModeTag.type = 'button'; trayModeTag.className = 'm-mode-pill';
@@ -588,6 +588,9 @@
     });
 
     left.appendChild(trayBtn);
+    /* 将已收纳为单一「技能」图标的 #skillChips 直接放进手机输入台工具条，一键展开且无焦虑气泡 */
+    var chips = $('skillChips');
+    if (chips) left.appendChild(chips);
     left.appendChild(trayModeTag);
 
     var pill = $('stTpill');
@@ -601,7 +604,7 @@
     tray.className = 'm-cmp-tray';
     tray.id = 'mCmpTray';
     tray.setAttribute('role', 'dialog');
-    tray.setAttribute('aria-label', '创作参数与技能');
+    tray.setAttribute('aria-label', '创作参数与辅助');
     tray.innerHTML =
       '<div class="m-tray-sec">' +
         '<div class="m-tray-h"><span>本轮模式</span><button type="button" class="m-tray-scope" id="mTrayScope">未绑定章节</button></div>' +
@@ -611,10 +614,6 @@
           '<button type="button" data-m-mode="discussion">讨论</button>' +
         '</div>' +
       '</div>' +
-      '<div class="m-tray-sec" id="mSkillsSec">' +
-        '<div class="m-tray-h"><span>写作技能</span><small>轻点开关</small></div>' +
-        '<div class="m-skills-slot" id="mSkillsSlot"></div>' +
-      '</div>' +
       '<div class="m-tray-sec">' +
         '<div class="m-tray-h"><span>快捷辅助</span></div>' +
         '<div class="m-quick-row">' +
@@ -623,12 +622,8 @@
         '</div>' +
       '</div>';
 
-    /* 把真正的 #skillChips 移入抽屉，保留全部原事件监听 */
-    var chips = $('skillChips');
-    var slot = tray.querySelector('#mSkillsSlot');
-    if (chips && slot) slot.appendChild(chips);
-
     comp.appendChild(tray);
+    window.__TWS_CLOSE_TRAY__ = closeTray;
 
     trayBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -699,15 +694,8 @@
     if (realScope && trayScope) {
       trayScope.textContent = realScope.textContent.trim() || '未绑定章节';
     }
-    var onCount = document.querySelectorAll('#skillChips .chip.on').length;
-    if (trayBadge) {
-      if (onCount > 0) {
-        trayBadge.hidden = false;
-        trayBadge.textContent = String(onCount);
-      } else {
-        trayBadge.hidden = true;
-      }
-    }
+    /* 移除数字角标气泡，避免引入视觉焦虑 */
+    if (trayBadge) trayBadge.hidden = true;
     var promptsBtn = tray.querySelector('[data-q="twsBtnPrompts"]');
     var tplBtn = tray.querySelector('[data-q="twsBtnTpl"]');
     if (promptsBtn) promptsBtn.hidden = !$('twsBtnPrompts');
@@ -801,7 +789,7 @@
     var accent = localStorage.getItem('tws_m_accent') || 'violet';
     fs = Math.max(15, Math.min(22, isFinite(fs) ? fs : 17));
     lh = Math.max(1.55, Math.min(2.2, isFinite(lh) ? lh : 1.72));
-    root.style.setProperty('--m-ed-fs', fs + 'px');
+    root.style.setProperty('--m-ed-fs', (fs / 16) + 'rem');
     root.style.setProperty('--m-ed-lh', String(lh));
     if (accent === 'cinnabar') root.dataset.mAccent = 'cinnabar';
     else root.removeAttribute('data-m-accent');

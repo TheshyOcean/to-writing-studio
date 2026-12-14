@@ -1,7 +1,7 @@
 {
   "name": "To Writing Studio",
   "short_name": "To Writing",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "display": "standalone",
   "background_color": "#202039",
   "theme_color": "#6f63e6",

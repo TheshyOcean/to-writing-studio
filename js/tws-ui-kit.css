@@ -1,0 +1,1205 @@
+/* ==========================================================================
+   To Writing Studio · Beta V4.3.0 · 全界面高级 UI Skill 组件层（js/tws-ui-kit.css）
+   1. 三大创作模块专属高级渐变主题色 + 灵光（Lux）鎏金双色动态流光展示：
+      - 01 专业作家（pro）：霁青浅蓝高级渐变 / 灵光：鎏金 × 浅蓝动态渐变
+      - 02 个人小说（novel）：雅韵高级渐变堇紫 / 灵光：鎏金 × 堇紫动态渐变
+      - 03 学生论文（thesis）：竹青清新绿高级渐变 / 灵光：鎏金 × 清新绿动态渐变
+   2. Phosphor Duotone 双色图标质感、顶栏模式胶囊、三轨权限隔离与无焦虑技能收纳
+   ========================================================================== */
+
+@property --tws-lux-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 126deg;
+}
+
+/* ---------- 0. 三大创作模块主题色令牌（覆盖昼读 / 四套夜读 / 手机端 / 灵光模式） ---------- */
+/* 01 · 专业作家：浅蓝色高级渐变 */
+html:root:root[data-shell][data-tws-track="pro"],
+html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] {
+  --ac: #3f8ce0;
+  --ac2: #7cc0fa;
+  --soft: #e9f4ff;
+  --ink: #2160a6;
+  --glow: rgba(63, 140, 224, 0.36);
+  --onac: #ffffff;
+  --m-active-pill: rgba(63, 140, 224, 0.14);
+  --m-ac-border: rgba(63, 140, 224, 0.34);
+  --tws-grad: linear-gradient(135deg, #3782d8 0%, #58a4ef 52%, #86c7fc 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(63, 140, 224, 0.15), rgba(124, 192, 250, 0.07));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(92, 168, 242, 0.09), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+html:root:root[data-shell][data-theme="dark"][data-tws-track="pro"],
+html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="pro"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="pro"] {
+  --ac: #6fb3f7;
+  --ac2: #9fd1ff;
+  --soft: #1b2c42;
+  --ink: #b8dcff;
+  --glow: rgba(111, 179, 247, 0.42);
+  --onac: #ffffff;
+  --m-active-pill: rgba(111, 179, 247, 0.18);
+  --m-ac-border: rgba(111, 179, 247, 0.38);
+  --tws-grad: linear-gradient(135deg, #3c86dc 0%, #5da8f2 54%, #8cc8ff 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(111, 179, 247, 0.22), rgba(159, 209, 255, 0.09));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(111, 179, 247, 0.11), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+/* 02 · 个人小说：高级渐变堇紫色 */
+html:root:root[data-shell][data-tws-track="novel"],
+html:root:root[data-device="phone"][data-shell][data-tws-track="novel"] {
+  --ac: #6b5be6;
+  --ac2: #9b88fb;
+  --soft: #eeebfe;
+  --ink: #493bbd;
+  --glow: rgba(107, 91, 230, 0.38);
+  --onac: #ffffff;
+  --m-active-pill: rgba(107, 91, 230, 0.14);
+  --m-ac-border: rgba(107, 91, 230, 0.34);
+  --tws-grad: linear-gradient(135deg, #5d4cdd 0%, #7d6cf0 50%, #a895fc 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(107, 91, 230, 0.15), rgba(155, 136, 251, 0.08));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(125, 108, 240, 0.09), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+html:root:root[data-shell][data-theme="dark"][data-tws-track="novel"],
+html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="novel"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="novel"] {
+  --ac: #9687f8;
+  --ac2: #beb2ff;
+  --soft: #292446;
+  --ink: #cdc4ff;
+  --glow: rgba(150, 135, 248, 0.44);
+  --onac: #ffffff;
+  --m-active-pill: rgba(150, 135, 248, 0.18);
+  --m-ac-border: rgba(150, 135, 248, 0.38);
+  --tws-grad: linear-gradient(135deg, #6958e3 0%, #8a7af4 52%, #b5a6ff 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(150, 135, 248, 0.22), rgba(190, 178, 255, 0.09));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(150, 135, 248, 0.11), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+/* 03 · 学生论文与文章：清新绿高级渐变 */
+html:root:root[data-shell][data-tws-track="thesis"],
+html:root:root[data-device="phone"][data-shell][data-tws-track="thesis"] {
+  --ac: #2a9d71;
+  --ac2: #58c99a;
+  --soft: #e6f7ef;
+  --ink: #1a6e4d;
+  --glow: rgba(42, 157, 113, 0.34);
+  --onac: #ffffff;
+  --m-active-pill: rgba(42, 157, 113, 0.14);
+  --m-ac-border: rgba(42, 157, 113, 0.34);
+  --tws-grad: linear-gradient(135deg, #228c63 0%, #37ae7e 52%, #68d0a4 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(42, 157, 113, 0.15), rgba(88, 201, 154, 0.08));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(55, 174, 126, 0.09), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+html:root:root[data-shell][data-theme="dark"][data-tws-track="thesis"],
+html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="thesis"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="thesis"] {
+  --ac: #52c496;
+  --ac2: #86e2bc;
+  --soft: #1a3129;
+  --ink: #a8edd0;
+  --glow: rgba(82, 196, 150, 0.4);
+  --onac: #ffffff;
+  --m-active-pill: rgba(82, 196, 150, 0.18);
+  --m-ac-border: rgba(82, 196, 150, 0.38);
+  --tws-grad: linear-gradient(135deg, #27996c 0%, #44ba8b 52%, #7adbb3 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(82, 196, 150, 0.22), rgba(134, 226, 188, 0.09));
+  --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(82, 196, 150, 0.11), transparent 72%);
+  --lq-lime: var(--tws-grad);
+}
+
+/* ---------- 0.5 灵光模式（html.lux）：金色 × 各模式专属主题色动态渐变流光 ---------- */
+/* 灵光 · 专业作家（鎏金 × 浅蓝） */
+html:root:root[data-shell].lux[data-tws-track="pro"],
+html:root:root[data-device="phone"][data-shell].lux[data-tws-track="pro"] {
+  --ac: #4793e0;
+  --ac2: #dca33d;
+  --soft: #f2f1ea;
+  --ink: #275f96;
+  --glow: rgba(214, 165, 72, 0.45);
+  --m-active-pill: rgba(214, 165, 72, 0.17);
+  --m-ac-border: rgba(114, 166, 212, 0.44);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #cf932e 0%, #ecc468 25%, #5ba8f0 56%, #367fd4 80%, #e1ae4a 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(220, 163, 61, 0.18), rgba(71, 147, 224, 0.16), rgba(236, 196, 104, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(236, 196, 104, 0.22), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(91, 168, 240, 0.2), transparent 68%);
+}
+html:root:root[data-shell][data-theme="dark"].lux[data-tws-track="pro"],
+html:root:root[data-shell][data-theme="dark"][data-night].lux[data-tws-track="pro"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"].lux[data-tws-track="pro"] {
+  --ac: #72b6f6;
+  --ac2: #e0b356;
+  --soft: #252b34;
+  --ink: #e5c989;
+  --glow: rgba(224, 179, 86, 0.44);
+  --m-active-pill: rgba(224, 179, 86, 0.2);
+  --m-ac-border: rgba(138, 184, 226, 0.45);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #bd892d 0%, #e7c36f 26%, #6cb3f6 58%, #3e86db 82%, #d9a748 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(224, 179, 86, 0.22), rgba(114, 182, 246, 0.2), rgba(231, 195, 111, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(224, 179, 86, 0.2), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(114, 182, 246, 0.2), transparent 68%);
+}
+
+/* 灵光 · 个人小说（鎏金 × 高级堇紫） */
+html:root:root[data-shell].lux[data-tws-track="novel"],
+html:root:root[data-device="phone"][data-shell].lux[data-tws-track="novel"] {
+  --ac: #7362ea;
+  --ac2: #dca33d;
+  --soft: #f5eff4;
+  --ink: #5b45a1;
+  --glow: rgba(214, 165, 72, 0.46);
+  --m-active-pill: rgba(214, 165, 72, 0.17);
+  --m-ac-border: rgba(146, 128, 224, 0.44);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #cf932e 0%, #ecc468 25%, #8f7bf6 56%, #614fdc 80%, #e1ae4a 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(220, 163, 61, 0.18), rgba(115, 98, 234, 0.16), rgba(236, 196, 104, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(236, 196, 104, 0.22), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(143, 123, 246, 0.2), transparent 68%);
+}
+html:root:root[data-shell][data-theme="dark"].lux[data-tws-track="novel"],
+html:root:root[data-shell][data-theme="dark"][data-night].lux[data-tws-track="novel"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"].lux[data-tws-track="novel"] {
+  --ac: #9b8bf8;
+  --ac2: #e0b356;
+  --soft: #2c2638;
+  --ink: #e7cb8c;
+  --glow: rgba(224, 179, 86, 0.45);
+  --m-active-pill: rgba(224, 179, 86, 0.2);
+  --m-ac-border: rgba(164, 148, 235, 0.45);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #bd892d 0%, #e7c36f 26%, #9d8cf9 58%, #6d5ce6 82%, #d9a748 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(224, 179, 86, 0.22), rgba(155, 139, 248, 0.2), rgba(231, 195, 111, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(224, 179, 86, 0.2), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(155, 139, 248, 0.21), transparent 68%);
+}
+
+/* 灵光 · 学生论文（鎏金 × 清新绿） */
+html:root:root[data-shell].lux[data-tws-track="thesis"],
+html:root:root[data-device="phone"][data-shell].lux[data-tws-track="thesis"] {
+  --ac: #2fa276;
+  --ac2: #dca33d;
+  --soft: #edf5ec;
+  --ink: #226b4e;
+  --glow: rgba(214, 165, 72, 0.44);
+  --m-active-pill: rgba(214, 165, 72, 0.17);
+  --m-ac-border: rgba(92, 186, 142, 0.44);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #cf932e 0%, #ecc468 25%, #4ac292 56%, #248f66 80%, #e1ae4a 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(220, 163, 61, 0.18), rgba(47, 162, 118, 0.16), rgba(236, 196, 104, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(236, 196, 104, 0.22), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(74, 194, 146, 0.2), transparent 68%);
+}
+html:root:root[data-shell][data-theme="dark"].lux[data-tws-track="thesis"],
+html:root:root[data-shell][data-theme="dark"][data-night].lux[data-tws-track="thesis"],
+html:root:root[data-device="phone"][data-shell][data-theme="dark"].lux[data-tws-track="thesis"] {
+  --ac: #58c89a;
+  --ac2: #e0b356;
+  --soft: #222f28;
+  --ink: #e3cc8c;
+  --glow: rgba(224, 179, 86, 0.44);
+  --m-active-pill: rgba(224, 179, 86, 0.2);
+  --m-ac-border: rgba(114, 206, 166, 0.45);
+  --tws-grad: linear-gradient(var(--tws-lux-angle), #bd892d 0%, #e7c36f 26%, #5ecc9e 58%, #2a9c70 82%, #d9a748 100%);
+  --tws-grad-soft: linear-gradient(var(--tws-lux-angle), rgba(224, 179, 86, 0.22), rgba(88, 200, 154, 0.2), rgba(231, 195, 111, 0.14));
+  --tws-aura: radial-gradient(68% 58% at 32% 0%, rgba(224, 179, 86, 0.2), transparent 68%), radial-gradient(62% 54% at 72% 0%, rgba(88, 200, 154, 0.2), transparent 68%);
+}
+
+/* 三大创作模块专属日系插画风背景板（跟随当前模块切换，夜读自动转为月色低亮度氛围） */
+/* 默认回退路径相对于 js/ 目录，避免首帧解析出 /js/bg/studio-day.jpg 404 */
+html:root:root[data-shell] {
+  --studio-art: url(../bg/studio-day.jpg);
+}
+html:root:root[data-shell][data-theme="dark"] {
+  --studio-art: url(../bg/studio-night.jpg);
+}
+
+html:root:root[data-shell][data-tws-track="pro"] {
+  --studio-art: url(../bg/track-pro.jpg?v=4.3.1);
+  --studio-art-opacity: 0.62;
+}
+html:root:root[data-shell][data-tws-track="novel"] {
+  --studio-art: url(../bg/track-novel.jpg?v=4.3.1);
+  --studio-art-opacity: 0.62;
+}
+html:root:root[data-shell][data-tws-track="thesis"] {
+  --studio-art: url(../bg/track-thesis.jpg?v=4.3.1);
+  --studio-art-opacity: 0.62;
+}
+
+html:root:root[data-shell][data-theme="dark"][data-tws-track="pro"],
+html:root:root[data-shell][data-theme="dark"][data-tws-track="novel"],
+html:root:root[data-shell][data-theme="dark"][data-tws-track="thesis"] {
+  --studio-art-opacity: 0.5;
+}
+
+html:root:root[data-device="phone"][data-shell][data-tws-track="pro"],
+html:root:root[data-device="phone"][data-shell][data-tws-track="novel"],
+html:root:root[data-device="phone"][data-shell][data-tws-track="thesis"] {
+  --studio-art-opacity: 0.44;
+}
+
+html:root[data-shell] .studio-atmosphere {
+  background: var(--tws-aura) !important;
+  opacity: 0.88;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  contain: strict;
+}
+
+/* 彻底关闭 studio.css 旧版 4.6s 从 opacity:0 重播的入场动画，避免任何状态变化后背景闪黑/闪白 */
+html:root[data-shell] .studio-atmosphere::before {
+  background: var(--studio-art) right bottom / cover no-repeat !important;
+  opacity: var(--studio-art-opacity, 0.62);
+  mask-image: linear-gradient(126deg, rgba(0, 0, 0, 0.04) 8%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.62) 70%, rgba(0, 0, 0, 0.94) 98%) !important;
+  -webkit-mask-image: linear-gradient(126deg, rgba(0, 0, 0, 0.04) 8%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.62) 70%, rgba(0, 0, 0, 0.94) 98%) !important;
+  animation: none !important;
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html:root[data-shell] .studio-atmosphere.tws-bg-ready::before {
+  display: none !important;
+}
+html:root[data-shell][data-tws-track="pro"] .studio-atmosphere::before {
+  background-image: url(../bg/track-pro.jpg?v=4.3.1) !important;
+}
+html:root[data-shell][data-tws-track="novel"] .studio-atmosphere::before {
+  background-image: url(../bg/track-novel.jpg?v=4.3.1) !important;
+}
+html:root[data-shell][data-tws-track="thesis"] .studio-atmosphere::before {
+  background-image: url(../bg/track-thesis.jpg?v=4.3.1) !important;
+}
+
+/* 三层常驻 GPU 叠化背景板：切换模块时旧图渐隐、新图同步渐显，零解码黑闪、零重播闪烁 */
+html:root[data-shell] .tws-bg-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-position: right bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(126deg, rgba(0, 0, 0, 0.04) 8%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.62) 70%, rgba(0, 0, 0, 0.94) 98%);
+  -webkit-mask-image: linear-gradient(126deg, rgba(0, 0, 0, 0.04) 8%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.62) 70%, rgba(0, 0, 0, 0.94) 98%);
+  opacity: 0;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: opacity;
+}
+html:root[data-shell] .studio-atmosphere.tws-bg-animated .tws-bg-layer {
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html:root[data-shell] .tws-bg-layer[data-bg-track="pro"] {
+  background-image: url(../bg/track-pro.jpg?v=4.3.1);
+}
+html:root[data-shell] .tws-bg-layer[data-bg-track="novel"] {
+  background-image: url(../bg/track-novel.jpg?v=4.3.1);
+}
+html:root[data-shell] .tws-bg-layer[data-bg-track="thesis"] {
+  background-image: url(../bg/track-thesis.jpg?v=4.3.1);
+}
+html:root[data-shell][data-tws-track="pro"] .tws-bg-layer[data-bg-track="pro"],
+html:root[data-shell][data-tws-track="novel"] .tws-bg-layer[data-bg-track="novel"],
+html:root[data-shell][data-tws-track="thesis"] .tws-bg-layer[data-bg-track="thesis"] {
+  opacity: var(--studio-art-opacity, 0.62);
+}
+
+html:root[data-shell][data-theme="dark"] .studio-atmosphere::before,
+html:root[data-shell][data-theme="dark"] .tws-bg-layer {
+  filter: brightness(0.46) contrast(1.18) saturate(1.12);
+}
+
+html:root[data-shell]:not(.lux) .studio-atmosphere::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+html:root[data-shell].lux .studio-atmosphere::after {
+  inset: 0 !important;
+  background: var(--tws-grad-soft) !important;
+  opacity: 0.28 !important;
+  animation: twsLuxAuraPulse 8.5s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+}
+
+/* 关闭旧终末地皮肤挂在 .stage 上的 3D preserve-3d 鼠标透视倾斜，避免 Windows Chromium 合成层重排导致打开按钮/窗口时背景闪烁 */
+html:root[data-shell="desktop"] .stage.parallax {
+  transform: none !important;
+  transform-style: flat !important;
+  will-change: auto !important;
+}
+
+/* 防止旧版 studio.css 面板入场动画与子项错峰动画在状态更新时二次重播闪烁 */
+html:root[data-shell] body:not(.is-loading) :is(.rail, .stage, .st-margin, .composer) {
+  animation: none !important;
+}
+
+/* 首页展示三大模块时隐藏右下角浮动「页边」胶囊，避免遮挡工具卡片（字数进度已融入首页仪表卡片） */
+html:root[data-shell] #v-chat:has(#chat > .empty) ~ #stInkPulse,
+html:root[data-shell] .viewport:has(#v-chat.active #chat > .empty) #stInkPulse,
+html:root[data-shell] #v-chat:has(#chat > .empty) #stInkPulse {
+  display: none !important;
+}
+
+/* 三大模块切换特色动效覆层（每切换一个模块触发专属意境动画，严格仅 transform / opacity） */
+.tws-track-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tws-track-fx::before,
+.tws-track-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 01 专业作家 · 霁青海风丝带掠过（轻盈水平微风与浅蓝微芒） */
+.tws-track-fx.fx-pro::before {
+  top: 0;
+  bottom: auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3f8ce0 30%, #86c7fc 70%, transparent);
+  transform-origin: left center;
+  animation: fxProRibbon 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tws-track-fx.fx-pro::after {
+  background: radial-gradient(64% 52% at 82% 76%, rgba(92, 168, 242, 0.09), transparent 68%);
+  animation: fxProMist 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 02 个人小说 · 堇紫星云光晕绽放（中心轻盈涟漪） */
+.tws-track-fx.fx-novel::before {
+  background: radial-gradient(circle at 54% 46%, rgba(138, 122, 244, 0.1), rgba(181, 166, 255, 0.04) 42%, transparent 66%);
+  animation: fxNovelBloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tws-track-fx.fx-novel::after {
+  top: 0;
+  bottom: auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #6b5be6 35%, #b5a6ff 65%, transparent);
+  transform-origin: center center;
+  animation: fxNovelEdge 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 03 学生论文 · 竹青晨光斜束（木漏れ日 / komorebi 清透斜掠） */
+.tws-track-fx.fx-thesis::before {
+  inset: -20%;
+  background: linear-gradient(122deg, transparent 38%, rgba(68, 186, 139, 0.09) 49%, rgba(155, 229, 196, 0.06) 55%, transparent 65%);
+  animation: fxThesisBeam 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tws-track-fx.fx-thesis::after {
+  top: 0;
+  bottom: auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #2a9d71 30%, #7adbb3 70%, transparent);
+  transform-origin: right center;
+  animation: fxThesisEdge 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fxProRibbon {
+  0% { opacity: 0; transform: scaleX(0.08) translate3d(-12%, 0, 0); }
+  45% { opacity: 0.95; transform: scaleX(1) translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: scaleX(1) translate3d(18%, 0, 0); }
+}
+@keyframes fxProMist {
+  0% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.96); }
+  40% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-16px, 0, 0) scale(1.03); }
+}
+@keyframes fxNovelBloom {
+  0% { opacity: 0; transform: scale(0.84); }
+  38% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+@keyframes fxNovelEdge {
+  0% { opacity: 0; transform: scaleX(0.15); }
+  45% { opacity: 0.95; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.06); }
+}
+@keyframes fxThesisBeam {
+  0% { opacity: 0; transform: translate3d(-18%, -6%, 0); }
+  45% { opacity: 1; transform: translate3d(2%, 1%, 0); }
+  100% { opacity: 0; transform: translate3d(22%, 8%, 0); }
+}
+@keyframes fxThesisEdge {
+  0% { opacity: 0; transform: scaleX(0.08); }
+  45% { opacity: 0.95; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tws-track-fx {
+    display: none !important;
+  }
+}
+
+html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .hm-cta.primary, .send, .sk-toggle.on .sk-switch, .hm-progress > i, .hm-track.on .hm-track-no) {
+  background-image: var(--tws-grad) !important;
+  background-size: 200% 200%;
+}
+
+html:root[data-shell] :is(.tws-fluid-pill, .nav-highlight, .tws-track-pill, .hm-mode-rule) {
+  background-image: var(--tws-grad-soft) !important;
+  background-size: 180% 180%;
+}
+
+html:root[data-shell].lux :is(.btn.primary, .tws-btn.primary, .hm-cta.primary, .send) {
+  text-shadow: 0 1px 2px rgba(15, 18, 30, 0.22);
+}
+
+/* 灵光动态流光展示（双色缓慢呼吸流转；减少动效偏好时静驻于高级双色渐变） */
+@keyframes twsLuxAngleFlow {
+  0% { --tws-lux-angle: 108deg; }
+  50% { --tws-lux-angle: 176deg; }
+  100% { --tws-lux-angle: 244deg; }
+}
+
+@keyframes twsLuxBgFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes twsLuxAuraPulse {
+  0% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 仅在主强调控件上流动 background-position，避免在 html 根节点动画继承型 @property 引发整页 60fps 样式重算 */
+  html:root[data-shell].lux :is(.btn.primary, .tws-btn.primary, .hm-cta.primary, .send, .tws-fluid-pill, .nav-highlight, .tws-track-pill, .hm-progress > i, .hm-track.on .hm-track-no, .sk-toggle.on .sk-switch, #stLuxChip) {
+    background-size: 240% 240% !important;
+    animation: twsLuxBgFlow 7.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-shell].lux,
+  html:root[data-shell].lux *,
+  html:root[data-shell].lux .studio-atmosphere {
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------- 1. Phosphor Duotone 高级双色图标样式 ---------- */
+.tws-ph-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+.tws-ph-ico .tws-duotone {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: none;
+}
+
+:root[data-theme="dark"] .tws-ph-ico .tws-duotone {
+  fill-opacity: 0.2;
+}
+
+/* 设置行 & 弹层操作行的 Squircle 高级图标徽章 */
+:root[data-shell] .row .ico.tws-ph-badge {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 11px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 14%, var(--card)), var(--soft)) !important;
+  border: 1px solid color-mix(in srgb, var(--ac) 24%, var(--line)) !important;
+  color: var(--ink) !important;
+  font-size: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+:root[data-shell][data-theme="dark"] .row .ico.tws-ph-badge {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 20%, var(--card)), var(--soft)) !important;
+  border-color: color-mix(in srgb, var(--ac) 30%, var(--line2)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-shell] .row .ico.tws-ph-badge .tws-ph-ico {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* 顶栏功能按钮：论文模式「认识自己」与「典籍论文分析」高级图标按钮 */
+:root[data-shell] .tws-head-skill-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--v43-hairline, var(--line2)) !important;
+  background: color-mix(in srgb, var(--card) 86%, transparent) !important;
+  color: var(--fg2) !important;
+  font-size: 0.78125rem !important;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:root[data-shell] .tws-head-skill-btn:hover {
+  border-color: color-mix(in srgb, var(--ac) 48%, var(--line2)) !important;
+  color: var(--ink) !important;
+  background: var(--soft) !important;
+}
+
+:root[data-shell] .tws-head-skill-btn .tws-ph-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--ink);
+}
+
+/* 顶栏当前模式胶囊（桌面 + 手机通用，一眼看清当前所在模块，点击可快速切换） */
+:root[data-shell] .tws-track-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--ac) 30%, var(--line2)) !important;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:root[data-shell] .tws-track-pill .tws-ph-ico {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- 2. 专业作家模式（data-tws-track="pro"）：极简独立写作 · 保留 API（仅限专业版塔罗与纯灵感入戏），彻底剔除 AI 写作 / 润色 / 构思 / 改写 / 补全 ---------- */
+/* 隐藏首页 AI 代写输入台、一键采纳入书稿、书稿编辑器 AI 润色/构思与分割线、划词 AI 改写、设定与线索 AI 生成、入戏内 AI 扩写、故事大脑浮卡 */
+html:root[data-shell][data-tws-track="pro"] #v-chat .composer,
+html:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat .composer,
+html:root[data-shell][data-tws-track="pro"] .tws-adopt,
+html:root[data-shell][data-tws-track="pro"] #twsBtnTpl,
+html:root[data-shell][data-tws-track="pro"] #twsBtnPrompts,
+html:root[data-shell][data-tws-track="pro"] #trUse,
+html:root[data-shell][data-tws-track="pro"] #prSeg button[data-o="draft"],
+html:root[data-shell][data-tws-track="pro"] #twsBtnPolish,
+html:root[data-shell][data-tws-track="pro"] #twsBtnIdeate,
+html:root[data-shell][data-tws-track="pro"] #twsBtnIdeate + .tws-ibar-sep,
+html:root[data-shell][data-tws-track="pro"] #twsBtnExtract,
+html:root[data-shell][data-tws-track="pro"] .tws-sel-bar [data-s="polish"],
+html:root[data-shell][data-tws-track="pro"] .tws-sel-bar [data-s="expand"],
+html:root[data-shell][data-tws-track="pro"] .tws-sel-bar [data-s="shrink"],
+html:root[data-shell][data-tws-track="pro"] .tws-sel-bar [data-s="again"],
+html:root[data-shell][data-tws-track="pro"] #dfBioAi,
+html:root[data-shell][data-tws-track="pro"] #dfRelGo,
+html:root[data-shell][data-tws-track="pro"] #dfPlotGo,
+html:root[data-shell][data-tws-track="pro"] #dfGenPic,
+html:root[data-shell][data-tws-track="pro"] #pzMineAi,
+html:root[data-shell][data-tws-track="pro"] #brainDock {
+  display: none !important;
+}
+
+/* 专业作家模式底部极简独立落笔栏（替代 AI 输入台） */
+.tws-pro-bar {
+  display: none;
+  margin: 0 auto 20px;
+  width: calc(100% - 64px);
+  max-width: 860px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid var(--v43-hairline, var(--line2));
+  box-shadow: var(--shadow);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+html:root[data-shell][data-tws-track="pro"] #v-chat .tws-pro-bar {
+  display: flex;
+  animation: twsSurfaceEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat .tws-pro-bar {
+  width: calc(100% - 24px);
+  margin: 0 auto calc(var(--m-dock-total, 74px) + 12px) !important;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.tws-pro-bar-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--fg2);
+}
+
+.tws-pro-bar-l b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tws-pro-bar-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 专业作家模式下的塔罗 & 入戏提示条 */
+.tws-pro-guard-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent);
+  color: var(--ink);
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.tws-pro-guard-banner .tws-ph-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* ---------- 3. 学生论文与文章模式（data-tws-track="thesis"）：剔除塔罗与入戏，呈现「认识自己」与「典籍论文分析」 ---------- */
+/* 权重高于 tws-entrance.css 的 :root[data-shell] #stTools :is(#fnDiceBtn,#fnRuBtn,...) */
+html:root[data-shell][data-tws-track="thesis"] #stTools #fnDiceBtn,
+html:root[data-shell][data-tws-track="thesis"] #stTools #fnRuBtn,
+html:root[data-shell][data-tws-track="thesis"] #fnDiceBtn,
+html:root[data-shell][data-tws-track="thesis"] #fnRuBtn,
+html:root[data-shell][data-tws-track="thesis"] [data-m-fun="tarot"],
+html:root[data-shell][data-tws-track="thesis"] [data-m-fun="persona"] {
+  display: none !important;
+}
+
+html:root[data-shell][data-tws-track="thesis"] #twsSelfBtn,
+html:root[data-shell][data-tws-track="thesis"] #twsScholarBtn {
+  animation: twsSurfaceEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:root[data-shell]:not([data-tws-track="thesis"]) #twsSelfBtn,
+html:root[data-shell]:not([data-tws-track="thesis"]) #twsScholarBtn {
+  display: none !important;
+}
+
+/* 彻底隐藏各类角标数字气泡，消除视觉焦虑 */
+html:root[data-shell] .m-tray-badge,
+html:root[data-shell] #mTrayBadge,
+html:root[data-shell] .icon-btn .badge,
+html:root[data-shell] .tws-skill-cnt {
+  display: none !important;
+}
+
+/* 手机端顶栏严格维持 3 列网格（不超出 390px 视口宽度），模块切换已在首页首屏醒目呈现 */
+html:root[data-device="phone"][data-shell] #stHead #twsTrackPill {
+  display: none !important;
+}
+
+:root[data-device="phone"] .tws-head-skill-btn {
+  padding: 5px 9px !important;
+  font-size: 0.71875rem !important;
+}
+
+/* ---------- 4. 技能区统一收纳为单一「技能」高级图标按钮与技能管理弹窗 ---------- */
+:root[data-shell] #skillChips.tws-skill-docked {
+  overflow: visible !important;
+  max-height: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+
+:root[data-shell] #skillChips.tws-skill-docked > .chip {
+  display: none !important;
+}
+
+:root[data-shell] .tws-skill-dock-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--v43-hairline, var(--line2)) !important;
+  background: var(--paper) !important;
+  color: var(--fg2) !important;
+  font-size: 0.78125rem !important;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-shell] .tws-skill-dock-btn.has-on {
+  border-color: color-mix(in srgb, var(--ac) 46%, var(--line2)) !important;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+
+:root[data-shell] .tws-skill-dock-btn .tws-ph-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--ink);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-shell] .tws-skill-dock-btn:hover .tws-ph-ico {
+  transform: rotate(12deg) scale(1.06);
+}
+
+.tws-sk-modal .tws-modal {
+  max-width: min(540px, 92vw) !important;
+}
+
+.sk-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--v43-hairline, var(--line));
+  transition:
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: twsFadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sk-i, 0) * 45ms) both;
+}
+
+.sk-row.on {
+  border-color: color-mix(in srgb, var(--ac) 48%, transparent);
+  background: color-mix(in srgb, var(--ac) 9%, var(--card));
+}
+
+.sk-row-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 14%, var(--card)), var(--soft));
+  border: 1px solid color-mix(in srgb, var(--ac) 22%, var(--line));
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sk-row.on .sk-row-ico {
+  transform: scale(1.04);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 24%, var(--card)), var(--soft));
+}
+
+.sk-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sk-row-main b {
+  font-size: 0.875rem;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.sk-row-main span {
+  font-size: 0.75rem;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 技能弹窗内的无焦虑滑动开关（纯 transform 合成层动画） */
+.sk-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.sk-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--track, var(--line2));
+  border: 1px solid var(--v43-hairline, var(--line2));
+  transition:
+    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sk-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--card, #fff);
+  box-shadow: 0 1px 4px rgba(18, 14, 38, 0.24);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sk-toggle.on .sk-switch {
+  background: var(--ac);
+  border-color: transparent;
+}
+
+.sk-toggle.on .sk-switch i {
+  transform: translate3d(18px, 0, 0);
+}
+
+.sk-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sk-modal-tip {
+  font-size: 0.75rem;
+  color: var(--mut);
+}
+
+.sk-empty {
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--mut);
+}
+
+/* ---------- 5. 未配置 API 拦截引导弹窗（明显「请前往配置 API」 + 丝滑入场与目标聚焦动画） ---------- */
+.tws-api-gate .tws-modal {
+  max-width: min(440px, 92vw) !important;
+}
+
+.tws-api-gate .tws-modal-h {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.tws-api-gate .tws-modal-h .sq,
+.tws-api-gate .tws-modal-h b {
+  display: none !important;
+}
+
+.tws-api-gate .tws-modal-h .tws-x {
+  margin-left: auto;
+}
+
+.api-gate-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 4px 8px 14px;
+}
+
+.api-gate-emblem {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 18%, var(--card)), var(--soft));
+  border: 1px solid color-mix(in srgb, var(--ac) 38%, var(--line2));
+  color: var(--ink);
+  margin-bottom: 4px;
+  box-shadow: 0 12px 28px -14px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: twsFadeSlideUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.api-gate-emblem::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--ac) 34%, transparent);
+  opacity: 0;
+  animation: twsHaloBreath 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.api-gate-emblem .tws-ph-ico {
+  width: 26px;
+  height: 26px;
+}
+
+.api-gate-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  animation: twsFadeSlideUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+}
+
+.api-gate-title {
+  margin: 2px 0 0;
+  font-family: var(--zh) !important;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fg);
+  text-wrap: balance;
+  animation: twsFadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.api-gate-desc {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.84375rem;
+  line-height: 1.68;
+  color: var(--fg2);
+  text-wrap: pretty;
+  animation: twsFadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 135ms both;
+}
+
+.api-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  animation: twsFadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.api-gate-go {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.9375rem !important;
+  font-weight: 600;
+  border-radius: 14px !important;
+}
+
+.api-gate-cancel {
+  width: 100%;
+  min-height: 38px;
+  justify-content: center;
+  border-radius: 12px !important;
+}
+
+/* 跳转到配置页时，高亮指引 API 密钥输入框 */
+@keyframes twsApiFocusRing {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 52%, transparent);
+    border-color: var(--ac);
+  }
+  35% {
+    transform: scale(1.012);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--ac) 20%, transparent);
+    border-color: var(--ac);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.tws-api-highlight {
+  animation: twsApiFocusRing 1.5s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 未配置 API 拦截时，输入台的克制物理回弹 */
+@keyframes twsApiNudge {
+  0% { transform: translate3d(0, 0, 0); }
+  22% { transform: translate3d(-5px, 0, 0); }
+  52% { transform: translate3d(4px, 0, 0); }
+  78% { transform: translate3d(-2px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.tws-api-nudge {
+  animation: twsApiNudge 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes twsFadeSlideUp {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes twsSurfaceEnter {
+  from { opacity: 0.78; transform: translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- 6. 书稿目录顶部作品名与「＋卷 / ⋯」按钮防重叠精修 ---------- */
+html:root[data-shell] .tws-proj-h {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: start !important;
+  gap: 5px 8px !important;
+  padding: 2px 14px 12px !important;
+}
+
+html:root[data-shell] .tws-proj-n {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+html:root[data-shell] .tws-proj-s {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 0 !important;
+}
+
+html:root[data-shell] .tws-proj-a {
+  position: static !important;
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px !important;
+  flex: none;
+}
+
+html:root[data-shell] .tws-proj-a button,
+html:root[data-shell] .tws-proj-a button.tws-action-icon {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v43-hairline, var(--line2)) !important;
+  background: color-mix(in srgb, var(--card) 82%, transparent) !important;
+  color: var(--fg2) !important;
+  font-size: 0.875rem !important;
+  line-height: 1 !important;
+}
+
+html:root[data-shell] .tws-proj-a button.tws-action-icon {
+  font-size: 0 !important;
+}
+
+html:root[data-shell] .tws-proj-a button .tws-action-glyph {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+html:root[data-shell] .tws-proj-a button:hover {
+  border-color: var(--ac) !important;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+
+html:root[data-shell] .tws-vol-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html:root[data-shell] .tws-vol-h button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+html:root[data-shell] .tws-vol-h button:hover {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+
+html:root[data-device="phone"][data-shell] #v-book .tws-proj-a button,
+html:root[data-device="phone"][data-shell] #v-book .tws-proj-a button.tws-action-icon {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+
+@keyframes twsHaloBreath {
+  0% { opacity: 0.48; transform: scale(0.94); }
+  60% { opacity: 0; transform: scale(1.16); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-row,
+  .api-gate-emblem,
+  .api-gate-eyebrow,
+  .api-gate-title,
+  .api-gate-desc,
+  .api-gate-actions,
+  .tws-pro-bar,
+  .tws-head-skill-btn {
+    animation-name: twsOpacityOnly !important;
+    animation-duration: 0.24s !important;
+  }
+  .api-gate-emblem::after,
+  .tws-api-nudge {
+    animation: none !important;
+  }
+  .sk-switch i,
+  .tws-skill-dock-btn .tws-ph-ico {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes twsOpacityOnly {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

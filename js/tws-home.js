@@ -1,0 +1,803 @@
+/* ==========================================================================
+   To Writing Studio · Beta V4.3.0 · 首页三大差异化创作模块（js/tws-home.js）
+   - 01 专业作家（Auctor）：极简独立执笔；保留 API 供专业版塔罗与纯灵感入戏，严格阉割 AI 代写与直接写入正文
+   - 02 个人小说（Fabula）：自由写作；全部功能不受限制，保持原样
+   - 03 学生论文与文章（Thesis）：剔除塔罗与入戏改为「认识自己」；新增中国古典文化集与专业论文爬取分析（禁直接复制进正文）
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var TRACK_KEY = 'tws_home_track_v1';
+
+  function ico(name, cls) {
+    if (window.TWS && window.TWS.icons) return window.TWS.icons.svg(name, cls);
+    return '';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var TRACKS = {
+    pro: {
+      id: 'pro',
+      no: '01',
+      icon: 'auctor',
+      name: '专业作家',
+      lat: 'Auctor',
+      shortDesc: '极简独立执笔 · 纯灵感塔罗与入戏',
+      stageSub: '为重视文字主权的职业写作者打造：极简独立编写，保留 API 支撑纯灵感塔罗与角色对戏，绝不代写或直接采纳进正文。',
+      ruleBanner: '专业作家模式已开启：隐藏 AI 代写输入台与一键写入正文；灵感塔罗与角色入戏仅提供意象/对白灵感，正文 100% 由你独立执笔。',
+      tags: ['极简独立写', '纯灵感塔罗', '禁直写正文'],
+      primaryBtn: { label: '进入独立书稿 →', ico: 'book', act: 'go:v-book' },
+      secondaryBtn: { label: '模式说明', ico: 'shield', act: 'detail:pro' },
+      cards: [
+        {
+          ico: 'book',
+          title: '沉浸独立手稿',
+          badge: '无 AI 介入',
+          desc: '直接进入分卷章节纸面独立落笔，保留字数目标、版本历史对比与本地自动备份。',
+          act: 'go:v-book'
+        },
+        {
+          ico: 'tarot',
+          title: '灵感塔罗 · 作家版',
+          badge: '只供灵感',
+          desc: '抽一张文学意象牌，仅析意象隐喻与叙事张力（可借 API 做纯评注），不介入正文写作。',
+          act: 'tarot'
+        },
+        {
+          ico: 'persona',
+          title: '角色入戏 · 对话灵感',
+          badge: '不可直采正文',
+          desc: '和笔下人物对戏体察口吻与潜台词，仅保留灵感回放与设定更新，禁止直接写入正文。',
+          act: 'persona'
+        }
+      ],
+      workflow: [
+        ['01', '极简无干扰手稿台', '自动收起 AI 代写输入台与正文采纳入口，回归纯粹的纸墨书桌与章节独立撰写。'],
+        ['02', '灵感塔罗 · 专业作家版', '保留 API 解读能力，但仅提供结构张力、意象对照与主题启发，绝不生成正文句子。'],
+        ['03', '角色入戏 · 纯对话灵感', '通过与角色过招打磨人物立体度，戏后仅支持回看灵感或更新人物设定，严禁直接覆盖书稿。']
+      ]
+    },
+    novel: {
+      id: 'novel',
+      no: '02',
+      icon: 'fabula',
+      name: '个人小说',
+      lat: 'Fabula',
+      shortDesc: '自由写作 · 全功能无限制',
+      stageSub: '保持 To Writing Studio 完整自由体验：AI 协作续写、一键采纳入章、完整版塔罗、入戏提纯、灵光深度思考全部开放。',
+      ruleBanner: '个人小说模式 · 全部创作功能与 AI 协作能力完全开放，没有任何限制，随心自由落笔。',
+      tags: ['自由创作', '全功能开放', '完整塔罗入戏'],
+      primaryBtn: { label: '指令模板开写 →', ico: 'template', act: 'template' },
+      secondaryBtn: { label: '玩法总览', ico: 'fabula', act: 'detail:novel' },
+      cards: [
+        {
+          ico: 'chat',
+          title: '雨夜独白开篇',
+          badge: 'AI 自由续写',
+          desc: '用克制的环境光影和小动作写出人物未说出口的动摇，点击直接送入输入台开写。',
+          seed: '给我三个「雨夜独白」风格的开篇写法方向，保留克制、细腻的文学情绪，用声音、光线和小动作替代直白心理独白。'
+        },
+        {
+          ico: 'auctor',
+          title: '对白去书面化',
+          badge: '润色与采纳',
+          desc: '把像说明书一样的台词改出呼吸感、停顿与潜台词，满意后可一键采纳进书稿。',
+          seed: '接下来我贴一段故事对白，现在读起来有点书面化、像在念设定，请帮我改成更自然、有停顿和潜台词的人物对白。'
+        },
+        {
+          ico: 'fabula',
+          title: '三个剧情转折',
+          badge: '灵感推演',
+          desc: '卡文时快速推演三条意料之外、情理之中的后续走向，并各附一段试写开头。',
+          seed: '我现在写到一段瓶颈，接下来我简述当前局面，请你给出三个截然不同但合乎逻辑的剧情转折方向，并各附一段 150 字的试写开头。'
+        }
+      ],
+      workflow: [
+        ['01', '全功能 AI 对话协作', '自由调用模型续写、改写对白、开启灵光深度思考与故事大脑自动提取设定。'],
+        ['02', '一键采纳与无缝同步', '对话中满意的段落可直接一键采纳入书稿章节，自动保留修改前版本快照。'],
+        ['03', '完整版塔罗与角色入戏', '抽命运塔罗直接送进下段剧情，或通过角色入戏提纯对白直接写入本章草稿。']
+      ]
+    },
+    thesis: {
+      id: 'thesis',
+      no: '03',
+      icon: 'thesis',
+      name: '学生论文',
+      lat: 'Thesis',
+      shortDesc: '典籍论文分析 · 认识自己',
+      stageSub: '面向学术论文与深度文章：集成中国古典文化典籍与专业论文抓取讲解（严禁直接复制进正文），并将娱乐工具替换为「认识自己」。',
+      ruleBanner: '学生论文与文章模式：已剔除塔罗与入戏，替换为「认识自己」；典籍与专业论文分析仅供理解转述，严禁直接复制进正文。',
+      tags: ['典籍论文爬虫', '禁直接复制', '认识自己'],
+      primaryBtn: { label: '典籍与论文分析 →', ico: 'scholar', act: 'scholar:all' },
+      secondaryBtn: { label: '认识自己', ico: 'self', act: 'self' },
+      cards: [
+        {
+          ico: 'classics',
+          title: '中国古典文化集',
+          badge: '分析讲解 · 禁抄',
+          desc: '检索《论语》《文心雕龙》《道德经》《人间词话》等典籍，拆解义理结构与引证规范。',
+          act: 'scholar:classic'
+        },
+        {
+          ico: 'scholar',
+          title: '专业论文抓取分析',
+          badge: '实时检索 · 禁抄',
+          desc: '实时爬取 OpenAlex / Crossref 等开放学术库论文并结构化讲解，仅支持自主转述记笔记。',
+          act: 'scholar:paper'
+        },
+        {
+          ico: 'self',
+          title: '认识自己',
+          badge: '替代塔罗入戏',
+          desc: '梳理研究语境、当前阶段与思维惯性盲区，用三个苏格拉底式提问锚定你真正的论点。',
+          act: 'self'
+        }
+      ],
+      workflow: [
+        ['01', '先「认识自己」锚定论点', '做一次 30 秒学术自省定位，分清“题目太宽”还是“文献散乱”，明确核心研究问题。'],
+        ['02', '抓取典籍与专业论文分析', '检索中国古典文化典籍与专业学术论文，阅读四段式主旨与结构讲解，严禁直接复制进正文。'],
+        ['03', '自主转述沉淀为文献卡', '用自己的语言总结要点存入设定库文献卡，再回到论文稿件完成逻辑严密的独立写作。']
+      ]
+    }
+  };
+
+  var TRACK_ORDER = ['pro', 'novel', 'thesis'];
+
+  var QUOTES = [
+    ['文章千古事，得失寸心知。', '杜甫'],
+    ['Nulla dies sine linea.', '无一日不落笔'],
+    ['文章本天成，妙手偶得之。', '陆游'],
+    ['Verba volant, scripta manent.', '言语飞逝，文字长存'],
+    ['Festina lente.', '从容地快'],
+    ['两句三年得，一吟双泪流。', '贾岛'],
+    ['笔落惊风雨，诗成泣鬼神。', '杜甫']
+  ];
+
+  function loadTrack() {
+    try {
+      var saved = localStorage.getItem(TRACK_KEY);
+      if (saved && TRACKS[saved]) return saved;
+    } catch (e) {}
+    return 'novel';
+  }
+
+  function saveTrack(id) {
+    try { localStorage.setItem(TRACK_KEY, id); } catch (e) {}
+  }
+
+  var activeTrack = loadTrack();
+
+  function syncGlobalTrackAttr() {
+    root.dataset.twsTrack = activeTrack;
+    var pill = doc.getElementById('twsTrackPill');
+    var tr = TRACKS[activeTrack] || TRACKS.novel;
+    if (pill) {
+      pill.innerHTML = ico(tr.icon) + '<span>' + esc(tr.name) + '</span>';
+      pill.title = '当前模式：' + tr.name + '（点击返回首页切换三大模块）';
+    }
+  }
+
+  function todayQuoteText() {
+    var d = new Date();
+    var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    var q = QUOTES[day % QUOTES.length];
+    return q[0] + ' · ' + q[1];
+  }
+
+  function gatherSnapshot() {
+    var api = window.__ENDF__;
+    var S = (api && api.S) || {};
+    var D = window.TWS && window.TWS.data;
+    var snap = {
+      hasKey: !!(S.apiKey && String(S.apiKey).trim()),
+      model: S.model || '未选择模型',
+      bookName: '',
+      chapterTitle: '',
+      bookWords: 0,
+      chapterCount: 0,
+      cardCount: 0,
+      openThreads: 0,
+      todayWords: 0,
+      goal: 2000,
+      fontScale: 100
+    };
+
+    try {
+      if (window.__TWS_FONT_SCALE__) snap.fontScale = window.__TWS_FONT_SCALE__.get();
+    } catch (e) {}
+
+    if (D && D.D) {
+      var pid = D.D.activeProject;
+      var proj = pid ? D.getProject(pid) : null;
+      if (!proj && D.D.projects && D.D.projects.length) {
+        proj = D.D.projects[0];
+        pid = proj.id;
+      }
+      snap.todayWords = typeof D.todayWords === 'function' ? D.todayWords() : 0;
+      snap.goal = D.D.goal || 2000;
+      if (proj) {
+        snap.bookName = proj.name || '未命名作品';
+        snap.bookWords = typeof D.projectWords === 'function' ? D.projectWords(pid) : 0;
+        snap.chapterCount = typeof D.projectChapterCount === 'function' ? D.projectChapterCount(pid) : 0;
+        var cards = typeof D.listCards === 'function' ? D.listCards(pid) : [];
+        snap.cardCount = cards.length;
+        var threads = typeof D.listThreads === 'function' ? D.listThreads(pid) : [];
+        snap.openThreads = threads.filter(function (t) { return t.status !== 'done'; }).length;
+        var ch = D.D.activeChapter && typeof D.getChapter === 'function' ? D.getChapter(D.D.activeChapter) : null;
+        if (ch && ch.title) snap.chapterTitle = ch.title;
+      }
+    }
+    return snap;
+  }
+
+  function buildToolsForTrack(trackId, snap) {
+    var wordsStr = snap.bookWords.toLocaleString('zh-CN');
+    if (trackId === 'pro') {
+      return [
+        { ico: 'radar', title: '去 AI 味雷达', sub: '零 Token 自检套话', act: 'pro:deslop' },
+        { ico: 'fingerprint', title: '个人文风指纹', sub: '纯本地对照漂移', act: 'pro:style' },
+        { ico: 'eyeSplit', title: '作者读者信息差', sub: snap.openThreads ? snap.openThreads + ' 条伏笔追踪' : '悬疑秘密账本', act: 'pro:epistemic' }
+      ];
+    }
+    if (trackId === 'novel') {
+      return [
+        { ico: 'radar', title: '去 AI 味雷达', sub: '精准定位 + 单句精修', act: 'pro:deslop' },
+        { ico: 'fingerprint', title: '个人文风指纹', sub: '量化提取 · 可注入续写', act: 'pro:style' },
+        { ico: 'eyeSplit', title: '双轨信息差', sub: '≤12KB 写前防剧透卡', act: 'pro:epistemic' }
+      ];
+    }
+    /* thesis */
+    return [
+      { ico: 'radar', title: '学术去套话雷达', sub: '零 Token 排查空壳句', act: 'pro:deslop' },
+      { ico: 'fingerprint', title: '论文文风对照镜', sub: '检查学术语体一致性', act: 'pro:style' },
+      { ico: 'book', title: '论文稿件', sub: snap.chapterCount ? snap.chapterCount + ' 节 · ' + wordsStr + ' 字' : '分节撰稿大纲', act: 'go:v-book' }
+    ];
+  }
+
+  function buildStatusForTrack(trackId, snap) {
+    var pct = snap.goal > 0 ? Math.min(100, Math.round((snap.todayWords / snap.goal) * 100)) : 0;
+    var todayStr = snap.todayWords.toLocaleString('zh-CN');
+    var goalStr = snap.goal.toLocaleString('zh-CN');
+    var themeLabel = root.getAttribute('data-theme') === 'light' ? '昼读' : '夜读';
+
+    if (trackId === 'pro') {
+      return {
+        name: snap.bookName ? '独立手稿 · 《' + snap.bookName + '》' : '极简独立写作台',
+        meta: '今日 ' + todayStr + ' / ' + goalStr + ' 字',
+        sub: snap.bookName
+          ? (snap.chapterTitle ? '当前章：' + snap.chapterTitle + ' · ' : '') + '全书 ' + snap.bookWords.toLocaleString('zh-CN') + ' 字 · API ' + (snap.hasKey ? '已就绪（供塔罗与入戏）' : '未配置')
+          : '极简无打扰环境：正文 100% 独立落笔，随时调用作家版塔罗或纯灵感入戏。',
+        pct: pct
+      };
+    }
+
+    if (trackId === 'thesis') {
+      return {
+        name: snap.bookName ? '论文文稿 · ' + snap.bookName : '学术论文与文章工作区',
+        meta: '今日 ' + todayStr + ' 字 · ' + themeLabel + ' ' + snap.fontScale + '%',
+        sub: snap.bookName
+          ? (snap.chapterTitle ? '当前章节：' + snap.chapterTitle : '共 ' + snap.chapterCount + ' 节 · 已归档 ' + snap.cardCount + ' 条自主转述文献卡')
+          : '可先用「认识自己」聚焦研究问题，再抓取典籍与专业论文做结构化理解分析。',
+        pct: pct
+      };
+    }
+
+    return {
+      name: snap.bookName ? '《' + snap.bookName + '》' : '自由灵感书桌',
+      meta: '今日 ' + todayStr + ' / ' + goalStr + ' 字',
+      sub: snap.bookName
+        ? (snap.chapterTitle ? '上次写到：' + snap.chapterTitle : '全功能自由协作，满意段落可一键采纳入书稿。')
+        : '无限制自由写作：在下方直接和 AI 构思续写，或随时抽塔罗、进角色入戏。',
+      pct: pct
+    };
+  }
+
+  function buildStageInnerHtml(trackId, snap) {
+    var tr = TRACKS[trackId] || TRACKS.novel;
+    var status = buildStatusForTrack(tr.id, snap);
+    var tools = buildToolsForTrack(tr.id, snap);
+
+    var cardsHtml = tr.cards.map(function (c, idx) {
+      var dataAttr = c.seed ? ('data-hm-seed="' + esc(c.seed) + '"') : ('data-hm-act="' + esc(c.act) + '"');
+      var featuredCls = idx === 0 ? ' hm-prompt-featured' : '';
+      return (
+        '<button type="button" class="hm-prompt' + featuredCls + '" ' + dataAttr + '>' +
+          '<span class="hm-prompt-top">' +
+            '<span class="hm-prompt-ico">' + ico(c.ico) + '</span>' +
+            '<span class="hm-prompt-badge">' + esc(c.badge) + '</span>' +
+            '<span class="hm-prompt-ar" aria-hidden="true">↗</span>' +
+          '</span>' +
+          '<span class="hm-prompt-body">' +
+            '<span class="hm-prompt-t">' + esc(c.title) + '</span>' +
+            '<span class="hm-prompt-d">' + esc(c.desc) + '</span>' +
+          '</span>' +
+          (idx === 0 ? '<span class="hm-prompt-foot">立即进入此工作流</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    var toolsHtml = tools.map(function (t) {
+      return (
+        '<button type="button" class="hm-tile" data-hm-act="' + esc(t.act) + '">' +
+          '<span class="hm-tile-ico">' + ico(t.ico) + '</span>' +
+          '<b>' + esc(t.title) + '</b>' +
+          '<span>' + esc(t.sub) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    return (
+      '<div class="hm-stage-head">' +
+        '<div class="hm-stage-title">' +
+          '<h2>' + ico(tr.icon) + '<span>' + esc(tr.no) + ' · ' + esc(tr.name) + '工作台</span></h2>' +
+          '<p>' + esc(tr.stageSub) + '</p>' +
+        '</div>' +
+        '<div class="hm-stage-actions">' +
+          '<button type="button" class="hm-cta secondary" data-hm-act="' + esc(tr.secondaryBtn.act) + '">' + ico(tr.secondaryBtn.ico) + '<span>' + esc(tr.secondaryBtn.label) + '</span></button>' +
+          '<button type="button" class="hm-cta primary" data-hm-act="' + esc(tr.primaryBtn.act) + '">' + ico(tr.primaryBtn.ico) + '<span>' + esc(tr.primaryBtn.label) + '</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hm-mode-rule">' + ico(tr.id === 'pro' ? 'lock' : (tr.id === 'thesis' ? 'shield' : 'fabula')) + '<span>' + esc(tr.ruleBanner) + '</span></div>' +
+      '<div class="hm-prompts hm-bento">' + cardsHtml + '</div>' +
+      '<div class="hm-lower">' +
+        '<div class="hm-status-box">' +
+          '<div class="hm-status-top">' +
+            '<span class="hm-status-name">' + esc(status.name) + '</span>' +
+            '<span class="hm-status-meta">' + esc(status.meta) + '</span>' +
+          '</div>' +
+          '<div class="hm-status-sub">' + esc(status.sub) + '</div>' +
+          '<div class="hm-progress" aria-hidden="true"><i style="width:' + status.pct + '%"></i></div>' +
+        '</div>' +
+        '<div class="hm-tools">' + toolsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildHubHtml(snap) {
+    var engineStatus = snap.hasKey ? esc(snap.model) : '配置创作引擎';
+
+    var tracksHtml = TRACK_ORDER.map(function (id) {
+      var tr = TRACKS[id];
+      var on = id === activeTrack;
+      return (
+        '<button type="button" role="tab" class="hm-track' + (on ? ' on' : '') + '" data-hm-track="' + tr.id + '" aria-selected="' + String(on) + '">' +
+          '<div class="hm-track-top">' +
+            '<span class="hm-track-no">' + tr.no + '</span>' +
+            '<span class="hm-track-ico">' + ico(tr.icon) + '</span>' +
+            '<span class="hm-track-state">当前</span>' +
+          '</div>' +
+          '<div class="hm-track-body">' +
+            '<div class="hm-track-name"><b>' + esc(tr.name) + '</b></div>' +
+            '<span class="hm-track-desc">' + esc(tr.shortDesc) + '</span>' +
+          '</div>' +
+          '<div class="hm-track-tags">' +
+            tr.tags.map(function (tg) { return '<span class="hm-track-tag">' + esc(tg) + '</span>'; }).join('') +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
+
+    return (
+      '<div class="hm-head">' +
+        '<div class="hm-hero-top">' +
+          '<div class="hm-hero-copy">' +
+            '<h1 class="hm-hero-title">让故事，在此发生</h1>' +
+            '<p class="em-d">三大专属创作模式：界面、权限与工具随身份即时切换。</p>' +
+          '</div>' +
+          '<div class="hm-hero-aside">' +
+            '<button type="button" class="hm-engine-badge' + (snap.hasKey ? '' : ' need-cfg') + '" data-hm-act="go:v-cfg" title="打开创作引擎、夜读配色与整体字号设置">' +
+              '<i class="hm-dot" aria-hidden="true"></i>' +
+              '<span>' + engineStatus + '</span>' +
+            '</button>' +
+            '<span class="hm-quote">' + esc(todayQuoteText()) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<section class="hm-tracks-wrap" aria-label="三大创作模块">' +
+        '<div class="hm-section-kicker">' +
+          '<span class="hm-kicker-label">选择创作模块</span>' +
+          '<span class="hm-kicker-hint">专业作家 · 个人小说 · 学生论文与文章</span>' +
+        '</div>' +
+        '<div class="hm-tracks" id="twsHomeTrackSeg" role="tablist" aria-label="选择创作模块">' +
+          tracksHtml +
+        '</div>' +
+      '</section>' +
+
+      '<section class="hm-stage" id="twsHomeStage" role="tabpanel" aria-label="当前模块工作台">' +
+        buildStageInnerHtml(activeTrack, snap) +
+      '</section>'
+    );
+  }
+
+  function mountProBar() {
+    var vChat = doc.getElementById('v-chat');
+    if (!vChat || doc.getElementById('twsProBar')) return;
+    var bar = doc.createElement('div');
+    bar.id = 'twsProBar';
+    bar.className = 'tws-pro-bar';
+    bar.innerHTML =
+      '<div class="tws-pro-bar-l">' +
+        ico('auctor') +
+        '<span><b>专业作家 · 极简独立写作</b>（AI 不介入正文，保留 API 支撑纯灵感塔罗与入戏）</span>' +
+      '</div>' +
+      '<div class="tws-pro-bar-r">' +
+        '<button type="button" class="hm-cta secondary" data-pro-act="tarot">' + ico('tarot') + '<span>灵感塔罗</span></button>' +
+        '<button type="button" class="hm-cta secondary" data-pro-act="persona">' + ico('persona') + '<span>对话入戏</span></button>' +
+        '<button type="button" class="hm-cta primary" data-pro-act="book">' + ico('book') + '<span>独立书稿 →</span></button>' +
+      '</div>';
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pro-act]');
+      if (!b) return;
+      var a = b.getAttribute('data-pro-act');
+      if (a === 'book') handleAction('go:v-book');
+      else if (a === 'tarot') handleAction('tarot');
+      else if (a === 'persona') handleAction('persona');
+    });
+    vChat.appendChild(bar);
+  }
+
+  function mountHeaderTrackPill() {
+    var head = doc.getElementById('stHead');
+    if (!head || doc.getElementById('twsTrackPill')) return;
+    var tools = head.querySelector('.st-tools');
+    if (!tools) return;
+    var pill = doc.createElement('button');
+    pill.type = 'button';
+    pill.id = 'twsTrackPill';
+    pill.className = 'tws-track-pill';
+    pill.addEventListener('click', function () {
+      if (typeof window.showView === 'function') window.showView('v-chat');
+      var chat = doc.getElementById('chat');
+      if (chat) chat.scrollTop = 0;
+    });
+    tools.insertBefore(pill, tools.firstChild);
+    syncGlobalTrackAttr();
+  }
+
+  function applySeed(text) {
+    var ta = doc.getElementById('input');
+    if (!ta) return;
+    ta.value = text;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    if (window.__ENDF__ && typeof window.__ENDF__.autosize === 'function') {
+      window.__ENDF__.autosize();
+    }
+    ta.focus();
+  }
+
+  function openTrackDetail(trackId) {
+    var tr = TRACKS[trackId] || TRACKS.novel;
+    var modalFn = window.TWS && window.TWS.ui && window.TWS.ui.modal;
+    if (typeof modalFn !== 'function') return;
+
+    var body =
+      '<div class="hm-detail">' +
+        '<p class="hm-detail-lead">' + esc(tr.stageSub) + '</p>' +
+        '<div class="hm-detail-steps">' +
+          tr.workflow.map(function (st) {
+            return '<div class="hm-detail-step"><i>' + esc(st[0]) + '</i><div><b>' + esc(st[1]) + '</b><span>' + esc(st[2]) + '</span></div></div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
+    var okLabel = tr.id === 'pro' ? '进入独立书稿' : (tr.id === 'thesis' ? '打开典籍与论文分析' : '回到自由创作');
+    modalFn(tr.no + ' · ' + tr.name + '模式说明', body, {
+      okText: okLabel,
+      onOk: function () {
+        if (tr.id === 'pro') handleAction('go:v-book');
+        else if (tr.id === 'thesis') handleAction('scholar:all');
+      }
+    });
+  }
+
+  function handleAction(act) {
+    if (!act) return;
+    if (act.indexOf('go:') === 0) {
+      var view = act.slice(3);
+      if (typeof window.showView === 'function') window.showView(view);
+      return;
+    }
+    if (act.indexOf('detail:') === 0) {
+      openTrackDetail(act.slice(7));
+      return;
+    }
+    if (act.indexOf('scholar:') === 0) {
+      var kind = act.slice(8);
+      if (window.TWS && window.TWS.scholar) {
+        window.TWS.scholar.open(kind === 'classic' ? '' : (kind === 'paper' ? '叙事学' : ''));
+        if (kind === 'classic' || kind === 'paper') {
+          setTimeout(function () {
+            var tab = doc.querySelector('#scSourceSeg [data-src="' + kind + '"]');
+            if (tab) tab.click();
+          }, 60);
+        }
+      }
+      return;
+    }
+    if (act === 'self') {
+      if (window.TWS && window.TWS.scholar) window.TWS.scholar.openSelf();
+      return;
+    }
+    if (act === 'pro:deslop') {
+      if (window.TWS && window.TWS.proSuite) window.TWS.proSuite.openDeslop();
+      return;
+    }
+    if (act === 'pro:style') {
+      if (window.TWS && window.TWS.proSuite) window.TWS.proSuite.openStyleProfile();
+      return;
+    }
+    if (act === 'pro:epistemic') {
+      if (window.TWS && window.TWS.proSuite) window.TWS.proSuite.openEpistemic();
+      return;
+    }
+    if (act === 'template') {
+      var tpl = doc.getElementById('twsBtnTpl');
+      if (tpl) tpl.click();
+      return;
+    }
+    if (act === 'tarot') {
+      if (window.TWS && window.TWS.fun && typeof window.TWS.fun.openTarot === 'function') {
+        window.TWS.fun.openTarot();
+      } else {
+        var dice = doc.getElementById('fnDiceBtn');
+        if (dice) dice.click();
+      }
+      return;
+    }
+    if (act === 'persona') {
+      if (window.TWS && window.TWS.persona && typeof window.TWS.persona.open === 'function') {
+        window.TWS.persona.open();
+      } else {
+        var ru = doc.getElementById('fnRuBtn');
+        if (ru) ru.click();
+      }
+      return;
+    }
+    if (act === 'thesis-polish') {
+      applySeed('【学生论文与文章 · 学术去 AI 腔润色】请帮我审修接下来贴出的段落：去除套话与空洞过渡，强化因果逻辑与克制的学术语体，绝不编造任何文献或数据，并逐条说明修改理由（仅作润色建议供我吸收改写）：');
+    }
+  }
+
+  function mountBgLayers() {
+    var atm = doc.querySelector('.studio-atmosphere');
+    if (!atm || atm.querySelector('.tws-bg-layer')) return;
+    var frag = doc.createDocumentFragment();
+    TRACK_ORDER.forEach(function (id) {
+      var layer = doc.createElement('div');
+      layer.className = 'tws-bg-layer';
+      layer.setAttribute('data-bg-track', id);
+      layer.setAttribute('aria-hidden', 'true');
+      frag.appendChild(layer);
+    });
+    atm.appendChild(frag);
+    /* 先将当前已显示的背景无缝切给叠化层（此时无 transition 避免首帧闪动），下一帧再开启柔和交叉淡化 */
+    atm.classList.add('tws-bg-ready');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        atm.classList.add('tws-bg-animated');
+      });
+    });
+    /* 预加载并后台解码三张背景板，确保首次切换模块时零解码白闪/黑闪 */
+    TRACK_ORDER.forEach(function (id) {
+      try {
+        var img = new Image();
+        img.decoding = 'async';
+        img.src = 'bg/track-' + id + '.jpg?v=4.3.1';
+        if (typeof img.decode === 'function') {
+          img.decode().catch(function () {});
+        }
+      } catch (e) {}
+    });
+  }
+
+  function playTrackSwitchFx(trackId) {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) {}
+    /* 背景已由三层 GPU 常驻叠化层平滑过渡，此处只叠加该模块专属特色意境光效（海风丝带 / 星云光晕 / 竹林晨光） */
+    doc.querySelectorAll('.tws-track-fx').forEach(function (n) { n.remove(); });
+    var fx = doc.createElement('div');
+    fx.className = 'tws-track-fx fx-' + trackId;
+    fx.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(fx);
+    setTimeout(function () { fx.remove(); }, 660);
+  }
+
+  function switchTrack(nextId, em) {
+    if (!nextId || !TRACKS[nextId]) return;
+    activeTrack = nextId;
+    saveTrack(activeTrack);
+    syncGlobalTrackAttr();
+    playTrackSwitchFx(activeTrack);
+
+    if (em) {
+      em.querySelectorAll('[data-hm-track]').forEach(function (b) {
+        var on = b.getAttribute('data-hm-track') === activeTrack;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      var stage = em.querySelector('#twsHomeStage');
+      if (stage) {
+        stage.innerHTML = buildStageInnerHtml(activeTrack, gatherSnapshot());
+        stage.classList.remove('hm-switching', 'hm-swap-pro', 'hm-swap-novel', 'hm-swap-thesis');
+        void stage.offsetWidth;
+        stage.classList.add('hm-switching', 'hm-swap-' + activeTrack);
+      }
+    }
+  }
+
+  function bindHub(em) {
+    em.addEventListener('click', function (e) {
+      var trackBtn = e.target.closest('[data-hm-track]');
+      if (trackBtn) {
+        var nextId = trackBtn.getAttribute('data-hm-track');
+        if (nextId && nextId !== activeTrack) switchTrack(nextId, em);
+        return;
+      }
+
+      var seedBtn = e.target.closest('[data-hm-seed]');
+      if (seedBtn) {
+        applySeed(seedBtn.getAttribute('data-hm-seed') || '');
+        return;
+      }
+
+      var actBtn = e.target.closest('[data-hm-act]');
+      if (actBtn) {
+        handleAction(actBtn.getAttribute('data-hm-act'));
+      }
+    });
+  }
+
+  var homeIntroPlayed = false;
+  try { homeIntroPlayed = sessionStorage.getItem('tws_home_intro_v43') === '1'; } catch (e) {}
+
+  function refreshHomeDynamic(em) {
+    if (!em || em.getAttribute('data-tws-home') !== 'v43-modes') return false;
+    var snap = gatherSnapshot();
+    var badge = em.querySelector('.hm-engine-badge');
+    if (badge) {
+      badge.classList.toggle('need-cfg', !snap.hasKey);
+      var lbl = badge.querySelector('span');
+      if (lbl) lbl.textContent = snap.hasKey ? snap.model : '配置创作引擎';
+    }
+    var status = buildStatusForTrack(activeTrack, snap);
+    var sName = em.querySelector('.hm-status-name');
+    var sMeta = em.querySelector('.hm-status-meta');
+    var sSub = em.querySelector('.hm-status-sub');
+    var sBar = em.querySelector('.hm-progress > i');
+    if (sName) sName.textContent = status.name;
+    if (sMeta) sMeta.textContent = status.meta;
+    if (sSub) sSub.textContent = status.sub;
+    if (sBar) sBar.style.width = status.pct + '%';
+    return true;
+  }
+
+  function upgradeEmpty(force) {
+    var chat = doc.getElementById('chat');
+    if (!chat) return;
+    var em = chat.querySelector(':scope > .empty');
+    if (!em) return;
+    if (em.getAttribute('data-tws-home') === 'v43-modes') {
+      if (force) refreshHomeDynamic(em);
+      return;
+    }
+
+    syncGlobalTrackAttr();
+    mountBgLayers();
+    mountProBar();
+    mountHeaderTrackPill();
+
+    var snap = gatherSnapshot();
+    var bound = em.getAttribute('data-tws-home-bound') === '1';
+    var playIntro = !homeIntroPlayed && !bound;
+    if (playIntro) {
+      homeIntroPlayed = true;
+      try { sessionStorage.setItem('tws_home_intro_v43', '1'); } catch (e) {}
+    }
+
+    em.classList.add('hm-upgraded');
+    em.classList.toggle('hm-entering', playIntro);
+    em.setAttribute('data-tws-home', 'v43-modes');
+    em.setAttribute('data-styled', '1');
+    em.innerHTML =
+      '<span class="em-mark" aria-hidden="true"></span>' +
+      '<span class="em-en" aria-hidden="true">Incipit fabula</span>' +
+      buildHubHtml(snap);
+
+    if (!bound) {
+      em.setAttribute('data-tws-home-bound', '1');
+      bindHub(em);
+      if (playIntro) setTimeout(function () { em.classList.remove('hm-entering'); }, 560);
+      chat.scrollTop = 0;
+      requestAnimationFrame(function () {
+        if (chat.querySelector(':scope > .empty')) chat.scrollTop = 0;
+      });
+    }
+
+    if (window.__TWS_MOTION__) {
+      if (typeof window.__TWS_MOTION__.scanFluid === 'function') window.__TWS_MOTION__.scanFluid(em);
+      setTimeout(function () {
+        if (typeof window.__TWS_MOTION__.resyncFluid === 'function') window.__TWS_MOTION__.resyncFluid(false);
+      }, 120);
+    }
+  }
+
+  function boot() {
+    syncGlobalTrackAttr();
+    mountBgLayers();
+    mountProBar();
+    mountHeaderTrackPill();
+
+    var tries = 0;
+    var pillTimer = setInterval(function () {
+      mountHeaderTrackPill();
+      if (doc.getElementById('twsTrackPill') || ++tries > 25) clearInterval(pillTimer);
+    }, 180);
+
+    var chat = doc.getElementById('chat');
+    if (!chat) return;
+
+    var raf = 0;
+    function schedule(force) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        upgradeEmpty(!!force);
+      });
+    }
+
+    upgradeEmpty(true);
+
+    if (doc.fonts && doc.fonts.ready) {
+      doc.fonts.ready.then(function () {
+        if (window.__TWS_MOTION__ && window.__TWS_MOTION__.resyncFluid) {
+          window.__TWS_MOTION__.resyncFluid(false);
+        }
+      });
+    }
+
+    new MutationObserver(function () {
+      var em = chat.querySelector(':scope > .empty');
+      if (em && em.getAttribute('data-tws-home') !== 'v43-modes') {
+        schedule(false);
+      }
+    }).observe(chat, { childList: true });
+
+    var vChat = doc.getElementById('v-chat');
+    if (vChat) {
+      new MutationObserver(function () {
+        if (vChat.classList.contains('active')) {
+          schedule(true);
+        }
+      }).observe(vChat, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    new MutationObserver(function () {
+      var em = chat.querySelector(':scope > .empty');
+      if (em) schedule(true);
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-font-scale'] });
+  }
+
+  if (doc.readyState === 'loading') {
+    doc.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  window.__TWS_HOME__ = {
+    getTrack: function () { return activeTrack; },
+    setTrack: function (id) {
+      var em = doc.querySelector('#chat > .empty');
+      switchTrack(id, em);
+    },
+    refresh: function () { upgradeEmpty(true); }
+  };
+})();

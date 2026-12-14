@@ -23,7 +23,21 @@ try{
   if(localStorage.getItem('tws_lux')==='1') de.classList.add('lux');
 }catch(e){}
 
-/* 2. 节奏：第一次完整，之后更快 */
+/* 2. 跳过冗余的全屏欢迎泼墨动画：切换或重新进入工作台时直接平滑呈现主界面 */
+loader.className='bi-root done';
+loader.setAttribute('aria-hidden','true');
+loader.innerHTML='';
+if(document.body) document.body.classList.remove('is-loading');
+
+window.TWSBoot={
+  onReveal:function(fn){ try{ fn(); }catch(e){} },
+  onDone:function(fn){ try{ fn(); }catch(e){} },
+  skip:function(){},
+  instant:function(){}
+};
+return;
+
+/* 以下保留旧版泼墨落笔逻辑定义（已停用以避免切换重复进入欢迎动画） */
 var seen=false;
 try{ seen=localStorage.getItem('tws_boot_seen')==='1'; localStorage.setItem('tws_boot_seen','1'); }catch(e){}
 var K=seen?0.62:1;

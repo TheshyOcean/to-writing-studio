@@ -1,0 +1,120 @@
+name: macOS Desktop Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "studio.js"
+      - "studio.css"
+      - "desktop.html"
+      - "terminal-redesign.css"
+      - "terminal-redesign.js"
+      - "js/**"
+      - "bg/**"
+      - "tools/macos/**"
+      - "tools/build-macos-dmg.sh"
+      - ".github/workflows/macos-desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read desktop version metadata
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.3.0}"
+          SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
+          SEMVER="${SEMVER:-4.3.0}"
+          SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
+          echo "label=$VERSION_LABEL" >> "$GITHUB_OUTPUT"
+          echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
+          echo "safe=$SAFE_LABEL" >> "$GITHUB_OUTPUT"
+          echo "tag=v${SEMVER}-beta" >> "$GITHUB_OUTPUT"
+          echo "dmg=ToWritingStudio-${SAFE_LABEL}-macOS-arm64.dmg" >> "$GITHUB_OUTPUT"
+
+      - name: Build Apple Silicon DMG against existing Sparkle framework and key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_VER: ${{ steps.ver.outputs.semver }}
+          EXPECTED_LABEL: ${{ steps.ver.outputs.label }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous=ToWritingStudio-Beta-V4.1.9-macOS-arm64.dmg
+          gh release download v4.1.9-beta --pattern "$previous" --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' 59281b97898bc304da04e505f9afbd9ea94fe25473f4c5419a2930723c1fe3aa "$RUNNER_TEMP/$previous" | shasum -a 256 -c -
+          mount="$RUNNER_TEMP/previous-to-writing-studio"
+          mkdir -p "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/$previous"
+          trap 'hdiutil detach "$mount" >/dev/null || true' EXIT
+          previous_app="$mount/To Writing Studio.app/Contents"
+          export TWS_UPDATE_PUBLIC_KEY="$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$previous_app/Info.plist")"
+          export TWS_SPARKLE_DIST="$RUNNER_TEMP/tws-sparkle"
+          mkdir -p "$TWS_SPARKLE_DIST"
+          ditto "$previous_app/Frameworks/Sparkle.framework" "$TWS_SPARKLE_DIST/Sparkle.framework"
+          hdiutil detach "$mount"
+          trap - EXIT
+
+          chmod +x tools/build-macos-dmg.sh
+          bash tools/build-macos-dmg.sh
+
+          app='dist/To Writing Studio.app'
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "$EXPECTED_VER"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$TWS_UPDATE_PUBLIC_KEY"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SURequireSignedFeed' "$plist")" = true
+          test "$(lipo -archs "$app/Contents/MacOS/ToWritingStudio")" = arm64
+          codesign --verify --deep --strict "$app"
+          test ! -f "$app/Contents/Resources/web/index.html"
+          grep -q "$EXPECTED_LABEL" "$app/Contents/Resources/web/desktop.html"
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ToWritingStudio-${{ steps.ver.outputs.safe }}-macOS-arm64
+          path: dist/${{ steps.ver.outputs.dmg }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish macOS DMG to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VER_LABEL: ${{ steps.ver.outputs.label }}
+          DMG_NAME: ${{ steps.ver.outputs.dmg }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG_PATH="dist/${DMG_NAME}"
+          SHA256="$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')"
+          TITLE="To Writing Studio ${VER_LABEL} (macOS)"
+          NOTES=$(cat <<EOF
+To Writing Studio ${VER_LABEL} (macOS · Apple Silicon)
+
+- 三轨写作模式（专业作家浅蓝独立执笔 / 个人小说堇紫全功能 / 学生论文清新绿典籍分析与「认识自己」）、日系插画画境与双色灵光渐变
+- P0 级写作引擎：去 AI 味雷达、个人文风指纹与漂移镜、12KB 作者/读者防剧透信息差卡
+- 整体字号调节（85%–140%）、全新 Bento 首页与零闪烁预加载画境、单入口技能收纳、未配置 API 显式引导
+- 欢迎页仅在网页端生效，macOS 原生客户端直达工作台
+
+SHA-256 (\`${DMG_NAME}\`): \`${SHA256}\`
+EOF
+)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --prerelease
+            gh release upload "$TAG" "$DMG_PATH" --clobber
+          else
+            gh release create "$TAG" "$DMG_PATH" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --prerelease \
+              --target "$GITHUB_SHA"
+          fi

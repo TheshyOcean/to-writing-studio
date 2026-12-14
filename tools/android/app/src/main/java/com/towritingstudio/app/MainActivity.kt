@@ -182,12 +182,21 @@ class MainActivity : AppCompatActivity() {
                         ByteArrayInputStream(stub.toByteArray(Charsets.UTF_8))
                     )
                 }
+                if (url.host == APP_HOST && isWelcomePath(url.path)) {
+                    return assetLoader.shouldInterceptRequest(Uri.parse(ENTRY_URL))
+                }
                 return assetLoader.shouldInterceptRequest(url)
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.host == APP_HOST) return false
+                if (url.host == APP_HOST) {
+                    if (isWelcomePath(url.path)) {
+                        view.loadUrl(ENTRY_URL)
+                        return true
+                    }
+                    return false
+                }
                 openExternal(url)
                 return true
             }
@@ -235,7 +244,11 @@ class MainActivity : AppCompatActivity() {
                 val href = view.hitTestResult.extra
                 if (!href.isNullOrBlank()) {
                     val uri = Uri.parse(href)
-                    if (uri.host == APP_HOST) view.loadUrl(href) else openExternal(uri)
+                    if (uri.host == APP_HOST) {
+                        view.loadUrl(if (isWelcomePath(uri.path)) ENTRY_URL else href)
+                    } else {
+                        openExternal(uri)
+                    }
                 }
                 return false
             }
@@ -390,6 +403,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    private fun isWelcomePath(path: String?): Boolean {
+        val p = (path ?: "").lowercase()
+        return p.isEmpty() || p == "/" || p == "/assets" || p == "/assets/" || p == "/assets/index.html" || p == "/assets/index.htm" || p == "/index.html" || p == "/index.htm"
     }
 
     private fun openExternal(uri: Uri) {

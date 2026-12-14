@@ -240,6 +240,7 @@
   function run(text, ctx) {
     ctx = ctx || {};
     var mode = getMode(), p = pid();
+    if (document.documentElement.getAttribute('data-tws-track') === 'pro') return Promise.resolve(null);
     if (mode === 'off' || !p || !hasKey()) return Promise.resolve(null);
     busy++; paintDock();
     var job = queue.then(function () {
@@ -365,7 +366,7 @@
   /* ---------------- 设置面板 ---------------- */
   function cfgHtml() {
     var m = getMode();
-    return '<div class="st-luxrow br-cfg"><div class="k"><b>故事大脑 <span class="lat" style="font-size:15px;color:var(--mut)">Cerebrum</span></b>' +
+    return '<div class="st-luxrow br-cfg"><div class="k"><b>故事大脑 <span class="lat" style="font-size:0.9375rem;color:var(--mut)">Cerebrum</span></b>' +
       '<span>AI 每写完一段、或你保存一章，自动更新人物、简称、关系、伏笔（含回收）和时间线。每次会额外用少量 Token。</span>' +
       '<div class="br-seg" id="brMode">' + MODES.map(function (x) { return '<button type="button" data-m="' + x[0] + '" class="' + (x[0] === m ? 'on' : '') + '" title="' + esc(x[2]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<span class="br-desc" id="brModeDesc">' + esc(MODES.filter(function (x) { return x[0] === m; })[0][2]) + '</span></div></div>';

@@ -21,6 +21,7 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
   function isPhone() { return document.documentElement.getAttribute('data-device') === 'phone' || window.innerWidth < 720; }
+  function isProTrack() { return document.documentElement.getAttribute('data-tws-track') === 'pro'; }
 
   /* ============================================================
      工具菜单
@@ -31,6 +32,7 @@
     if (menuEl) { closeMenu(); return; }
     var d = D(), pid = d.D.activeProject;
     var trashN = pid ? d.listTrash(pid).length : 0;
+    var pro = isProTrack();
     var items = [
       ['导入与整理'],
       ['import', '导入文档', 'DOCX / PDF / TXT / Markdown，导入前预览分章', function () { T.io && T.io.openImport(); }],
@@ -39,11 +41,16 @@
       ['写的时候'],
       ['notes', '旁批待办', '记录需要修改的地方', function () { T.desk && T.desk.openNotes(); }],
       ['reference', '参考页', '写作时查看章节与设定', function () { T.desk && T.desk.openReference(); }],
-      ['ask', '问自己的书', '查找正文并查看出处', function () { T.ask && T.ask.open(); }],
+      ['epistemic', '作者 / 读者信息差', '区分作者真相与读者已知，≤12KB 防剧透卡', function () { T.proSuite && T.proSuite.openEpistemic(); }]
+    ];
+    if (!pro) items.push(['ask', '问自己的书', '查找正文并查看出处', function () { T.ask && T.ask.open(); }]);
+    items = items.concat([
       ['focus', '专注模式', '只留纸面 · Ctrl / ⌘ + Shift + Enter', toggleFocus],
       ['pomo', '番茄钟', pomoLabel(), openPomo],
       ['name', '起名器', '人名、地名、门派、功法', function () { T.craft && T.craft.openNamer(); }],
       ['写完以后'],
+      ['deslop', '去 AI 味体检雷达', '零 Token 标出 AI 腔、机械句式与学术空壳', function () { T.proSuite && T.proSuite.openDeslop(); }],
+      ['style', '个人文风指纹', '量化句长/对白/禁词，对照本章文风漂移', function () { T.proSuite && T.proSuite.openStyleProfile(); }],
       ['prose', '文笔体检', '高频词、重复句式、长段落（不用 Key）', function () { T.craft && T.craft.openProse(); }],
       ['sens', '敏感词自查', '发布前扫一遍，词表可自定义', function () { T.craft && T.craft.openSens(); }],
       ['pub', '发布格式', '段首缩进 / 空行 / 标点修正，一键复制', function () { T.io && T.io.openPublish(); }],
@@ -51,7 +58,7 @@
       ['stats', '写作统计', '热力图、每章字数、预计完稿', function () { T.meter && T.meter.openStats(); }],
       ['usage', '用量与花费', 'Token 用了多少、花了多少钱', function () { T.meter && T.meter.openUsage(); }],
       ['sync', '自动备份', '自动存一份到本地文件夹', function () { T.sync && T.sync.open(); }]
-    ];
+    ]);
     menuEl = document.createElement('div');
     menuEl.className = 'tws-kit-menu';
     menuEl.innerHTML = items.map(function (it, i) {
@@ -312,8 +319,9 @@
     selBar = document.createElement('div');
     selBar.className = 'tws-sel-bar';
     selBar.innerHTML =
-      '<button type="button" data-s="polish">润色</button><button type="button" data-s="expand">扩写</button>' +
-      '<button type="button" data-s="shrink">缩写</button><button type="button" data-s="again">换个说法</button>' +
+      (isProTrack() ? '' :
+        '<button type="button" data-s="polish">润色</button><button type="button" data-s="expand">扩写</button>' +
+        '<button type="button" data-s="shrink">缩写</button><button type="button" data-s="again">换个说法</button>') +
       '<button type="button" data-s="note">旁批</button><button type="button" data-s="read">朗读</button><em>' + (se - ss) + ' 字</em>';
     document.body.appendChild(selBar);
     var r = ta.getBoundingClientRect(), a = caretXY(ta, ss), b = caretXY(ta, se);
@@ -343,6 +351,7 @@
     selTimer = setTimeout(function () { showSel(ta); }, 180);
   }
   function openRewrite(kind) {
+    if (isProTrack()) { U().toast('专业作家模式保持独立写作，不启用 AI 改写'); return; }
     var ta = $('twsContent'), c = D().getChapter(T.currentChapter());
     if (!ta || !c) return;
     var ss = ta.selectionStart, se = ta.selectionEnd, src = ta.value.slice(ss, se);

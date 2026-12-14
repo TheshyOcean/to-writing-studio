@@ -259,24 +259,34 @@
   }
   function setHint(t) { var h = $('trHint'); h.classList.remove('on'); setTimeout(function () { h.textContent = t; h.classList.add('on'); }, 220); }
 
+  function trackMode() { return document.documentElement.dataset.twsTrack || 'novel'; }
+
   function openDice() {
+    if (trackMode() === 'thesis') { toast('学生论文与文章模式已将塔罗替换为「认识自己」'); return; }
     if ($('fnTarot') && $('fnTarot').classList.contains('tr-arriving')) return;
     if (tbusy) { openModal('fnTarot'); return; }
     openDiceNow();
   }
   function openDiceNow() {
-    var g = modal('fnTarot', 'fn-tarot', '<div class="fn-h">命运塔罗 <span class="lat">Arcana</span></div>' +
-      '<p class="fn-sub">卡文的时候，洗一次牌，凭直觉抽一张。牌面不预言什么，只给下一段一个方向。</p>' +
+    var isPro = trackMode() === 'pro';
+    var g = modal('fnTarot', 'fn-tarot', '<div class="fn-h" id="trTitle">命运塔罗 <span class="lat">Arcana</span></div>' +
+      '<p class="fn-sub" id="trSub">卡文的时候，洗一次牌，凭直觉抽一张。牌面不预言什么，只给下一段一个方向。</p>' +
       '<div class="tr-stage" id="trStage" data-phase="idle"><div class="tr-glow"></div>' +
       Array.apply(null, Array(NCARD)).map(function (_, i) { return '<button type="button" class="tr-card" data-i="' + i + '" tabindex="-1" aria-label="第 ' + (i + 1) + ' 张牌"><span class="tr-in"><span class="tr-b">' + BACK + '</span><span class="tr-f"></span></span></button>'; }).join('') +
       '<div class="tr-read" id="trRead" aria-live="polite"></div><div class="tr-hint on" id="trHint">牌已备好</div></div>' +
       '<div class="fn-f"><button type="button" class="fn-btn fn-focus" id="trGo">洗牌</button><button type="button" class="fn-btn on" id="trUse" disabled>写进下一段</button></div>' +
       '<div class="fn-dex"><span>图鉴</span><div class="fn-dots tr-dots" id="trDexDots"></div><b id="trDexN">0 / 22</b></div>');
+    var trTitle = $('trTitle'), trSub = $('trSub');
+    if (trTitle) trTitle.innerHTML = isPro ? '灵感塔罗 · 专业作家版 <span class="lat">Arcana Auctor</span>' : '命运塔罗 <span class="lat">Arcana</span>';
+    if (trSub) trSub.textContent = isPro
+      ? '专业作家灵感模式：只提供文学意象、隐喻与叙事张力启发，绝不介入正文写作。'
+      : '卡文的时候，洗一次牌，凭直觉抽一张。牌面不预言什么，只给下一段一个方向。';
     if (!g.dataset.bound) {
       g.dataset.bound = 1;
       $('trGo').addEventListener('click', function () { roll(); });
       $('trStage').addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('.tr-card'); if (c && tphase === 'fan') pick(+c.dataset.i); });
       $('trUse').addEventListener('click', function () {
+        if (trackMode() === 'pro') { toast('专业作家模式仅提供灵感启示，不介入正文写作'); return; }
         if (!tcur) return; var inp = $('input'); if (!inp) return;
         var c = tcur.c, pos = tcur.rev ? '逆位' : '正位';
         inp.value = '【命运塔罗 · ' + c[0] + ' ' + c[1] + '（' + pos + '）】' + (tcur.rev ? c[6] : c[5]) + (tcur.ai ? ' ' + tcur.ai : '') + ' 请把它自然地写进下一段，不要生硬点题，也不要出现塔罗牌本身。';
@@ -341,15 +351,24 @@
         return type($('trP'), rev ? c[6] : c[5]);
       })
       .then(function () {
-        $('trUse').disabled = false; $('trGo').disabled = false; tbusy = false; paintDex();
+        var isPro = trackMode() === 'pro';
+        $('trUse').disabled = isPro; $('trGo').disabled = false; tbusy = false; paintDex();
         var ai = $('trAi');
-        if (!hasKey() || !pid()) { ai.innerHTML = '<span class="tr-note">' + (pid() ? '在系统配置填 API Key 后，会结合你这本书再解读一次。' : '建好作品后，会结合你的书来解读。') + '</span>'; return; }
-        ai.innerHTML = '<span class="tr-lbl">为《' + esc(bookName()) + '》解读</span><p class="tr-p fn-typing" id="trAiP"></p>';
+        if (!hasKey() || !pid()) {
+          ai.innerHTML = '<span class="tr-note">' + (isPro
+            ? '专业作家灵感版：以上文学意象仅供独立构思参考，不介入正文写作。配置 API 并建书后，可补充结合作品结构的纯灵感评注。'
+            : (pid() ? '在系统配置填 API Key 后，会结合你这本书再解读一次。' : '建好作品后，会结合你的书来解读。')) + '</span>';
+          return;
+        }
+        ai.innerHTML = '<span class="tr-lbl">' + (isPro ? '专业作家灵感启示 · 不介入正文' : ('为《' + esc(bookName()) + '》解读')) + '</span><p class="tr-p fn-typing" id="trAiP"></p>';
         var cs = D.listCards(pid(), 'character').slice(0, 8).map(function (x) { return '- ' + cardLine(x).slice(0, 80); }).join('\n');
         var ths = D.listThreads(pid()).filter(function (t) { return t.status === 'open'; }).slice(0, 5).map(function (t) { return '- ' + t.name; }).join('\n');
         var mine = tcur;
+        var sysPrompt = isPro
+          ? '你是一位资深文学评论家与叙事结构顾问。作家在专业作家模式下抽到一张意象牌，你只从文学意象、潜台词张力、结构对照或主题隐喻角度给出 60 到 100 字的灵感启发。严格禁止代写任何小说正文句子，禁止给出“下一段可以这样写”的剧情指令，不谈占卜玄学，只提供启发性思考。'
+          : '你是一位小说写作顾问。作者抽到了一张塔罗牌，你只把牌意当成写作提示，结合这本书给出下一段的具体剧情方向。不谈占卜、命运和玄学，不提塔罗本身，只谈剧情。用中文，60 到 110 字，写成一段话，要点出具体的人物或伏笔。只输出这段话。';
         return llm([
-          { role: 'system', content: '你是一位小说写作顾问。作者抽到了一张塔罗牌，你只把牌意当成写作提示，结合这本书给出下一段的具体剧情方向。不谈占卜、命运和玄学，不提塔罗本身，只谈剧情。用中文，60 到 110 字，写成一段话，要点出具体的人物或伏笔。只输出这段话。' },
+          { role: 'system', content: sysPrompt },
           { role: 'user', content: '书名：《' + bookName() + '》\n牌：' + c[1] + '（' + (rev ? '逆位' : '正位') + '），关键词：' + c[4] + '\n牌意提示：' + (rev ? c[6] : c[5]) + '\n\n人物：\n' + (cs || '（暂无）') + '\n\n未回收伏笔：\n' + (ths || '（暂无）') + '\n\n最近的正文：\n' + (chapterTail(700) || '（还没开始写）') }
         ], { fast: true, temperature: 0.85, max_tokens: 300 })
           .then(function (t) { t = String(t || '').trim(); if (tcur !== mine) return; mine.ai = t; return type($('trAiP'), t); })

@@ -15,7 +15,7 @@ if(root.dataset.shell!=='desktop') return;
 var api=window.__ENDF__;
 if(!api) return;
 var S=api.S;
-var VERSION='Beta V4.1.3';
+var VERSION='Beta V4.3.0';
 VERSION=document.documentElement.dataset.studioVersion||VERSION;
 function $(id){ return document.getElementById(id); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
@@ -26,6 +26,24 @@ function roman(n){ var r='',m=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; n=Ma
 var CN='零一二三四五六七八九十';
 function cnNum(n){ if(n<=10) return CN[n]; if(n<20) return '十'+(n%10?CN[n%10]:''); if(n<100) return CN[Math.floor(n/10)]+'十'+(n%10?CN[n%10]:''); return String(n); }
 function icon(p,w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
+function isNonWebClient(){
+  try{
+    var w=window,nav=w.navigator||{},ua=String(nav.userAgent||''),loc=w.location||{};
+    var proto=String(loc.protocol||''),host=String(loc.hostname||'');
+    var mh=w.webkit&&w.webkit.messageHandlers;
+    if(w.__TWS_CLIENT__) return true;
+    if(w.TWSAndroid||host==='appassets.androidplatform.net') return true;
+    if(mh&&(mh.toAccount||mh.toUpdate)) return true;
+    if(w.chrome&&w.chrome.webview) return true;
+    if(w.__TAURI__||w.__TAURI_INTERNALS__||w.Capacitor||w.cordova) return true;
+    if(w.electron||w.electronAPI||(w.process&&w.process.versions&&w.process.versions.electron)) return true;
+    if(/\bElectron\/\d|ToWritingStudio/i.test(ua)) return true;
+    if(proto==='capacitor:'||proto==='app:'||proto==='tauri:'||proto==='ms-appx:'||proto==='ms-appx-web:') return true;
+    if(nav.standalone===true) return true;
+    if(w.matchMedia&&w.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches) return true;
+  }catch(_){}
+  return false;
+}
 
 var LOGO='<img class="to-mark" src="logo/to-feather.png" width="25" height="25" alt="">';
 /* 统一的模型标识：一架小星盘（原创） */
@@ -123,7 +141,7 @@ function buildRail(){
   var opus=document.createElement('div');
   opus.className='st-opus';
   opus.innerHTML='<div class="st-sh st-osw" id="stOpusSh" role="tablist" aria-label="左栏顶部显示"><button type="button" role="tab" data-m="book">正在写 <i>Opus</i></button><button type="button" role="tab" data-m="quote">今日一句 <i>Sententia</i></button></div>'+
-    '<button type="button" class="st-book" id="stBook" title="打开书稿"><b id="stBookName"></b><span class="m" id="stBookCh"></span><span class="st-bar"><i id="stBookBar" style="width:0"></i></span><span class="m" id="stBookMeta" style="font-size:12px"></span></button>'+
+    '<button type="button" class="st-book" id="stBook" title="打开书稿"><b id="stBookName"></b><span class="m" id="stBookCh"></span><span class="st-bar"><i id="stBookBar" style="width:0"></i></span><span class="m" id="stBookMeta" style="font-size:0.75rem"></span></button>'+
     '<div class="st-quote" id="stQuote"><p class="q" id="stQ"></p><p class="tr" id="stQTr"></p><p class="src" id="stQSrc"></p><button type="button" class="st-qnew" id="stQNew">开始第一部作品 →</button></div>';
   rail.insertBefore(opus,rail.firstChild);
   $('stBook').addEventListener('click',function(){ window.showView&&window.showView('v-book'); });
@@ -147,7 +165,18 @@ function buildRail(){
   rail.appendChild(foot);
   railMini(rail, foot);
   var col=document.createElement('div'); col.className='st-colophon';
-  col.innerHTML='<a class="st-home" href="./" title="欢迎页" aria-label="返回欢迎页">'+LOGO+'<img class="st-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio"></a><span class="ver">'+VERSION+'</span>';
+  var nonWeb=isNonWebClient();
+  col.innerHTML=nonWeb
+    ? '<a class="st-home" href="#home" role="button" data-inapp-home="1" title="回到工作台首页" aria-label="回到工作台首页">'+LOGO+'<img class="st-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio"></a><span class="ver">'+VERSION+'</span>'
+    : '<a class="st-home" href="./" title="欢迎页" aria-label="返回欢迎页">'+LOGO+'<img class="st-wordmark" src="logo/to-wordmark.png" alt="To Writing Studio"></a><span class="ver">'+VERSION+'</span>';
+  var homeLink=col.querySelector('.st-home');
+  if(homeLink){
+    homeLink.addEventListener('click',function(e){
+      if(!nonWeb&&!isNonWebClient()) return;
+      e.preventDefault();
+      if(window.showView) window.showView('v-chat');
+    });
+  }
   rail.appendChild(col);
   setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60);
   return true;
@@ -619,9 +648,50 @@ function setLux(on,from){
 }
 
 /* ============================================================
-   配置页：夜读配色 + 灵光；各区块拉丁眉题
+   配置页：夜读配色 + 整体字号调节 + 灵光；各区块拉丁眉题
    ============================================================ */
 var NIGHTS=[['ink','墨夜','Atramentum','#1b1a1f','#9a90dc'],['lapis','青金','Lapis','#141a2c','#8f9cff'],['candle','烛照','Lucerna','#1f1a15','#a99af0'],['violet','堇夜','Viola','#1a1724','#8a7ff2']];
+var FONT_SCALE_KEY='tws_ui_font_scale';
+var FONT_PRESETS=[[90,'紧凑','Compacta'],[100,'标准','Normalis'],[110,'偏大','Maior'],[125,'大号','Magna'],[135,'特大','Maxima']];
+function clampFontScale(v){
+  var n=parseInt(v,10);
+  if(!isFinite(n)) return 100;
+  return Math.max(85,Math.min(140,n));
+}
+function getFontScale(){ return clampFontScale(store(FONT_SCALE_KEY)||'100'); }
+function fontPresetLabel(s){
+  for(var i=0;i<FONT_PRESETS.length;i++){ if(FONT_PRESETS[i][0]===s) return FONT_PRESETS[i][1]; }
+  return '自定义';
+}
+function applyFontScale(v,silent){
+  var s=clampFontScale(v);
+  if(s===100){
+    root.style.removeProperty('font-size');
+    root.removeAttribute('data-font-scale');
+  }else{
+    root.style.fontSize=s+'%';
+    root.dataset.fontScale=String(s);
+  }
+  store(FONT_SCALE_KEY,String(s));
+  document.querySelectorAll('#stFontSeg button').forEach(function(b){
+    var on=parseInt(b.dataset.fs,10)===s;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+  });
+  var rng=$('stFontRange'); if(rng){ rng.value=String(s); rng.setAttribute('aria-valuetext',s+'%'); }
+  var val=$('stFontVal'); if(val) val.textContent=s+'%';
+  var dn=$('stFontDown'); if(dn) dn.disabled=s<=85;
+  var up=$('stFontUp'); if(up) up.disabled=s>=140;
+  var rst=$('stFontReset'); if(rst) rst.disabled=s===100;
+  var hint=$('stFontHint');
+  if(hint){
+    hint.textContent='当前 '+s+'%（'+fontPresetLabel(s)+'）· 界面菜单、创作对话与书稿正文同步缩放';
+  }
+  if(!silent) toastMsg('整体字号已设为 '+s+'%');
+}
+window.__TWS_FONT_SCALE__={get:getFontScale,set:applyFontScale};
+applyFontScale(getFontScale(),true);
+
 function applyNight(n){ if(n==='violet') root.removeAttribute('data-night'); else root.dataset.night=n; store('tws_night',n);
   document.querySelectorAll('#stNight button').forEach(function(b){ b.classList.toggle('on',b.dataset.n===n); }); }
 function buildCfg(){
@@ -629,17 +699,41 @@ function buildCfg(){
   var sec=document.createElement('div'); sec.className='cfg-sec';
   sec.innerHTML='<div class="cfg-label"><span class="sq"></span>夜读配色 <span class="lat" style="margin-left:6px;color:var(--mut)">Nox</span></div>'+
     '<div class="st-nseg" id="stNight">'+NIGHTS.map(function(n){ return '<button type="button" data-n="'+n[0]+'"><i style="background:linear-gradient(135deg,'+n[3]+' 55%,'+n[4]+' 55%)"></i>'+n[1]+' <small>'+n[2]+'</small></button>'; }).join('')+'</div>'+
-    (window.TWS&&window.TWS.brain?window.TWS.brain.cfgHtml():'<div class="st-luxrow"><div class="k"><b>自动识别 <span class="lat" style="font-size:15px;color:var(--mut)">Inventio</span></b><span>AI 每写完一段，自动找出新人物 / 地点 / 名词、时间线事件和可能的伏笔，勾选后一键写入。每次会额外用少量 Token。</span></div><button type="button" class="mini-btn" id="stAutoCfg">'+(autoLore?'关闭':'开启')+'</button></div>')+
-    '<div class="st-luxrow"><div class="k"><b>灵光模式 <span class="lat" style="font-size:15px;color:var(--mut)">Lux</span></b><span>换用深度思考模型 · 单次输出更长 · 带上全部设定、伏笔与更多前文。会明显多用 Token。</span></div><button type="button" class="mini-btn" id="stLuxCfg">'+(lux?'关闭':'开启')+'</button></div>';
+    '<div class="st-fscale" id="stFontSec">'+
+      '<div class="cfg-label"><span class="sq"></span>整体字号调节 <span class="lat" style="margin-left:6px;color:var(--mut)">Typographia</span></div>'+
+      '<div class="st-fseg" id="stFontSeg" role="group" aria-label="整体字号预设">'+FONT_PRESETS.map(function(p){ return '<button type="button" data-fs="'+p[0]+'" aria-pressed="false">'+p[1]+' <small>'+p[0]+'%</small></button>'; }).join('')+'</div>'+
+      '<div class="st-fctrl">'+
+        '<button type="button" class="mini-btn" id="stFontDown" aria-label="缩小整体字号">A−</button>'+
+        '<input type="range" id="stFontRange" min="85" max="140" step="5" value="100" aria-label="整体字号比例">'+
+        '<button type="button" class="mini-btn" id="stFontUp" aria-label="放大整体字号">A+</button>'+
+        '<span class="st-fval" id="stFontVal">100%</span>'+
+        '<button type="button" class="mini-btn" id="stFontReset">恢复默认</button>'+
+      '</div>'+
+      '<div class="st-fpreview">'+
+        '<p class="st-fpreview-sample">每一个世界，都始于一句话。</p>'+
+        '<p class="st-fpreview-hint" id="stFontHint"></p>'+
+      '</div>'+
+    '</div>'+
+    (window.TWS&&window.TWS.brain?window.TWS.brain.cfgHtml():'<div class="st-luxrow"><div class="k"><b>自动识别 <span class="lat" style="font-size:0.9375rem;color:var(--mut)">Inventio</span></b><span>AI 每写完一段，自动找出新人物 / 地点 / 名词、时间线事件和可能的伏笔，勾选后一键写入。每次会额外用少量 Token。</span></div><button type="button" class="mini-btn" id="stAutoCfg">'+(autoLore?'关闭':'开启')+'</button></div>')+
+    '<div class="st-luxrow"><div class="k"><b>灵光模式 <span class="lat" style="font-size:0.9375rem;color:var(--mut)">Lux</span></b><span>换用深度思考模型 · 单次输出更长 · 带上全部设定、伏笔与更多前文。会明显多用 Token。</span></div><button type="button" class="mini-btn" id="stLuxCfg">'+(lux?'关闭':'开启')+'</button></div>';
   body.insertBefore(sec,body.firstChild);
   sec.querySelectorAll('#stNight button').forEach(function(b){ b.addEventListener('click',function(){
     applyNight(b.dataset.n);
     if(root.dataset.theme!=='dark'){ var d=document.querySelector('#themeSeg button[data-t="dark"]'); if(d) d.click(); }
   }); });
+  sec.querySelectorAll('#stFontSeg button').forEach(function(b){ b.addEventListener('click',function(){
+    applyFontScale(parseInt(b.dataset.fs,10),false);
+  }); });
+  $('stFontDown').addEventListener('click',function(){ applyFontScale(getFontScale()-5,false); });
+  $('stFontUp').addEventListener('click',function(){ applyFontScale(getFontScale()+5,false); });
+  $('stFontReset').addEventListener('click',function(){ applyFontScale(100,false); });
+  $('stFontRange').addEventListener('input',function(){ applyFontScale(parseInt(this.value,10),true); });
+  $('stFontRange').addEventListener('change',function(){ applyFontScale(parseInt(this.value,10),false); });
   $('stLuxCfg').addEventListener('click',function(){ setLux(!lux,this); });
   if(window.TWS&&window.TWS.brain) window.TWS.brain.bindCfg(sec);
   if($('stAutoCfg')) $('stAutoCfg').addEventListener('click',function(){ autoLore=!autoLore; store('tws_autolore',autoLore?'1':'0'); this.textContent=autoLore?'关闭':'开启'; toastMsg(autoLore?'已开启自动识别':'已关闭自动识别'); });
   applyNight(store('tws_night')||'ink');
+  applyFontScale(getFontScale(),true);
 }
 function eyebrows(){
   var map={'v-book':'Codex','v-lore':'Thesaurus','v-threads':'Vestigia','v-cfg':'Officina'};

@@ -1,0 +1,694 @@
+/* ==========================================================================
+   To Writing Studio · Beta V4.3.0 · Unified AI-Design-Skill System (js/tws-design-system.css)
+   融合 landing-page-design (Part B) + figma-designer + modern-web-guidance：
+   1. 两层令牌：Core（间距 0..96 / 圆角 0..24 / Tailwind 字阶）+ Color System（昼/夜/高对比）
+   2. 严格排版：零斜体、零超粗 900、Tailwind 标尺字号、无单位行高、text-wrap balance/pretty
+   3. 严格几何：嵌套圆角公式 (inner = outer - gap)、corner-shape: squircle 渐进增强
+   4. 严格边界：杜绝卡片单边描边，统一全周 1px 细腻边框与 color-mix(in oklab) 层次
+   5. 全视图翻新：左栏 / 顶栏 / 首页 / 书稿 / 故事设定 / 设定库 / 伏笔时间线 / 设置 / 全部弹窗
+   同时完整保留用户指定的三轨主题渐变、灵光鎏金双色流光与三张日系动画电影插画背景板。
+   ========================================================================== */
+
+/* ---------- 1. 核心令牌层（Core + Color System + Gradient Color Space Fallback） ---------- */
+:root {
+  --in-oklab: ;
+  --in-oklch: ;
+
+  /* B2 严格间距刻度 */
+  --ds-sp-0: 0px;
+  --ds-sp-25: 2px;
+  --ds-sp-50: 4px;
+  --ds-sp-75: 8px;
+  --ds-sp-100: 12px;
+  --ds-sp-200: 16px;
+  --ds-sp-300: 24px;
+  --ds-sp-400: 32px;
+  --ds-sp-500: 40px;
+  --ds-sp-600: 48px;
+
+  /* B3 严格圆角刻度 */
+  --ds-rad-4: 4px;
+  --ds-rad-6: 6px;
+  --ds-rad-8: 8px;
+  --ds-rad-12: 12px;
+  --ds-rad-16: 16px;
+  --ds-rad-24: 24px;
+  --ds-rad-full: 9999px;
+
+  /* B7 统一运动曲线 */
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-dur-state: 260ms;
+  --ds-dur-layout: 420ms;
+
+  /* B5 主标题文字渐变令牌（浅色 #000000 -> #666666） */
+  --ds-hero-start: #000000;
+  --ds-hero-end: #666666;
+
+  /* Color System 语义边界与表面 */
+  --ds-border: color-mix(in oklab, var(--line2) 72%, transparent);
+  --ds-border-subtle: color-mix(in oklab, var(--line) 86%, transparent);
+  --ds-surface-elev: color-mix(in oklab, var(--card) 92%, transparent);
+  --ds-surface-soft: color-mix(in oklab, var(--paper) 90%, transparent);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+/* 默认墨夜暗色对齐 B4 规范中性阶（#181818 / #1F1F1F / #272727 / #313131），保留青金/烛照/堇夜三套可选夜读皮肤 */
+html:root:root[data-shell][data-theme="dark"]:not([data-night="lapis"]):not([data-night="candle"]):not([data-night="violet"]) {
+  --bg: #181818;
+  --paper: #1f1f1f;
+  --card: #272727;
+  --line: #2d2d2d;
+  --line2: #313131;
+  --track: #272727;
+  --note: #272727;
+  --fg: #f3f3f3;
+  --fg2: #c6c6c6;
+  --mut: #949494;
+  --mut2: #6e6e6e;
+  --ds-hero-start: #ffffff;
+  --ds-hero-end: #9b9b9b;
+}
+
+html:root:root[data-shell][data-theme="dark"] {
+  --ds-hero-start: #ffffff;
+  --ds-hero-end: #9b9b9b;
+  --ds-border: color-mix(in oklab, var(--line2) 92%, transparent);
+  --ds-border-subtle: color-mix(in oklab, var(--line) 92%, transparent);
+  --ds-surface-elev: color-mix(in oklab, var(--card) 90%, transparent);
+  --ds-surface-soft: color-mix(in oklab, var(--paper) 88%, transparent);
+}
+
+/* ---------- 2. B1 全局排版体系：零斜体 · 零超粗 900 · Tailwind 字阶 · 无单位行高 ---------- */
+html:root[data-shell] :is(
+  .lat, .st-sh, .st-sh i, .sec-meta .st-eye, .st-colophon .lat, .st-mh .lat,
+  .st-tp .nmx .lat, .st-tp .val, .st-tfoot .lat, .st-osw button i, .st-quote .q.la,
+  .st-nseg small, .hm-eyebrow, .hm-kicker-label .lat, .hm-track-name .lat,
+  .hm-stage-title h2 .lat, .fn-h .lat, .pr-h .lat, .df-bh .lat, .df-tcard .lat,
+  .br-h .lat, .br-busy .lat, .st-scan-h .lat, .st-lux .lat, .st-tpill .T
+) {
+  font-style: normal !important;
+  font-family: var(--ui) !important;
+}
+
+/* 全局字体权重上限锁定 600（绝不使用 900 / black） */
+html:root[data-shell] :is(h1, h2, h3, h4, .sec-cn, .sheet-head h3, .dr-head h3, .tws-ch-title, .tws-modal-h b, .hm-stage-title h2) {
+  font-weight: 600 !important;
+  text-wrap: balance;
+}
+
+/* Tailwind 字阶标尺对齐：区段标题 Heading 4 (1.875rem / 30px) · 副标 Caption 4 (0.75rem / 12px) */
+html:root[data-shell] .sec-head {
+  padding: var(--ds-sp-300) clamp(24px, 4vw, 48px) var(--ds-sp-200) !important;
+  gap: var(--ds-sp-200) !important;
+}
+
+html:root[data-shell] .sec-meta {
+  gap: var(--ds-sp-50) !important;
+}
+
+html:root[data-shell] .sec-meta .st-eye {
+  font-size: 0.75rem !important;
+  line-height: 1.33 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--mut) !important;
+}
+
+html:root[data-shell] .sec-cn {
+  font-size: 1.875rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html:root[data-shell] .sec-cn::after {
+  margin-top: var(--ds-sp-100) !important;
+  width: 32px !important;
+  height: 2px !important;
+  border-radius: var(--ds-rad-4) !important;
+  background: var(--tws-grad, linear-gradient(90deg, var(--ac), var(--ac2))) !important;
+}
+
+/* 按钮统一使用 Button-sm (0.875rem) 与 B2 内边距，显式排除图标专用按钮防文字泄露 */
+html:root[data-shell] :is(.btn, .mini-btn, .tws-btn, .hm-cta):not(.tws-action-icon):not(.tws-theme-icon):not(.tws-ib) {
+  font-size: 0.875rem !important;
+  line-height: 1.43 !important;
+  font-weight: 600 !important;
+  min-block-size: 36px;
+  padding: var(--ds-sp-75) var(--ds-sp-200) !important;
+  border-radius: var(--ds-rad-8) !important;
+  corner-shape: squircle;
+  letter-spacing: 0 !important;
+}
+
+html:root[data-shell] :is(.tws-btn.sm, .mini-btn):not(.tws-action-icon):not(.tws-theme-icon):not(.tws-ib) {
+  min-block-size: 32px;
+  padding: var(--ds-sp-50) var(--ds-sp-100) !important;
+  font-size: 0.875rem !important;
+}
+
+html:root[data-shell] button.tws-action-icon:not(#twsThreadTabs button) {
+  font-size: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--ds-rad-8) !important;
+  corner-shape: squircle;
+}
+
+/* B9 完整交互态：禁用态清晰、按压 scale(0.98)、可见焦点环 */
+html:root[data-shell] :is(button, .btn, .mini-btn, .tws-btn, .hm-cta, .hm-track, .hm-prompt, .hm-tile):disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-shell] :is(button, .btn, .mini-btn, .tws-btn, .hm-cta, .hm-track, .hm-prompt, .hm-tile, .tws-card, .tws-thread, .sc-item, .ep-card):active:not(:disabled) {
+    transform: scale(0.98) !important;
+  }
+}
+
+/* ---------- 3. 骨架、左栏与顶栏精修（严格嵌套圆角 24 -> 16 -> 12 -> 8） ---------- */
+html:root[data-shell="desktop"] .stage {
+  margin: var(--ds-sp-200) 0 !important;
+  border-radius: var(--ds-rad-24) !important;
+  corner-shape: squircle;
+  border: 1px solid var(--ds-border-subtle) !important;
+}
+
+html:root[data-shell] .st-head {
+  height: auto !important;
+  min-block-size: 60px !important;
+  padding: var(--ds-sp-100) var(--ds-sp-300) !important;
+  border-bottom: 1px solid var(--ds-border-subtle) !important;
+  gap: var(--ds-sp-100) !important;
+}
+
+/* 单行面包屑安全截断（遵循 modern-web-guidance/single-line-overflow） */
+html:root[data-shell] .st-crumb {
+  min-inline-size: 0;
+  overflow: hidden;
+  gap: var(--ds-sp-75) !important;
+}
+
+html:root[data-shell] .st-crumb .bk {
+  font-size: 0.875rem !important;
+  line-height: 1.43 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 22ch;
+}
+
+html:root[data-shell] .st-crumb b {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 左栏精修 */
+html:root[data-shell="desktop"] .rail {
+  gap: var(--ds-sp-300) !important;
+  padding: var(--ds-sp-300) var(--ds-sp-200) var(--ds-sp-200) !important;
+}
+
+html:root[data-shell] .st-book,
+html:root[data-shell] .st-quote {
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  padding: var(--ds-sp-200) !important;
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-elev) !important;
+  gap: var(--ds-sp-75) !important;
+}
+
+html:root[data-shell] .st-book b {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+html:root[data-shell="desktop"] .rail-btn {
+  min-block-size: 44px !important;
+  height: auto !important;
+  padding: var(--ds-sp-75) var(--ds-sp-100) !important;
+  border-radius: var(--ds-rad-12) !important;
+  gap: var(--ds-sp-100) !important;
+}
+
+html:root[data-shell="desktop"] .rail-btn > span {
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  line-height: 1.43 !important;
+}
+
+html:root[data-shell="desktop"] .rail-btn.active > span {
+  font-weight: 600 !important;
+}
+
+html:root[data-shell] .nav-highlight {
+  border-radius: var(--ds-rad-12) !important;
+}
+
+/* 输入台：外层 24px - 12px padding = 内层 12px 按钮 */
+html:root[data-shell="desktop"] .composer {
+  border-radius: var(--ds-rad-24) !important;
+  corner-shape: squircle;
+  padding: var(--ds-sp-100) var(--ds-sp-100) var(--ds-sp-100) var(--ds-sp-200) !important;
+  gap: var(--ds-sp-75) !important;
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-elev) !important;
+}
+
+html:root[data-shell] .send {
+  border-radius: var(--ds-rad-12) !important;
+  corner-shape: squircle;
+}
+
+/* ---------- 4. B4 彻底消除所有卡片与列表项的单边边框，改用全周边界 + 嵌套圆角 ---------- */
+/* 书稿章节目录项（桌面双栏保留右侧分隔线，手机单栏保持无边） */
+html:root[data-shell]:not([data-device="phone"]) .tws-tree {
+  padding: var(--ds-sp-200) var(--ds-sp-100) !important;
+  border-right: 1px solid var(--ds-border-subtle) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-75);
+}
+
+html:root[data-shell] .tws-proj-h {
+  padding: var(--ds-sp-75) var(--ds-sp-75) var(--ds-sp-100) !important;
+  margin-bottom: var(--ds-sp-75);
+  border-bottom: 1px solid var(--ds-border-subtle) !important;
+}
+
+html:root[data-shell] .tws-proj-n {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+
+html:root[data-shell] .tws-proj-s {
+  font-size: 0.75rem !important;
+  line-height: 1.33 !important;
+  letter-spacing: 0 !important;
+}
+
+html:root[data-shell] .tws-vol-h {
+  padding: var(--ds-sp-75) var(--ds-sp-75) !important;
+  border-radius: var(--ds-rad-8) !important;
+  gap: var(--ds-sp-75) !important;
+}
+
+html:root[data-shell] .tws-vol-n {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+}
+
+html:root[data-shell] .tws-chs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-50);
+  padding: var(--ds-sp-50) 0 var(--ds-sp-75);
+}
+
+html:root[data-shell] .tws-ch {
+  border: 1px solid transparent !important;
+  border-radius: var(--ds-rad-12) !important;
+  padding: var(--ds-sp-75) var(--ds-sp-100) !important;
+  gap: var(--ds-sp-75) !important;
+  transition: background-color var(--ds-dur-state) var(--ds-ease), border-color var(--ds-dur-state) var(--ds-ease);
+}
+
+html:root[data-shell] .tws-ch:hover {
+  background: color-mix(in oklab, var(--soft) 65%, transparent) !important;
+  border-color: var(--ds-border-subtle) !important;
+}
+
+html:root[data-shell] .tws-ch.on {
+  background: color-mix(in oklab, var(--ac) 12%, var(--card)) !important;
+  border: 1px solid color-mix(in oklab, var(--ac) 40%, var(--line2)) !important;
+}
+
+html:root[data-shell] .tws-ch-n {
+  font-size: 0.875rem !important;
+  line-height: 1.43 !important;
+  min-inline-size: 0;
+}
+
+html:root[data-shell] .tws-ch.on .tws-ch-n {
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+
+html:root[data-shell] .tws-st {
+  font-size: 0.75rem !important;
+  line-height: 1.33 !important;
+  padding: 2px 8px !important;
+  border-radius: var(--ds-rad-full) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 书稿正文编辑器：合理行宽与沉浸纸感（遵循 typography 指南） */
+html:root[data-shell] #v-book .tws-editor {
+  background: color-mix(in oklab, var(--card) 92%, transparent) !important;
+}
+
+html:root[data-shell] #v-book .tws-ch-head {
+  max-inline-size: 780px;
+  inline-size: 100%;
+  margin-inline: auto;
+  padding: var(--ds-sp-300) var(--ds-sp-400) 0 !important;
+  box-sizing: border-box;
+}
+
+html:root[data-shell] #v-book .tws-ch-title {
+  font-size: 1.5rem !important;
+  line-height: 1.33 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+
+html:root[data-shell] #v-book .tws-ch-row {
+  gap: var(--ds-sp-100) !important;
+  padding-bottom: var(--ds-sp-100) !important;
+  border-bottom: 1px solid var(--ds-border-subtle) !important;
+}
+
+html:root[data-shell] #v-book .tws-content {
+  max-inline-size: 780px;
+  inline-size: 100%;
+  margin-inline: auto;
+  padding: var(--ds-sp-300) var(--ds-sp-400) var(--ds-sp-600) !important;
+  box-sizing: border-box;
+  line-height: 1.95 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 720px) {
+  html:root[data-shell] #v-book .tws-ch-head,
+  html:root[data-shell] #v-book .tws-content {
+    padding-inline: var(--ds-sp-200) !important;
+  }
+}
+
+/* 设定库 / 故事设定 / 伏笔时间线卡片：全周 1px 细边 + 16px 圆角 + 16px 内距 */
+html:root[data-shell] .tws-cards {
+  padding: var(--ds-sp-200) clamp(24px, 4vw, 48px) var(--ds-sp-500) !important;
+  gap: var(--ds-sp-200) !important;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)) !important;
+}
+
+html:root[data-shell] .tws-card {
+  padding: var(--ds-sp-200) !important;
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-elev) !important;
+  box-shadow: 0 1px 2px rgba(18, 18, 28, 0.04) !important;
+}
+
+html:root[data-shell] .tws-card-h b {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+
+html:root[data-shell] .tws-card-b {
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
+}
+
+html:root[data-shell] .tws-thread-list {
+  padding: var(--ds-sp-200) clamp(24px, 4vw, 48px) var(--ds-sp-500) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-100);
+}
+
+html:root[data-shell] .tws-thread {
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  padding: var(--ds-sp-200) !important;
+  gap: var(--ds-sp-100) !important;
+  background: var(--ds-surface-elev) !important;
+}
+
+html:root[data-shell] .tws-thread-m b {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+}
+
+html:root[data-shell] .tws-thread-n {
+  font-size: 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+/* 版本记录、体检问题、聊天记录抽屉、入戏对话卡片：彻底移除单边粗条，统一全周细边框 */
+html:root[data-shell] .tws-ver,
+html:root[data-shell] .tws-issue,
+html:root[data-shell] .dr-item {
+  border: 1px solid var(--ds-border-subtle) !important;
+  border-radius: var(--ds-rad-12) !important;
+  margin-bottom: var(--ds-sp-75);
+}
+
+html:root[data-shell] .tws-ver.on,
+html:root[data-shell] .dr-item.on {
+  border-color: color-mix(in oklab, var(--ac) 46%, var(--line2)) !important;
+  background: color-mix(in oklab, var(--ac) 10%, var(--card)) !important;
+}
+
+html:root[data-shell] .dr-item.on::before {
+  display: none !important;
+}
+
+html:root[data-shell] .tws-issue {
+  border-color: color-mix(in oklab, var(--sig-orange, #c08a3e) 42%, var(--line2)) !important;
+  background: color-mix(in oklab, var(--sig-orange, #c08a3e) 7%, var(--card)) !important;
+  padding: var(--ds-sp-100) var(--ds-sp-200) !important;
+}
+
+html:root[data-shell] .pz-cb {
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-rad-16) !important;
+}
+
+/* 故事设定页（#v-def）统一全周卡片与分段标签 */
+html:root[data-shell] #v-def .df-body {
+  padding: 0 clamp(24px, 4vw, 48px) var(--ds-sp-600) !important;
+  gap: var(--ds-sp-300) !important;
+}
+
+html:root[data-shell] #v-def .df-tabs {
+  gap: var(--ds-sp-50) !important;
+  padding: var(--ds-sp-50) !important;
+  border: 1px solid var(--ds-border-subtle) !important;
+  border-radius: var(--ds-rad-12) !important;
+  background: var(--track) !important;
+  width: fit-content;
+  max-width: 100%;
+}
+
+html:root[data-shell] #v-def .df-tabs button {
+  min-block-size: 36px !important;
+  padding: var(--ds-sp-75) var(--ds-sp-100) !important;
+  border-radius: var(--ds-rad-8) !important;
+  font-size: 0.875rem !important;
+}
+
+html:root[data-shell] #v-def .df-tabs button.on::after {
+  display: none !important;
+}
+
+html:root[data-shell] #v-def :is(.df-card, .df-tcard, .df-lore, .df-relwrap, .df-bb) {
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  background: var(--ds-surface-elev) !important;
+  box-shadow: 0 1px 2px rgba(18, 18, 28, 0.04) !important;
+}
+
+/* ---------- 5. 设置页（#v-cfg）分组卡片化翻新（清晰的视觉层级与间距标尺，滚动条贴齐右边缘） ---------- */
+html:root[data-shell] #v-cfg .cfg-body {
+  padding: var(--ds-sp-100) clamp(24px, 4vw, 48px) var(--ds-sp-600) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-200);
+}
+
+html:root[data-shell] #v-cfg .cfg-sec {
+  margin: 0 !important;
+  max-inline-size: 860px;
+  inline-size: 100%;
+  padding: var(--ds-sp-300) !important;
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-elev) !important;
+  box-shadow: 0 1px 2px rgba(18, 18, 28, 0.04) !important;
+}
+
+html:root[data-shell] #v-cfg .cfg-label {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+  margin-bottom: var(--ds-sp-100) !important;
+  color: var(--fg) !important;
+}
+
+html:root[data-shell] #v-cfg .row {
+  padding-block: var(--ds-sp-100) !important;
+  gap: var(--ds-sp-100) !important;
+  border-bottom: 1px solid var(--ds-border-subtle) !important;
+}
+
+html:root[data-shell] #v-cfg .row:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+html:root[data-shell] #v-cfg .row-ttl {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+}
+
+html:root[data-shell] #v-cfg .row-sub,
+html:root[data-shell] #v-cfg .cfg-hint {
+  font-size: 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+html:root[data-shell] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), textarea, select, .fld, .tws-i) {
+  min-block-size: 40px;
+  border-radius: var(--ds-rad-12) !important;
+  border: 1px solid var(--ds-border) !important;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---------- 6. 弹窗家族精修（外层 24px -> 内距 16px/24px -> 内部卡片 12px/16px，绝无顶边粗色条） ---------- */
+html:root[data-shell] .tws-modal,
+html:root[data-shell] .sheet,
+html:root[data-shell] .drawer,
+html:root[data-shell] .df-ced-in {
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-rad-24) !important;
+  corner-shape: squircle;
+  background: var(--card) !important;
+}
+
+html:root[data-shell] .tws-modal-h {
+  padding: var(--ds-sp-200) var(--ds-sp-300) !important;
+  border-bottom: 1px solid var(--ds-border-subtle) !important;
+  gap: var(--ds-sp-100) !important;
+}
+
+html:root[data-shell] .tws-modal-h b {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+html:root[data-shell] .tws-modal-b {
+  padding: var(--ds-sp-200) var(--ds-sp-300) var(--ds-sp-300) !important;
+}
+
+html:root[data-shell] .tws-modal-f {
+  padding: var(--ds-sp-200) var(--ds-sp-300) !important;
+  gap: var(--ds-sp-75) !important;
+  border-top: 1px solid var(--ds-border-subtle) !important;
+}
+
+/* B9 空状态与骨架加载态（替代裸转圈加载提示） */
+html:root[data-shell] .tws-empty {
+  padding: var(--ds-sp-400) var(--ds-sp-300) !important;
+  border-radius: var(--ds-rad-16) !important;
+  border: 1px dashed var(--ds-border) !important;
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  max-inline-size: 420px;
+}
+
+html:root[data-shell] .tws-empty b {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: var(--fg) !important;
+}
+
+@keyframes dsSkeletonSweep {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+html:root[data-shell] .tws-spin {
+  width: 100% !important;
+  max-width: 240px;
+  height: 12px !important;
+  border: 0 !important;
+  border-radius: var(--ds-rad-6) !important;
+  background: linear-gradient(90deg, var(--track) 25%, color-mix(in oklab, var(--ac) 16%, var(--track)) 50%, var(--track) 75%) !important;
+  background-size: 200% 100% !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-shell] .tws-spin {
+    animation: dsSkeletonSweep 1.6s var(--ds-ease) infinite !important;
+  }
+}
+
+/* 滚动容器内按钮采用内嵌焦点环，防止被 overflow: hidden 裁切（遵循 single-line-overflow） */
+html:root[data-shell] :is(.tws-tree, .dr-list, .sc-list, .ds-list) :is(button, a, [tabindex]):focus-visible {
+  outline-offset: -2px !important;
+}
+
+html:root[data-device="phone"][data-shell] #stHead {
+  padding: var(--ds-sp-75) var(--ds-sp-200) !important;
+  min-block-size: 52px !important;
+}
+
+html:root[data-device="phone"][data-shell] #v-cfg .cfg-body {
+  padding: var(--ds-sp-75) var(--ds-sp-200) calc(var(--m-dock-total, 74px) + 32px) !important;
+}
+
+html:root[data-device="phone"][data-shell] #v-cfg .cfg-sec {
+  padding: var(--ds-sp-200) !important;
+}
+
+html:root[data-device="phone"][data-shell] .tws-cards,
+html:root[data-device="phone"][data-shell] .tws-thread-list {
+  padding: var(--ds-sp-200) var(--ds-sp-200) calc(var(--m-dock-total, 74px) + 32px) !important;
+}
+
+/* ---------- 7. Windows 高对比度模式回退（Forced Colors Mode，遵循 modern-web-guidance/color） ---------- */
+@media (forced-colors: active) {
+  html:root[data-shell] .hm-hero-title {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: CanvasText !important;
+  }
+  html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .hm-cta.primary, .send) {
+    border: 1px solid ButtonText !important;
+  }
+  html:root[data-shell] :is(.tws-card, .tws-thread, .hm-stage, .hm-track, .hm-prompt, .hm-tile, .tws-modal, #v-cfg .cfg-sec) {
+    border: 1px solid CanvasText !important;
+  }
+  html:root[data-shell] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
