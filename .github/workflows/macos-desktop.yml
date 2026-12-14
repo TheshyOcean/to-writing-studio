@@ -97,24 +97,23 @@ jobs:
           DMG_PATH="dist/${DMG_NAME}"
           SHA256="$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')"
           TITLE="To Writing Studio ${VER_LABEL} (macOS)"
-          NOTES=$(cat <<EOF
-To Writing Studio ${VER_LABEL} (macOS · Apple Silicon)
-
-- 三轨写作模式（专业作家浅蓝独立执笔 / 个人小说堇紫全功能 / 学生论文清新绿典籍分析与「认识自己」）、日系插画画境与双色灵光渐变
-- P0 级写作引擎：去 AI 味雷达、个人文风指纹与漂移镜、12KB 作者/读者防剧透信息差卡
-- 整体字号调节（85%–140%）、全新 Bento 首页与零闪烁预加载画境、单入口技能收纳、未配置 API 显式引导
-- 欢迎页仅在网页端生效，macOS 原生客户端直达工作台
-
-SHA-256 (\`${DMG_NAME}\`): \`${SHA256}\`
-EOF
-)
+          NOTES_FILE="$RUNNER_TEMP/macos-release-notes.md"
+          printf '%s\n' \
+            "To Writing Studio ${VER_LABEL} (macOS · Apple Silicon)" \
+            "" \
+            "- 三轨写作模式（专业作家浅蓝独立执笔 / 个人小说堇紫全功能 / 学生论文清新绿典籍分析与「认识自己」）、日系插画画境与双色灵光渐变" \
+            "- P0 级写作引擎：去 AI 味雷达、个人文风指纹与漂移镜、12KB 作者/读者防剧透信息差卡" \
+            "- 整体字号调节（85%–140%）、全新 Bento 首页与 ai-design 加权过渡动效、单入口技能收纳、未配置 API 显式引导" \
+            "- 欢迎页仅在网页端生效，macOS 原生客户端直达工作台" \
+            "" \
+            "SHA-256 (\`${DMG_NAME}\`): \`${SHA256}\`" > "$NOTES_FILE"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --prerelease
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --target "$GITHUB_SHA" --prerelease
             gh release upload "$TAG" "$DMG_PATH" --clobber
           else
             gh release create "$TAG" "$DMG_PATH" \
               --title "$TITLE" \
-              --notes "$NOTES" \
+              --notes-file "$NOTES_FILE" \
               --prerelease \
               --target "$GITHUB_SHA"
           fi
