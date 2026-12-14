@@ -18,11 +18,11 @@ UPDATE_FEED="https://theshyocean.github.io/to-writing-studio/updates/macos-arm64
 
 VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" "$ROOT_DIR/studio.js" | head -n 1)"
 if [[ -z "$VERSION_LABEL" ]]; then
-  VERSION_LABEL="Beta V4.3.0"
+  VERSION_LABEL="Beta V4.2.0"
 fi
 SHORT_VERSION="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
 if [[ -z "$SHORT_VERSION" ]]; then
-  SHORT_VERSION="4.3.0"
+  SHORT_VERSION="4.2.0"
 fi
 SAFE_VERSION="$(echo "$VERSION_LABEL" | tr ' ' '-')"
 

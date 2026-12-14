@@ -1,5 +1,5 @@
 /* ==========================================================================
-   To Writing Studio · Beta V4.3.0 · 首页三大差异化创作模块（js/tws-home.js）
+   To Writing Studio · Beta V4.2.0 · 首页三大差异化创作模块（js/tws-home.js）
    - 01 专业作家（Auctor）：极简独立执笔；保留 API 供专业版塔罗与纯灵感入戏，严格阉割 AI 代写与直接写入正文
    - 02 个人小说（Fabula）：自由写作；全部功能不受限制，保持原样
    - 03 学生论文与文章（Thesis）：剔除塔罗与入戏改为「认识自己」；新增中国古典文化集与专业论文爬取分析（禁直接复制进正文）
@@ -590,7 +590,7 @@
       try {
         var img = new Image();
         img.decoding = 'async';
-        img.src = 'bg/track-' + id + '.jpg?v=4.3.1';
+        img.src = 'bg/track-' + id + '.jpg?v=4.2.0-r1';
         if (typeof img.decode === 'function') {
           img.decode().catch(function () {});
         }

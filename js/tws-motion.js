@@ -1,5 +1,5 @@
 /* ==========================================================================
-   To Writing Studio · Beta V4.3.0 · 交互与动效引擎（js/tws-motion.js）
+   To Writing Studio · Beta V4.2.0 · 交互与动效引擎（js/tws-motion.js）
    三大核心体验：
    1. 按钮聚光效果（Optical Pointer-Following Spotlight）
    2. 流体按钮高亮滑动设计（Fluid Sliding Highlight Pill，仅 transform/opacity）
@@ -801,7 +801,7 @@
 
   /* 暴露调试与扩展钩子 */
   window.__TWS_MOTION__ = {
-    version: '4.3.0',
+    version: '4.2.0',
     resyncFluid: resyncAllFluid,
     scanFluid: scanFluidHosts
   };

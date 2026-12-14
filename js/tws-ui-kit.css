@@ -1,5 +1,5 @@
 /* ==========================================================================
-   To Writing Studio · Beta V4.3.0 · 全界面高级 UI Skill 组件层（js/tws-ui-kit.css）
+   To Writing Studio · Beta V4.2.0 · 全界面高级 UI Skill 组件层（js/tws-ui-kit.css）
    1. 三大创作模块专属高级渐变主题色 + 灵光（Lux）鎏金双色动态流光展示：
       - 01 专业作家（pro）：霁青浅蓝高级渐变 / 灵光：鎏金 × 浅蓝动态渐变
       - 02 个人小说（novel）：雅韵高级渐变堇紫 / 灵光：鎏金 × 堇紫动态渐变
@@ -214,15 +214,15 @@ html:root:root[data-shell][data-theme="dark"] {
 }
 
 html:root:root[data-shell][data-tws-track="pro"] {
-  --studio-art: url(../bg/track-pro.jpg?v=4.3.1);
+  --studio-art: url(../bg/track-pro.jpg?v=4.2.0-r1);
   --studio-art-opacity: 0.62;
 }
 html:root:root[data-shell][data-tws-track="novel"] {
-  --studio-art: url(../bg/track-novel.jpg?v=4.3.1);
+  --studio-art: url(../bg/track-novel.jpg?v=4.2.0-r1);
   --studio-art-opacity: 0.62;
 }
 html:root:root[data-shell][data-tws-track="thesis"] {
-  --studio-art: url(../bg/track-thesis.jpg?v=4.3.1);
+  --studio-art: url(../bg/track-thesis.jpg?v=4.2.0-r1);
   --studio-art-opacity: 0.62;
 }
 
@@ -258,13 +258,13 @@ html:root[data-shell] .studio-atmosphere.tws-bg-ready::before {
   display: none !important;
 }
 html:root[data-shell][data-tws-track="pro"] .studio-atmosphere::before {
-  background-image: url(../bg/track-pro.jpg?v=4.3.1) !important;
+  background-image: url(../bg/track-pro.jpg?v=4.2.0-r1) !important;
 }
 html:root[data-shell][data-tws-track="novel"] .studio-atmosphere::before {
-  background-image: url(../bg/track-novel.jpg?v=4.3.1) !important;
+  background-image: url(../bg/track-novel.jpg?v=4.2.0-r1) !important;
 }
 html:root[data-shell][data-tws-track="thesis"] .studio-atmosphere::before {
-  background-image: url(../bg/track-thesis.jpg?v=4.3.1) !important;
+  background-image: url(../bg/track-thesis.jpg?v=4.2.0-r1) !important;
 }
 
 /* 三层常驻 GPU 叠化背景板：切换模块时旧图渐隐、新图同步渐显，零解码黑闪、零重播闪烁 */
@@ -286,13 +286,13 @@ html:root[data-shell] .studio-atmosphere.tws-bg-animated .tws-bg-layer {
   transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 html:root[data-shell] .tws-bg-layer[data-bg-track="pro"] {
-  background-image: url(../bg/track-pro.jpg?v=4.3.1);
+  background-image: url(../bg/track-pro.jpg?v=4.2.0-r1);
 }
 html:root[data-shell] .tws-bg-layer[data-bg-track="novel"] {
-  background-image: url(../bg/track-novel.jpg?v=4.3.1);
+  background-image: url(../bg/track-novel.jpg?v=4.2.0-r1);
 }
 html:root[data-shell] .tws-bg-layer[data-bg-track="thesis"] {
-  background-image: url(../bg/track-thesis.jpg?v=4.3.1);
+  background-image: url(../bg/track-thesis.jpg?v=4.2.0-r1);
 }
 html:root[data-shell][data-tws-track="pro"] .tws-bg-layer[data-bg-track="pro"],
 html:root[data-shell][data-tws-track="novel"] .tws-bg-layer[data-bg-track="novel"],

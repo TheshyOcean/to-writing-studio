@@ -9,15 +9,15 @@
 
 <h1>To Writing Studio</h1>
 
-<p><strong>Three-Track Local-First Writing Workbench · Beta V4.3.0</strong> · From the first sentence to the finished book.</p>
+<p><strong>Three-Track Local-First Writing Workbench · Beta V4.2.0</strong> · From the first sentence to the finished book.</p>
 
 <p><em>Become the writer you dreamed of being as a child.</em></p>
 
 <p>
-  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.3.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.3.0" /></a>
-  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.3.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.3.0" /></a>
-  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.3.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.3.0" /></a>
-  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.3.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.3.0" /></a>
+  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.2.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.2.0" /></a>
+  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.2.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.2.0" /></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Windows-Beta%20V4.2.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.2.0" /></a>
+  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.2.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.2.0" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Zero%20Build-Pure%20HTML%2FCSS%2FJS-4f46e5?style=flat-square" alt="Zero Build" />
@@ -31,7 +31,7 @@
 
 <br />
 
-**To Writing Studio (`Beta V4.3.0`)** is a local-first, zero-build three-track writing workbench crafted for **Professional Authors, Personal Novelists, and Student Thesis Writers**. It unifies manuscripts, worldbuilding cards, foreshadowing & timelines, a local **De-slop AI-cliché radar**, **Personal Style Fingerprint**, **Author-vs-Reader Anti-Spoiler ledger**, and an anti-copy **Classics & OpenAlex/Crossref Academic Paper analyzer**—all offline-ready on **Web, Windows, macOS, and Android**. *(Note: the UI is currently in Chinese.)*
+**To Writing Studio (`Beta V4.2.0`)** is a local-first, zero-build three-track writing workbench crafted for **Professional Authors, Personal Novelists, and Student Thesis Writers**. It unifies manuscripts, worldbuilding cards, foreshadowing & timelines, a local **De-slop AI-cliché radar**, **Personal Style Fingerprint**, **Author-vs-Reader Anti-Spoiler ledger**, and an anti-copy **Classics & OpenAlex/Crossref Academic Paper analyzer**—all offline-ready on **Web, Windows, macOS, and Android**. *(Note: the UI is currently in Chinese.)*
 
 ---
 
@@ -48,25 +48,25 @@
 
 ---
 
-## Live Demos (`Beta V4.3.0`)
+## Live Demos (`Beta V4.2.0`)
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <img src="docs/demo-three-tracks.gif" alt="Three-Track Mode Switch and Lux Dual-Tone Gold Demo" width="100%" /><br />
-      <strong>🎨 Three-Track Switching × Lux Dual-Tone · <em>V4.3.0</em></strong><br />
+      <strong>🎨 Three-Track Switching × Lux Dual-Tone · <em>V4.2.0</em></strong><br />
       <sub>Zero-flicker backdrop crossfade across Pro Author (Sky Blue), Personal Novel (Violet), and Student Thesis (Fresh Green), plus animated gold Lux mode.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="docs/demo-pro-scholar.gif" alt="P0 Pro Suite and Student Thesis Classics Analyzer Demo" width="100%" /><br />
-      <strong>🛡️ P0 Pro Suite × Classics & Know Thyself · <em>V4.3.0</em></strong><br />
+      <strong>🛡️ P0 Pro Suite × Classics & Know Thyself · <em>V4.2.0</em></strong><br />
       <sub>Zero-token De-slop Radar, Personal Style Fingerprint, Epistemic Anti-Spoiler ledger, plus Student Thesis copy-protected Classics/Paper analysis.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <img src="docs/demo-ink-lux.gif" alt="Web Welcome Landing Page and Day-Night Lux Demo" width="100%" /><br />
-      <strong>✨ Web-Only Welcome Page × Day/Night Lux · <em>V4.3.0</em></strong><br />
+      <strong>✨ Web-Only Welcome Page × Day/Night Lux · <em>V4.2.0</em></strong><br />
       <sub>Refreshed editorial welcome page exclusively for web browsers—native Windows/macOS/Android apps and installed PWAs open directly into the studio.</sub>
     </td>
     <td width="50%" align="center" valign="top">
@@ -94,19 +94,19 @@
 ## Full Workbench & Mobile Companion
 
 <p align="center">
-  <img src="docs/showcase-features.webp" alt="Beta V4.3.0 Core Workbench Features" width="100%" />
+  <img src="docs/showcase-features.webp" alt="Beta V4.2.0 Core Workbench Features" width="100%" />
 </p>
 
 <p align="center">
-  <img src="docs/showcase-mobile.webp" alt="Beta V4.3.0 Mobile Floating Pill Dock Showcase" width="100%" />
+  <img src="docs/showcase-mobile.webp" alt="Beta V4.2.0 Mobile Floating Pill Dock Showcase" width="100%" />
 </p>
 
-## Downloads (`Beta V4.3.0`)
+## Downloads (`Beta V4.2.0`)
 
 - **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (web-only welcome landing page; installed PWAs launch directly into the studio)
-- **Windows (x64)**: [Installer (`Setup.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2-Setup.exe) · [Portable (`.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2.exe) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-windows-beta) (signed in-app updates)
-- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.3.0`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-beta)
-- **Android**: [Download APK (`Beta V4.3.0`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
+- **Windows (x64)**: [Installer (`Setup.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3-Setup.exe) · [Portable (`.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3.exe) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-windows-beta) (signed in-app updates)
+- **macOS (Apple Silicon)**: [Download DMG (`Beta V4.2.0`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-beta)
+- **Android**: [Download APK (`Beta V4.2.0`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
 
 ## License
 

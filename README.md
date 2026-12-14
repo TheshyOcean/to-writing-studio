@@ -9,15 +9,15 @@
 
 <h1>To Writing Studio</h1>
 
-<p><strong>To 写作工作台 · Beta V4.3.0</strong> · 三轨沉浸创作空间，从第一句，到整本书。</p>
+<p><strong>To 写作工作台 · Beta V4.2.0</strong> · 三轨沉浸创作空间，从第一句，到整本书。</p>
 
 <p><em>Become the writer you dreamed of being as a child.</em></p>
 
 <p>
-  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.3.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.3.0" /></a>
-  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.3.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.3.0" /></a>
-  <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.3.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.3.0" /></a>
-  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.3.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.3.0" /></a>
+  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.2.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.2.0" /></a>
+  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.2.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.2.0" /></a>
+  <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.2.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.2.0" /></a>
+  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.2.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.2.0" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="GitHub Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Zero%20Build-Pure%20HTML%2FCSS%2FJS-4f46e5?style=flat-square" alt="Zero Build" />
@@ -29,7 +29,7 @@
 
 <p>
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>立即在线写作</strong></a> ·
-  <a href="#全平台下载"><strong>三端下载（V4.3.0）</strong></a> ·
+  <a href="#全平台下载"><strong>三端下载（V4.2.0）</strong></a> ·
   <a href="#三轨写作空间">三轨模式</a> ·
   <a href="#实机动态演示">实机 GIF 演示</a> ·
   <a href="#p0-专业写作引擎与核心工坊">P0 创作套件</a> ·
@@ -41,7 +41,7 @@
 
 <br />
 
-**To 写作工作台（Beta V4.3.0）** 是一座面向 **专业作家、个人小说作者与学生论文写作者** 的三轨本地优先写作书斋。它将**书稿、人物设定、关系图、伏笔与时间线、去 AI 味体检、个人文风指纹、作者/读者防剧透信息差卡、中国古典典籍与学术论文解析**收拢在同一空间里；所有书稿默认保存在本机，按需自备 API Key，跨端同步无缝衔接。
+**To 写作工作台（Beta V4.2.0）** 是一座面向 **专业作家、个人小说作者与学生论文写作者** 的三轨本地优先写作书斋。它将**书稿、人物设定、关系图、伏笔与时间线、去 AI 味体检、个人文风指纹、作者/读者防剧透信息差卡、中国古典典籍与学术论文解析**收拢在同一空间里；所有书稿默认保存在本机，按需自备 API Key，跨端同步无缝衔接。
 
 > **English** · A local-first, zero-build three-track writing studio (**Pro Author / Personal Novel / Student Thesis**) with Japanese-anime studio backdrops, animated Lux dual-tone gold gradients, De-slop AI-cliché radar, Personal Style Fingerprint, Author-vs-Reader Anti-Spoiler ledger, Classics & Academic Paper analyzer, Arcana tarot, and Persona roleplay across **Web, Windows, macOS, and Android**. Interface in Chinese. [Open the web app →](https://theshyocean.github.io/to-writing-studio/)
 
@@ -49,10 +49,10 @@
 
 ## 三轨写作空间
 
-> **Beta V4.3.0** 推出三套权限隔离的独立写作轨道，各配专属**日系插画画境**、主题渐变色与切换过渡动效；开启**灵光模式（Lux）**后，全局呈现**鎏金 × 轨道主题色**双色流光动态渐变，零闪烁预加载图层丝滑切换。
+> **Beta V4.2.0** 推出三套权限隔离的独立写作轨道，各配专属**日系插画画境**、主题渐变色与切换过渡动效；开启**灵光模式（Lux）**后，全局呈现**鎏金 × 轨道主题色**双色流光动态渐变，零闪烁预加载图层丝滑切换。
 
 <p align="center">
-  <img src="docs/showcase-day-night.webp" alt="To Writing Studio Beta V4.3.0 昼读浅蓝专业作家工作台与夜读灵光鎏金个人小说工作台对照" width="100%" />
+  <img src="docs/showcase-day-night.webp" alt="To Writing Studio Beta V4.2.0 昼读浅蓝专业作家工作台与夜读灵光鎏金个人小说工作台对照" width="100%" />
 </p>
 
 <table>
@@ -76,25 +76,25 @@
 
 ## 实机动态演示
 
-> 全部录制自 **Beta V4.3.0** 真实界面：涵盖三轨模式与双色灵光切换、P0 专业创作套件与典籍分析、网页端专属欢迎页，以及命运塔罗、入戏扮演与 AI 修订对照。
+> 全部录制自 **Beta V4.2.0** 真实界面：涵盖三轨模式与双色灵光切换、P0 专业创作套件与典籍分析、网页端专属欢迎页，以及命运塔罗、入戏扮演与 AI 修订对照。
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="docs/demo-three-tracks.gif" alt="Beta V4.3.0 三轨模式切换与灵光双色动态渐变实机演示" width="100%" /><br />
-      <strong>🎨 三轨模式切换 × 灵光双色流光 · <em>V4.3.0</em></strong><br />
+      <img src="docs/demo-three-tracks.gif" alt="Beta V4.2.0 三轨模式切换与灵光双色动态渐变实机演示" width="100%" /><br />
+      <strong>🎨 三轨模式切换 × 灵光双色流光 · <em>V4.2.0</em></strong><br />
       <sub>01 专业作家（浅蓝）→ 02 个人小说（堇紫）→ 03 学生论文（清新绿）零闪烁画境平滑过渡，点亮<b>灵光模式</b>动态展示鎏金 × 主题双色渐变</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="docs/demo-pro-scholar.gif" alt="Beta V4.3.0 P0 专业写作套件（去 AI 味雷达、个人文风指纹、防剧透卡）与学生论文典籍分析实机演示" width="100%" /><br />
-      <strong>🛡️ P0 专业写作套件 × 典籍分析与认识自己 · <em>V4.3.0</em></strong><br />
+      <img src="docs/demo-pro-scholar.gif" alt="Beta V4.2.0 P0 专业写作套件（去 AI 味雷达、个人文风指纹、防剧透卡）与学生论文典籍分析实机演示" width="100%" /><br />
+      <strong>🛡️ P0 专业写作套件 × 典籍分析与认识自己 · <em>V4.2.0</em></strong><br />
       <sub>本地零 Token <b>去 AI 味雷达</b>、<b>个人文风指纹</b>、<b>作者/读者防剧透账本</b>，无缝切入学生论文<b>典籍论文抓取分析</b>（防直接复制）与<b>认识自己</b></sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="docs/demo-ink-lux.gif" alt="Beta V4.3.0 网页端专属欢迎页互动三轨预览与昼夜灵光切换演示" width="100%" /><br />
-      <strong>✨ 网页端专属欢迎页 × 昼夜与灵光双境 · <em>V4.3.0</em></strong><br />
+      <img src="docs/demo-ink-lux.gif" alt="Beta V4.2.0 网页端专属欢迎页互动三轨预览与昼夜灵光切换演示" width="100%" /><br />
+      <strong>✨ 网页端专属欢迎页 × 昼夜与灵光双境 · <em>V4.2.0</em></strong><br />
       <sub>全新翻新网页端落地页（Windows / macOS / Android 客户端与已安装 PWA 自动跳过直达书桌），丝滑进入昼读宣纸与夜读灵光书斋</sub>
     </td>
     <td width="50%" align="center" valign="top">
@@ -122,7 +122,7 @@
 ## P0 专业写作引擎与核心工坊
 
 <p align="center">
-  <img src="docs/showcase-features.webp" alt="To Writing Studio Beta V4.3.0 核心功能画廊：网页端欢迎页、三轨 Bento 首页、去 AI 味雷达、典籍与论文分析器" width="100%" />
+  <img src="docs/showcase-features.webp" alt="To Writing Studio Beta V4.2.0 核心功能画廊：网页端欢迎页、三轨 Bento 首页、去 AI 味雷达、典籍与论文分析器" width="100%" />
 </p>
 
 <table>
@@ -152,7 +152,7 @@
       项目 → 卷 → 章树状管理、每章 20 份版本快照、30 天回收站、节奏条码、旁批、固定参考页与「问自己的书」；支持导入 <b>DOCX / PDF / TXT / MD</b>，导出 <b>.docx / .epub / .md / .txt</b>。
     </td>
     <td width="50%" valign="top">
-      <h4>🎛️ 精致交互与护眼细节 · V4.3.0 UI</h4>
+      <h4>🎛️ 精致交互与护眼细节 · V4.2.0 UI</h4>
       全新 Bento 首页仪表盘、按钮聚光与原位缩放详情视图、流体高亮滑块、<b>全局字号调节（85%–140%）</b>、单入口「技能」收纳、零焦虑计数气泡与未配 API 显式引导。
     </td>
   </tr>
@@ -162,7 +162,7 @@
 
 ## 为什么选择 To Writing Studio
 
-| 对比维度 | 普通 AI 对话框 | 传统码字软件 | **To Writing Studio（Beta V4.3.0）** |
+| 对比维度 | 普通 AI 对话框 | 传统码字软件 | **To Writing Studio（Beta V4.2.0）** |
 | :--- | :---: | :---: | :--- |
 | **写作身份与 AI 边界** | 无隔离、动辄代写 | 无 AI 辅助 | **三轨权限隔离（专业作家零 AI 介入 / 小说全开 / 论文防抄袭）** |
 | **去 AI 味与文风一致** | 容易滑向套话腔 | 纯人工把关 | **去 AI 味雷达 + 个人文风指纹漂移镜 + 12KB 防剧透信息差卡** |
@@ -178,7 +178,7 @@
 > 专为移动创作重构的**悬浮毛玻璃胶囊 Dock**、三轨切换与画境自适应、全局字号调节、中文悬浮标点条与今日码字战报海报；原生 Android 离线壳直达工作台（不显示网页端欢迎页），内置**新加坡高速镜像**、**~500 KB 秒级热更新**与 **HTTP 206 断点续传**。
 
 <p align="center">
-  <img src="docs/showcase-mobile.webp" alt="To Writing Studio Beta V4.3.0 手机端三屏展示：夜读个人小说首页、书稿目录与昼读学生论文首页" width="100%" />
+  <img src="docs/showcase-mobile.webp" alt="To Writing Studio Beta V4.2.0 手机端三屏展示：夜读个人小说首页、书稿目录与昼读学生论文首页" width="100%" />
 </p>
 
 ---
@@ -208,10 +208,10 @@ flowchart LR
 
 | 平台 | 当前版本 | 获取方式 | 特性说明 |
 | :--- | :--- | :--- | :--- |
-| **Web 网页版** | `Beta V4.3.0` | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 专属欢迎落地页，零安装，支持 PWA 离线缓存（已安装 PWA 直达工作台） |
-| **Windows 客户端** | `Beta V4.3.0` | [**安装版（Setup）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2-Setup.exe) · [免安装版](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.3.0-Windows-x64-r2.exe) | Windows x64 原生 WebView2，已签名应用内更新（跳过欢迎页直达书桌）；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-windows-beta) |
-| **macOS 客户端** | `Beta V4.3.0` | [**下载 DMG（Apple 芯片）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.3.0-beta/ToWritingStudio-Beta-V4.3.0-macOS-arm64.dmg) | 原生 WKWebView + Sparkle 框架（跳过欢迎页直达书桌），支持账号云备份；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.3.0-beta) |
-| **Android 客户端** | `Beta V4.3.0` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏，跳过欢迎页直达移动端工作台，支持应用内极速热更与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
+| **Web 网页版** | `Beta V4.2.0` | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 专属欢迎落地页，零安装，支持 PWA 离线缓存（已安装 PWA 直达工作台） |
+| **Windows 客户端** | `Beta V4.2.0` | [**安装版（Setup）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3-Setup.exe) · [免安装版](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3.exe) | Windows x64 原生 WebView2，已签名应用内更新（跳过欢迎页直达书桌）；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-windows-beta) |
+| **macOS 客户端** | `Beta V4.2.0` | [**下载 DMG（Apple 芯片）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg) | 原生 WKWebView + Sparkle 框架（跳过欢迎页直达书桌），支持账号云备份；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-beta) |
+| **Android 客户端** | `Beta V4.2.0` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏，跳过欢迎页直达移动端工作台，支持应用内极速热更与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
 
 ### 从哪里开始
 
@@ -260,7 +260,7 @@ flowchart LR
 
 > 目前所有版本均为 **Beta（测试版）**。更多安装包与校验信息见 [Releases](https://github.com/TheshyOcean/to-writing-studio/releases)。
 
-**Beta V4.3.0 · 2026-12-14（全平台：Web、Windows、macOS、Android）**
+**Beta V4.2.0 · 2026-12-14（全平台：Web、Windows、macOS、Android）**
 
 上线三轨创作空间（专业作家浅蓝独立执笔 / 个人小说堇紫全功能 / 学生论文清新绿典籍与论文分析 +「认识自己」）、三套日系插画画境与灵光双色动态渐变；新增 P0 写作引擎（去 AI 味雷达、个人文风指纹与漂移镜、12KB 作者/读者防剧透卡）；全面翻新首页 Bento 与界面设计系统、新增全局字号调节（85%–140%）、零闪烁图层切换、技能单入口收纳与未配 API 显式引导；欢迎页限定仅网页端生效，Windows / macOS / Android 客户端与已安装 PWA 直达工作台；统一 `main` 分支三端自动化构建工作流。
 
@@ -293,12 +293,12 @@ Android 包体英文规范化与新加坡镜像 0.1s 极速热更 + HTTP 206 断
 
 <br />
 
-> **版本号规则**（以 V4.3.0 为例，改动时请照此标注）：
+> **版本号规则**（以 V4.2.0 为例，改动时请照此标注）：
 > - **4 · 最大版本号**：只有项目发生翻天覆地的变化时才动（如整体重做、架构推倒重来）；
-> - **3 · 大版本号**：上线了成体系的新功能模块时升这一位；
+> - **2 · 大版本号**：上线了成体系的新功能模块时升这一位；
 > - **0 · 小版本号**：优化、调整、修复（如换字体、改动画、修 Bug）只升这一位。
 >
-> 升前面的号时，后面的号归零（如 V4.1.9 → V4.3.0）。
+> 升前面的号时，后面的号归零（如 V4.1.9 → V4.2.0）。
 
 **Beta V4.1.3 · 2026-12-04**：重构手机端悬浮胶囊 Dock、单行顶栏与创作工具箱；Android 客户端新增应用内自动检查更新与永久签名原地升级。
 
@@ -345,7 +345,7 @@ welcome.css / welcome.js      网页端欢迎页样式与三轨交互预览脚�
 studio.css / studio.js        桌面「书斋」视觉与交互层（灵光模式、左栏与应用内首页）
 mobile.css / mobile.js        手机版悬浮胶囊 Dock、工具箱与适配层
 terminal-redesign.css/js      视觉覆盖层与双色瓷片 SVG 图标系统
-js/tws-design-system.css      Beta V4.3.0 统一设计令牌、排版层级、按钮与弹层规范
+js/tws-design-system.css      Beta V4.2.0 统一设计令牌、排版层级、按钮与弹层规范
 js/tws-home.css / .js         三轨 Bento 创作首页与三套轨道切换动画
 js/tws-motion.css / .js       按钮聚光、原位缩放详情视图与流体高亮滑块
 js/tws-pro-suite.css / .js    P0 专业写作引擎（去 AI 味雷达 / 个人文风指纹 / 12KB 防剧透卡）
@@ -377,9 +377,9 @@ tools/tests/                  纯逻辑单元测试（node --test tools/tests/*.
 
 ## 路线图
 
-- [x] **Beta V4.3.0** 三轨写作空间（专业作家 / 个人小说 / 学生论文）、日系画境与灵光双色动态渐变
-- [x] **Beta V4.3.0** P0 专业套件（去 AI 味雷达、个人文风指纹、12KB 防剧透卡）与学生论文典籍分析 / 认识自己
-- [x] **Beta V4.3.0** 全站视觉系统重构、全局字号调节（85%–140%）、网页端专属欢迎页与四端 CI/CD 统一
+- [x] **Beta V4.2.0** 三轨写作空间（专业作家 / 个人小说 / 学生论文）、日系画境与灵光双色动态渐变
+- [x] **Beta V4.2.0** P0 专业套件（去 AI 味雷达、个人文风指纹、12KB 防剧透卡）与学生论文典籍分析 / 认识自己
+- [x] **Beta V4.2.0** 全站视觉系统重构、全局字号调节（85%–140%）、网页端专属欢迎页与四端 CI/CD 统一
 - [x] 故事大脑、长篇记忆、AI 修订对照、命运塔罗 *Arcana*、入戏 *Persona* 与 *Finis*
 - [x] Web PWA + Windows x64 + macOS Apple Silicon + Android APK 全平台覆盖
 - [ ] 更多 To Account 创作者铭牌与书斋主题

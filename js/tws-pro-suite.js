@@ -1,5 +1,5 @@
 /* ==========================================================================
-   To Writing Studio · Beta V4.3.0 · P0 创作引擎套件（js/tws-pro-suite.js）
+   To Writing Studio · Beta V4.2.0 · P0 创作引擎套件（js/tws-pro-suite.js）
    吸收 InkOS & Oh Story 核心长篇与审校能力，深度适配 To 三轨模式：
    1. 本地零 Token「去 AI 味 & 学术套话体检雷达」（De-slop Radar）
    2. 「个人文风指纹」（Style Profile）与章节漂移对照镜

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   To Writing Studio · Beta V4.3.0 · Phosphor Duotone 高级图标组件库（js/tws-icons.js）
+   To Writing Studio · Beta V4.2.0 · Phosphor Duotone 高级图标组件库（js/tws-icons.js）
    遵循 ai-design-skills（Phosphor/Solar 风格双色线性图标体系，1.65px 统一笔触 + 15% 主题双色底衬）
    自动升级全界面：三大模块图标、左栏/底栏导航、设置页行图标、操作菜单与顶栏工具图标。
    ========================================================================== */
