@@ -374,7 +374,7 @@ html:root[data-shell] .tws-modal-wrap .tws-modal {
 @keyframes twsModalFallbackIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, 12px, 0) scale(0.975);
   }
   to {
     opacity: 1;
@@ -433,20 +433,10 @@ html:root[data-shell] .view.active {
   html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(4) { animation-delay: 165ms; }
   html:root[data-shell] :is(.ep-card, .ds-item, .sp-stat):nth-child(n+5) { animation-delay: 220ms; }
 
-  /* 弹窗（非 FLIP 接管态）与内部条目错峰入场 */
-  html:root[data-shell] .tws-modal-wrap.on .tws-modal:not(.tws-morph-panel) {
-    animation: twsModalFallbackIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* 弹窗兜底入场：仅对未被 FLIP 接管的弹窗生效，彻底杜绝 FLIP 结束后重播导致的闪屏 */
+  html:root[data-shell] .tws-modal-wrap.on:not([data-tws-morph]) .tws-modal:not(.tws-morph-panel) {
+    animation: twsModalFallbackIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl, .api-gate-emblem, .api-gate-title, .api-gate-desc, .api-gate-actions) {
-    animation: twsStaggerRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(2) { animation-delay: 50ms; }
-  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(3) { animation-delay: 100ms; }
-  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(4) { animation-delay: 150ms; }
-  html:root[data-shell] .tws-modal-wrap.on :is(.sk-row, .sc-item, .tws-tpl):nth-child(n+5) { animation-delay: 200ms; }
-  html:root[data-shell] .tws-modal-wrap.on .api-gate-title { animation-delay: 60ms; }
-  html:root[data-shell] .tws-modal-wrap.on .api-gate-desc { animation-delay: 120ms; }
-  html:root[data-shell] .tws-modal-wrap.on .api-gate-actions { animation-delay: 180ms; }
 
   /* B9 交互微动效：悬停轻浮、箭头滑动、侧栏轻滑（duration-300 + 基础减速曲线） */
   html:root[data-shell] :is(.hm-track, .hm-prompt, .hm-tile, .tws-card, .tws-thread, .ep-card, .sp-stat, .sc-item, .tws-tpl):hover {

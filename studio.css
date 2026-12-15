@@ -166,10 +166,10 @@ body{-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";tran
 :root[data-shell="desktop"] .rail::before,:root[data-shell="desktop"] .rail::after{display:none!important;content:none!important}
 .st-opus{display:flex;flex-direction:column;gap:10px}
 .st-sh{font-family:var(--disp)!important;font-style:italic;font-size:0.875rem;color:var(--mut);padding:0 8px;letter-spacing:0}
-.st-book{border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;transition:transform .45s var(--ez),box-shadow .45s var(--ez)}
+.st-book{border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;transition:transform .45s var(--ez),box-shadow .45s var(--ez)}
 .st-book:hover{transform:translateY(-1px)}
-.st-book b{font-family:var(--zh)!important;font-size:1.0625rem;font-weight:600;letter-spacing:.06em;color:var(--fg)}
-.st-book .m{font-family:var(--ui)!important;font-size:0.8125rem;color:var(--mut)}
+.st-book b{font-family:var(--zh)!important;font-size:1.0625rem;font-weight:600;letter-spacing:.06em;color:var(--fg);overflow-wrap:anywhere;line-height:1.45}
+.st-book .m{font-family:var(--ui)!important;font-size:0.8125rem;color:var(--mut);overflow-wrap:anywhere;line-height:1.45}
 .st-bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
 .st-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .8s var(--ez)}
 :root[data-shell] .studio-new{min-height:44px!important;height:auto!important;padding:8px 14px!important;margin:0!important;border:0!important;border-radius:14px!important;background:var(--card)!important;box-shadow:var(--shadow)!important;color:var(--fg)!important;font-size:0.875rem!important;gap:8px!important}
@@ -234,7 +234,7 @@ body{-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";tran
 :root[data-shell] #chat .msg.me{justify-content:flex-end}
 :root[data-shell] #chat .msg.me .bub{background:var(--note)!important;border:0!important;border-radius:20px 20px 6px 20px!important;padding:13px 20px!important;font-size:0.9375rem!important;line-height:1.85!important;max-width:min(460px,86%)}
 :root[data-shell] #chat .msg-act{border-top:0!important;margin-top:8px!important;padding-top:0!important;gap:4px!important;opacity:1!important}
-:root[data-shell] #chat .msg-act button{height:32px!important;padding:0 12px!important;border-radius:16px!important;border:0!important;background:transparent!important;color:var(--mut)!important;font-size:0.8125rem!important;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px}
+:root[data-shell] #chat .msg-act button{min-height:32px!important;height:auto!important;padding:4px 12px!important;border-radius:16px!important;border:0!important;background:transparent!important;color:var(--mut)!important;font-size:0.8125rem!important;line-height:1.35;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px}
 :root[data-shell] #chat .msg-act button svg{width:14px;height:14px;stroke-width:1.5}
 :root[data-shell] #chat .msg-act button:hover{background:var(--soft)!important;color:var(--ink)!important}
 :root[data-shell] #chat .msg.me .msg-act{justify-content:flex-end}
@@ -271,7 +271,7 @@ body{-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";tran
 :root[data-shell="desktop"] .composer{margin:0 auto 22px!important;width:calc(100% - 64px)!important;max-width:760px!important;border:0!important;border-radius:24px!important;background:var(--card)!important;box-shadow:var(--shadow-lg)!important;padding:12px 12px 10px 20px!important;display:flex;flex-direction:column;gap:8px;animation:none}
 :root[data-shell] .composer .chip-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;margin:0!important;padding:0!important}
 :root[data-shell] .composer .chip-row::-webkit-scrollbar{display:none}
-:root[data-shell] .composer .chip-row .chip{flex:none;height:30px;padding:0 12px!important;font-size:0.78125rem!important;display:inline-flex;align-items:center}
+:root[data-shell] .composer .chip-row .chip{flex:none;min-height:30px;height:auto;padding:4px 12px!important;font-size:0.78125rem!important;line-height:1.35;display:inline-flex;align-items:center}
 :root[data-shell] .composer .input-wrap{display:flex!important;align-items:flex-end!important;gap:10px!important;border:0!important;background:transparent!important;padding:0!important}
 :root[data-shell] .composer .field{flex:1;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 :root[data-shell] .composer textarea#input{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 0!important;font-size:1rem!important;line-height:1.75!important;color:var(--fg)!important;min-width:0}
@@ -348,7 +348,7 @@ body{-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";tran
 .st-desc{font-family:var(--ui)!important;font-size:0.8125rem;line-height:1.8;color:var(--fg2);min-height:47px;transition:opacity .4s}
 .st-tfoot{border-top:1px solid var(--line);padding-top:10px;display:flex;align-items:center}
 .st-tfoot .lat{font-size:0.875rem;color:var(--mut2)}
-.st-tfoot button{margin-left:auto;height:30px;padding:0 10px!important;border-radius:15px!important;border:0!important;font-size:0.78125rem;color:var(--mut)!important}
+.st-tfoot button{margin-left:auto;min-height:30px;height:auto;padding:4px 10px!important;border-radius:15px!important;border:0!important;font-size:0.78125rem;line-height:1.35;color:var(--mut)!important}
 .st-tfoot button:hover{background:var(--soft)!important;color:var(--ink)!important}
 
 /* ---------- 11. 右侧页边栏 ---------- */
@@ -376,21 +376,43 @@ body{-webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";tran
 .st-session-times small{font-size:0.6875rem;color:var(--mut)}
 .st-session-times b{margin-top:4px;font-size:1rem;font-variant-numeric:tabular-nums}
 
-:root.ink-enabled[data-shell="desktop"] .viewport{grid-template-columns:var(--rail-w) minmax(0,1fr) 0!important;position:relative}
-:root.ink-enabled #stMargin{
-  grid-column:1/-1;position:absolute;inset:24px 18px 24px auto;
-  width:300px;max-width:calc(100% - 36px);
-  display:flex!important;padding:18px 18px 24px;background:var(--bg);border-radius:24px;
-  box-shadow:var(--shadow-lg);z-index:20;animation:none!important;transition:none;
+:root.ink-enabled[data-shell="desktop"] .viewport{
+  grid-template-columns:var(--rail-w) minmax(0,1fr) 0!important;
+  position:relative;
+  padding-right:0;
+  transition:padding-right .26s cubic-bezier(.32,.72,0,1);
 }
-:root.ink-enabled.ink-panel-collapsed #stMargin{visibility:hidden;pointer-events:none}
+:root.ink-enabled #stMargin{
+  grid-column:1/-1;position:absolute;inset:14px 14px 14px auto;
+  width:min(300px,calc(100% - 28px));max-width:calc(100% - 28px);
+  display:flex!important;padding:18px 18px 24px;
+  background:color-mix(in srgb,var(--paper) 94%,var(--bg));
+  border:1px solid var(--ds-border-subtle,var(--line));
+  border-radius:24px;box-shadow:var(--shadow-lg);z-index:20;
+  opacity:1;transform:translate3d(0,0,0);visibility:visible;pointer-events:auto;
+  animation:none!important;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .26s cubic-bezier(.22,1,.36,1),visibility 0s;
+}
+:root.ink-enabled.ink-panel-collapsed #stMargin{
+  opacity:0;transform:translate3d(24px,0,0);visibility:hidden;pointer-events:none;
+  transition:transform .26s cubic-bezier(.32,.72,0,1),opacity .2s cubic-bezier(.32,.72,0,1),visibility 0s linear .26s;
+}
 @media (min-width:980px){
-  :root.ink-enabled.ink-context-active:not(.ink-panel-collapsed)[data-shell="desktop"] .viewport{
-    grid-template-columns:var(--rail-w) minmax(0,1fr) min(300px,27vw)!important;
+  :root.ink-enabled[data-shell="desktop"] #stMargin{
+    width:min(300px,27vw);
+    box-shadow:var(--shadow);
   }
-  :root.ink-enabled.ink-context-active:not(.ink-panel-collapsed)[data-shell="desktop"] #stMargin{
-    grid-column:3;position:relative;inset:auto;width:auto;max-width:none;
-    margin:14px 14px 14px 10px;padding:14px 8px 14px 2px;border-radius:0;box-shadow:none;
+  :root.ink-enabled.ink-context-active:not(.ink-panel-collapsed)[data-shell="desktop"] .viewport{
+    padding-right:calc(min(300px,27vw) + 26px);
+    transition:padding-right .34s cubic-bezier(.22,1,.36,1);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  :root.ink-enabled[data-shell="desktop"] .viewport,
+  :root.ink-enabled #stMargin,
+  :root.ink-enabled.ink-panel-collapsed #stMargin{
+    transition:none!important;
+    transform:none!important;
   }
 }
 :root.ink-enabled #stMargin .desk-tabs{padding-right:24px}
@@ -591,18 +613,18 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 .st-scan-l .tx span{font-size:0.78125rem;color:var(--fg2);line-height:1.7}
 .st-scan-f{display:flex;gap:8px;padding-top:2px}
 :root[data-shell] .st-scan-f .st-scan-ok{background:var(--ac)!important;color:var(--onac)!important;border-color:transparent!important}
-:root[data-shell] .st-scan-f .mini-btn{height:30px;padding:0 14px!important;font-size:0.78125rem!important}
+:root[data-shell] .st-scan-f .mini-btn{min-height:30px;height:auto;padding:4px 14px!important;font-size:0.78125rem!important;line-height:1.35}
 
 /* ---------- 17. 今日一句（还没有作品时） ---------- */
-.st-quote{display:none;border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 18px 14px;flex-direction:column;gap:8px}
+.st-quote{display:none;border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 18px 14px;flex-direction:column;gap:8px;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
 .st-opus.noopus .st-quote{display:flex;animation:inU .9s var(--ez) both}
 .st-opus.noopus .st-book{display:none!important}
-.st-quote p{margin:0}
+.st-quote p{margin:0;overflow-wrap:anywhere}
 .st-quote .q{font-family:var(--zh)!important;font-size:1rem;line-height:1.85;letter-spacing:.08em;color:var(--fg)}
 .st-quote .q.la{font-family:var(--disp)!important;font-style:italic;font-size:1.3125rem;line-height:1.35;letter-spacing:0}
 .st-quote .tr{font-family:var(--zh)!important;font-size:0.8125rem;color:var(--fg2);letter-spacing:.06em}
 .st-quote .src{font-family:var(--zh)!important;font-size:0.75rem;color:var(--mut);text-align:right}
-:root[data-shell] .st-qnew{align-self:flex-start;margin-top:4px;border:0!important;border-radius:14px!important;background:var(--soft)!important;color:var(--ink)!important;font-size:0.78125rem;height:30px;padding:0 12px!important}
+:root[data-shell] .st-qnew{align-self:stretch;max-width:100%;box-sizing:border-box;margin-top:4px;border:0!important;border-radius:14px!important;background:var(--soft)!important;color:var(--ink)!important;font-size:0.78125rem;line-height:1.45;min-height:32px;height:auto!important;padding:6px 12px!important;white-space:normal;overflow-wrap:anywhere;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 :root[data-shell] .st-qnew:hover{filter:brightness(1.04)}
 /* 左栏顶部「正在写 · 今日一句」切换 */
 .st-osw{display:flex;align-items:center;gap:2px;padding:0 2px!important}
@@ -620,13 +642,13 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 .br-h .lat{font-family:var(--disp,serif);font-style:italic;opacity:.75}
 .br-h.undone{color:var(--mut,#7a7495)}
 .br-tags{display:flex;flex-wrap:wrap;gap:6px}
-.br-tags span{height:24px;padding:0 10px;border-radius:12px;background:var(--soft,#eceafc);color:var(--fg2,#4a4563);font-family:var(--ui);font-size:0.75rem;display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-tags span{min-height:24px;height:auto;padding:3px 10px;border-radius:12px;background:var(--soft,#eceafc);color:var(--fg2,#4a4563);font-family:var(--ui);font-size:0.75rem;line-height:1.35;display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .br-ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;border:1px dashed var(--line2,#d6d2e7);font-family:var(--ui);font-size:0.8125rem;color:var(--fg,#1f1b33)}
 .br-ask>span{flex:1;min-width:150px}
 .br-list{display:flex;flex-direction:column;gap:6px;font-family:var(--ui);font-size:0.8125rem;color:var(--fg2,#4a4563)}
 .br-list label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .br-f{display:flex;gap:6px}
-.br-btn{height:28px;padding:0 12px;border-radius:14px;font-family:var(--ui);font-size:0.78125rem;color:var(--mut,#7a7495);border:1px solid var(--line2,#d6d2e7);background:transparent;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.br-btn{min-height:28px;height:auto;padding:4px 12px;border-radius:14px;font-family:var(--ui);font-size:0.78125rem;line-height:1.35;color:var(--mut,#7a7495);border:1px solid var(--line2,#d6d2e7);background:transparent;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .br-btn:hover{border-color:var(--ac,#6f63e6);color:var(--ink,#4c42c4)}
 .br-btn.on{background:var(--ac,#6f63e6);border-color:transparent;color:var(--onac,#fff)}
 .br-btn.on:hover{filter:brightness(1.06);color:var(--onac,#fff)}
@@ -681,7 +703,7 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 .fl-ad{margin-top:14px;border-radius:16px;background:var(--soft);padding:9px 10px 9px 16px;display:flex;align-items:center;gap:12px;font-size:0.8125rem;line-height:1.6;color:var(--ink);animation:inU .7s var(--ez) both}
 .fl-ad span{flex:1;min-width:0}
 .fl-ad.off{background:transparent;border:1px dashed var(--line2);color:var(--mut);padding:9px 16px}
-.fl-ad-undo{flex:none;height:28px;padding:0 14px!important;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)!important;background:transparent!important;color:var(--ink)!important;font-size:0.78125rem;cursor:pointer}
+.fl-ad-undo{flex:none;min-height:28px;height:auto;padding:4px 14px!important;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)!important;background:transparent!important;color:var(--ink)!important;font-size:0.78125rem;line-height:1.35;cursor:pointer}
 .fl-ad-undo:hover{background:var(--card)!important}
 .fl-mem .tws-modal{max-width:640px}
 .fl-mem-tip{margin:14px 2px 10px;font-size:0.8125rem;line-height:1.8;color:var(--fg2)}
@@ -755,7 +777,7 @@ body:not(.is-loading) .stage,body:not(.is-loading) .st-margin,body:not(.is-loadi
 :root.rail-mini[data-shell="desktop"] .studio-new{justify-content:flex-start!important;padding:0 0 0 12px!important;gap:12px!important}
 :root.rail-mini:not(.rail-open)[data-shell="desktop"] .studio-new{background:transparent!important;box-shadow:none!important}
 /* 作品卡 / 今日一句：收起时收拢，展开时滑出来 */
-:root.rail-mini[data-shell="desktop"] .st-opus{max-height:420px;overflow:hidden;transition:max-height .34s cubic-bezier(.22,1,.36,1),opacity .25s ease .06s,margin .34s}
+:root.rail-mini[data-shell="desktop"] .st-opus{max-height:560px;overflow:hidden;transition:max-height .34s cubic-bezier(.22,1,.36,1),opacity .25s ease .06s,margin .34s}
 :root.rail-mini:not(.rail-open.rail-roomy)[data-shell="desktop"] .st-opus{max-height:0;opacity:0;margin-top:-22px;transition-delay:0s;pointer-events:none}
 /* 展开时图标不能动（否则鼠标底下的按钮会换成别的，容易点错）：
    作品卡挪到导航下面的空白里；空白不够高（studio.js 量过，没有 rail-roomy）就不显示 */

@@ -519,6 +519,9 @@
     var existing = morphState.get(overlay);
     if (existing && existing.openRunning) return;
 
+    /* 在首个布局帧之前即声明由 FLIP 接管，防止 .tws-modal-wrap.on 触发 CSS 兜底入场导致二次闪烁 */
+    overlay.setAttribute('data-tws-morph', 'active');
+
     /* 临时禁用旧 CSS 过渡/位移，精确读取详情视图最终落位，读完立刻移除避免阻断 WAAPI */
     panel.classList.add('tws-morph-panel', 'tws-morph-measure');
     var destRect = panel.getBoundingClientRect();
@@ -561,6 +564,7 @@
 
     var done = function () {
       meta.openRunning = false;
+      overlay.setAttribute('data-tws-morph', 'done');
       panel.classList.remove('tws-morph-panel');
       var r = panel.getBoundingClientRect();
       if (r.width >= 16 && r.height >= 16) {
@@ -571,7 +575,7 @@
 
     if (prefersReduced() || typeof panel.animate !== 'function') {
       if (typeof panel.animate === 'function') {
-        var rAnim = panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+        var rAnim = panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out', fill: 'backwards' });
         rAnim.onfinish = rAnim.oncancel = done;
       } else {
         done();
@@ -580,7 +584,7 @@
     }
 
     var delta = computeFlipDelta(origin.rect, destRect);
-    var startOpacity = spec.kind === 'transient' ? 0.96 : 0.78;
+    var startOpacity = spec.kind === 'transient' ? 0.96 : 0.84;
     var anim = panel.animate([
       {
         transform: 'translate3d(' + delta.tx.toFixed(1) + 'px,' + delta.ty.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')',
@@ -591,8 +595,9 @@
         opacity: 1
       }
     ], {
-      duration: 340,
-      easing: EASE_OUT
+      duration: 320,
+      easing: EASE_OUT,
+      fill: 'backwards'
     });
 
     anim.onfinish = anim.oncancel = done;
@@ -664,6 +669,9 @@
     }
 
     var finishDock = function () {
+      if (meta.spec.kind === 'persistent') {
+        overlay.removeAttribute('data-tws-morph');
+      }
       dockOrigin(originEl, true);
     };
 
@@ -718,7 +726,7 @@
   function handlePotentialOpen(node) {
     var spec = getOverlaySpec(node);
     if (!spec || !spec.panel) return;
-    if (morphState.has(spec.overlay)) return;
+    if (morphState.has(spec.overlay) || spec.overlay.hasAttribute('data-tws-morph')) return;
     var origin = consumeTrigger();
     if (!origin) return;
     runOpenMorph(spec, origin);

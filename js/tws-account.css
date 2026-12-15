@@ -218,9 +218,9 @@
 
 /* ---------------- 左栏：个人资料行（在昼夜切换那行上面） ---------------- */
 /* 头像中心对齐导航图标（左栏内边距 18 + 按钮内边距 12 + 图标半宽 9 = 39px） */
-:root[data-shell] .rail #stAcct{display:flex!important;align-items:center;justify-content:flex-start!important;align-self:flex-start;gap:0;width:max-content!important;min-width:42px!important;max-width:222px!important;height:42px!important;min-height:0!important;
-  padding:0 7px!important;margin:2px 0!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
-  color:var(--fg2)!important;text-align:left;cursor:pointer;flex:none!important;transform:none!important;position:relative;isolation:isolate}
+:root[data-shell] .rail #stAcct{display:flex!important;align-items:center;justify-content:flex-start!important;align-self:flex-start;gap:0;width:max-content!important;min-width:42px!important;max-width:100%!important;min-height:42px!important;height:auto!important;
+  padding:4px 7px!important;margin:2px 0!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
+  color:var(--fg2)!important;text-align:left;cursor:pointer;flex:none!important;transform:none!important;position:relative;isolation:isolate;box-sizing:border-box}
 /* 高亮只落在头像的方形底座上，不再把整行涂成长条。 */
 :root[data-shell] .rail #stAcct::before{content:"";position:absolute;left:0;top:0;width:42px;height:42px;border-radius:12px;background:transparent;z-index:-1;transition:background-color .2s ease}
 :root[data-shell] .rail #stAcct:hover::before{background:var(--soft)}
