@@ -32,7 +32,7 @@
       '<div class="en-sheet en-sheet-right" aria-hidden="true"></div>' +
       '<div class="en-composition"><div class="en-register" aria-hidden="true"><div class="en-art">' +
         '<i class="en-ink en-ink-cyan"></i><i class="en-ink en-ink-violet"></i>' +
-        '<img src="logo/feature-persona.png" width="128" height="128" alt="">' +
+        '<img src="logo/feature-persona.png" width="128" height="128" alt="" aria-hidden="true">' +
       '</div><i class="en-scan"></i></div>' +
       '<div class="en-caption"><strong>入戏</strong><span>借一个身份，走进故事。</span></div></div>' +
       '<button class="en-skip" type="button">跳过动画 <span aria-hidden="true">Esc</span></button>';
@@ -151,7 +151,7 @@
     var imprint = document.createElement('div');
     imprint.className = 'tr-imprint';
     imprint.setAttribute('aria-hidden', 'true');
-    imprint.innerHTML = '<i></i><img src="logo/feature-arcana.png" width="128" height="128" alt="">';
+    imprint.innerHTML = '<i></i><img src="logo/feature-arcana.png" width="128" height="128" alt="" aria-hidden="true">';
     var skip = document.createElement('button');
     skip.type = 'button';
     skip.className = 'tr-enter-skip';

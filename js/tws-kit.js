@@ -422,7 +422,11 @@
     ta.addEventListener('input', function () { hideSel(); if (focus.on) queueCenter(); });
     ta.addEventListener('click', function () { if (focus.on) queueCenter(); });
     ta.addEventListener('blur', function () { setTimeout(hideSel, 150); });
-    ta.addEventListener('scroll', hideSel);
+    var taScrollRaf = 0;
+    ta.addEventListener('scroll', function () {
+      if (taScrollRaf) return;
+      taScrollRaf = requestAnimationFrame(function () { taScrollRaf = 0; hideSel(); });
+    }, { passive: true });
   }
 
   /* ============================================================

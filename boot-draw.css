@@ -36,7 +36,7 @@
 
 /* 标题 */
 .bd-head{position:absolute;left:max(7vw,24px);top:31%;right:24px;pointer-events:none;}
-.bd-title{margin:0;font-family:var(--disp);font-weight:800;color:var(--tx-1);
+.bd-title{margin:0;font-family:var(--disp);font-weight:700;color:var(--tx-1);
   font-size:clamp(40px,6.2vw,112px);line-height:1.1;letter-spacing:.01em;white-space:nowrap;}
 .bd-title span{display:inline-block;opacity:0;transform:translateY(.08em);filter:blur(4px);
   transition-property:opacity,transform,filter;transition-duration:.16s,.34s,.26s;

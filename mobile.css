@@ -1120,7 +1120,26 @@ html:root[data-device="phone"][data-shell] .m-save-alert button{
   background:#e06348!important;color:#fff!important;border:0!important;font-size:0.75rem!important;flex-shrink:0;
 }
 
-/* ---------- 12. 减弱动效兼容 ---------- */
+/* ---------- 12. Apple HIG 44x44pt 触控热区达标与减弱动效兼容 ---------- */
+html:root[data-device="phone"][data-shell] :is(#mNewChat, #mToolsBtn, #btnDrawerClose, #mTrayBtn, .sheet-head .icon-btn, .dr-head .icon-btn, .tws-x) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+html:root[data-device="phone"][data-shell] :is(#twsSkillDockBtn, #stTpill, .hm-cta, .hm-engine-badge, #sendBtn, .m-save-alert button) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+html:root[data-device="phone"][data-shell] .st-crumb {
+  min-height: 44px !important;
+  display: inline-flex;
+  align-items: center;
+}
+html:root[data-device="phone"][data-shell] .m-sec-title .lat {
+  font-style: normal !important;
+}
+
 @media (prefers-reduced-motion:reduce){
   html:root[data-device="phone"][data-shell] .m-sheet,
   html:root[data-device="phone"][data-shell] .m-tabbar,

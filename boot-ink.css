@@ -8,7 +8,7 @@
 #loader .bi-title{font-family:var(--zh,'Noto Serif SC',serif);font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:.24em;line-height:1.45;color:var(--fg,#1f1b33);text-align:left;padding-left:.24em}
 #loader .bi-title span{display:inline-block;position:relative;opacity:0;color:transparent}
 #loader .bi-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac,#6f63e6),transparent)}
-#loader .bi-sub{font-family:var(--disp,'Cormorant Garamond',serif);font-style:italic;font-size:21px;color:var(--mut,#7a7495);letter-spacing:.06em;opacity:0;transform:translateY(8px)}
+#loader .bi-sub{font-family:var(--ui);font-style:normal;font-size:1.25rem;color:var(--mut,#7a7495);letter-spacing:.06em;opacity:0;transform:translateY(8px)}
 #loader .bi-skip{position:absolute;right:28px;bottom:24px;border:0;background:none;font-family:var(--zh,serif);font-size:12.5px;color:var(--mut2,#a7a2bb);cursor:pointer}
 
 #loader.bi-play .bi-logo{animation:biSeal .9s cubic-bezier(.22,1,.36,1) calc(150ms * var(--bi-k,1)) forwards}

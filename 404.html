@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>页面未找到 · To 写作工作台</title>
+<link rel="icon" type="image/png" sizes="32x32" href="logo/to-app-32.png?v=4.2.0fb">
+<link rel="apple-touch-icon" sizes="180x180" href="logo/to-app-180.png?v=4.2.0fb">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #e2e0d8;
+    --fg: #181818;
+    --fg2: #525252;
+    --ac: #246ec2;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #181818;
+      --card: #1f1f1f;
+      --border: #313131;
+      --fg: #f5f5f5;
+      --fg2: #c2c2c2;
+      --ac: #6fb3f7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-block-size: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: 100%;
+    max-width: 520px;
+    padding: 32px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px -28px rgba(0, 0, 0, 0.28);
+    text-align: center;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fg2);
+    margin-bottom: 24px;
+  }
+  .code {
+    margin: 0;
+    font-size: 3.75rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    margin: 16px 0 8px;
+    font-size: 1.5rem;
+    line-height: 1.33;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0 auto 24px;
+    max-width: 36ch;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fg2);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: transparent;
+    transition: transform 0.24s var(--ease), background-color 0.24s var(--ease);
+  }
+  a.btn.primary {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: transparent;
+  }
+  a.btn:hover { transform: translateY(-1px); }
+  a.btn:active { transform: scale(0.98); }
+  a.btn:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    a.btn { transition: none; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="logo/to-feather.png" alt="" aria-hidden="true" width="24" height="24">
+      <span>To Writing Studio</span>
+    </div>
+    <p class="code" aria-hidden="true">404</p>
+    <h1>未找到这个页面</h1>
+    <p>地址可能已移动或输入有误。你可以直接回到首页或打开桌面/手机版写作工作台继续创作。</p>
+    <nav class="actions" aria-label="返回入口">
+      <a class="btn primary" href="./desktop.html">打开电脑版工作台</a>
+      <a class="btn" href="./mobile.html">手机版工作台</a>
+      <a class="btn" href="./index.html">返回首页</a>
+    </nav>
+  </main>
+</body>
+</html>

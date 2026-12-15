@@ -497,11 +497,11 @@
       '<div class="m-pop-title m-pop-title-sub">创作工具 <span class="lat">Instrumenta</span></div>' +
       '<div class="m-tools-grid">' +
         '<button type="button" class="m-tool-tile" data-proxy="fnDiceBtn">' +
-          '<img class="m-tile-img" src="logo/feature-arcana.png" alt="" width="24" height="24">' +
+          '<img class="m-tile-img" src="logo/feature-arcana.png" alt="" aria-hidden="true" width="24" height="24">' +
           '<span><b>命运塔罗</b><small>随机灵感抽签</small></span>' +
         '</button>' +
         '<button type="button" class="m-tool-tile" data-proxy="fnRuBtn">' +
-          '<img class="m-tile-img" src="logo/feature-persona.png" alt="" width="24" height="24">' +
+          '<img class="m-tile-img" src="logo/feature-persona.png" alt="" aria-hidden="true" width="24" height="24">' +
           '<span><b>角色入戏</b><small>与人物直接对话</small></span>' +
         '</button>' +
         '<button type="button" class="m-tool-tile" data-proxy="twsChapterChip">' +

@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-shell="desktop" data-studio-version="Beta V4.2.0">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <script>(function(){try{var s=parseInt(localStorage.getItem('tws_ui_font_scale')||'',10);if(s>=85&&s<=140&&s!==100){document.documentElement.style.fontSize=s+'%';document.documentElement.dataset.fontScale=String(s);}var tr=localStorage.getItem('tws_home_track_v1');document.documentElement.setAttribute('data-tws-track',(tr==='pro'||tr==='novel'||tr==='thesis')?tr:'pro');}catch(e){}})();</script>
 <meta name="theme-color" content="#efeef6">
@@ -552,7 +552,7 @@ unicode-range:U+4e4d,U+4e5e,U+4ea8,U+4ed5,U+4f51,U+4f7c,U+4f83,U+4fae,U+4fd1,U+4
   --label:"Space Grotesk","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --mono:"SFMono-Regular","Space Grotesk","Cascadia Code","SF Mono",Consolas,"PingFang SC","Microsoft YaHei",monospace;
   --num:"Space Grotesk","HarmonyOS Sans SC","PingFang SC",system-ui,sans-serif;
-  --cond:"Arial Narrow","Roboto Condensed","DIN Condensed","Space Grotesk",sans-serif;
+  --cond:-apple-system,BlinkMacSystemFont,"SF Pro Display","HarmonyOS Sans SC","PingFang SC","Space Grotesk",sans-serif;
 
   --chamfer:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
   --chamfer-sm:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);
@@ -692,7 +692,7 @@ input,textarea,[contenteditable],.bub,.bub *,.think-b,.think-b *{-webkit-user-se
 }
 .brand{display:flex;align-items:center;gap:11px;padding-right:18px;border-right:1px solid var(--bd);}
 .brand .mark{width:5px;height:22px;background:var(--ac);}
-.brand .name{font-family:var(--mono);font-weight:900;font-size:0.9375rem;letter-spacing:.24em;}
+.brand .name{font-family:var(--mono);font-weight:700;font-size:0.9375rem;letter-spacing:.24em;}
 .brand .cn{
   font-size:0.6875rem;letter-spacing:.34em;color:var(--tx-2);
   padding-left:4px;border-left:1px solid var(--bd);margin-left:2px;
@@ -799,14 +799,14 @@ input,textarea,[contenteditable],.bub,.bub *,.think-b,.think-b *{-webkit-user-se
   width:72px;height:2px;background:var(--ac);
 }
 .sec-no{
-  font-family:var(--disp);font-size:3.375rem;line-height:.8;font-weight:900;
+  font-family:var(--disp);font-size:3.375rem;line-height:.8;font-weight:700;
   color:transparent;-webkit-text-stroke:1px var(--bd-s);
   letter-spacing:-.03em;
 }
 .sec-meta{display:flex;flex-direction:column;gap:3px;padding-bottom:4px;min-width:0;}
 .sec-en{font-family:var(--mono);font-size:0.65625rem;letter-spacing:.26em;color:var(--tx-3);text-transform:uppercase;}
 .sec-cn{
-  font-family:var(--disp);font-size:1.3125rem;font-weight:900;letter-spacing:.04em;
+  font-family:var(--disp);font-size:1.3125rem;font-weight:700;letter-spacing:.04em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .sec-right{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:6px;flex-shrink:0;}
@@ -920,7 +920,7 @@ input,textarea,[contenteditable],.bub,.bub *,.think-b,.think-b *{-webkit-user-se
 .msg .mini{
   width:30px;height:30px;flex-shrink:0;margin-top:1px;
   display:grid;place-items:center;
-  font-family:var(--disp);font-size:0.75rem;font-weight:900;
+  font-family:var(--disp);font-size:0.75rem;font-weight:700;
   color:var(--bg-1);clip-path:var(--chamfer-2);
 }
 .msg.me .mini{background:var(--ac);}
@@ -944,7 +944,7 @@ input,textarea,[contenteditable],.bub,.bub *,.think-b,.think-b *{-webkit-user-se
 }
 .bub p{margin:0 0 9px;}
 .bub p:last-child{margin-bottom:0;}
-.bub strong{font-weight:900;color:var(--tx-1);}
+.bub strong{font-weight:700;color:var(--tx-1);}
 .bub em{font-style:normal;color:var(--ac);}
 .bub code{
   font-family:var(--mono);font-size:.88em;
@@ -1078,7 +1078,7 @@ textarea.fld{resize:vertical;min-height:88px;font-size:0.875rem;line-height:1.6;
 .row .ico{
   width:32px;height:32px;flex-shrink:0;
   display:grid;place-items:center;
-  font-family:var(--disp);font-size:0.75rem;font-weight:900;
+  font-family:var(--disp);font-size:0.75rem;font-weight:700;
   color:var(--bg-1);clip-path:var(--chamfer-sm);
 }
 .row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
@@ -1156,7 +1156,7 @@ textarea.fld{resize:vertical;min-height:88px;font-size:0.875rem;line-height:1.6;
   padding:15px 20px;border-bottom:1px solid var(--bd);flex-shrink:0;
 }
 .sheet-head .sq{width:4px;height:15px;background:var(--ac);}
-.sheet-head h3{font-family:var(--disp);font-size:1rem;font-weight:900;letter-spacing:.04em;}
+.sheet-head h3{font-family:var(--disp);font-size:1rem;font-weight:700;letter-spacing:.04em;}
 .sheet-head .en{font-family:var(--mono);font-size:0.625rem;letter-spacing:.24em;color:var(--tx-3);text-transform:uppercase;}
 .sheet-head .icon-btn{margin-left:auto;}
 .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 30px;-webkit-overflow-scrolling:touch;}
@@ -1192,7 +1192,7 @@ textarea.fld{resize:vertical;min-height:88px;font-size:0.875rem;line-height:1.6;
   padding:14px 16px;border-bottom:1px solid var(--bd);flex-shrink:0;
 }
 .dr-head .sq{width:4px;height:14px;background:var(--ac);}
-.dr-head h3{font-family:var(--disp);font-size:0.9375rem;font-weight:900;letter-spacing:.04em;}
+.dr-head h3{font-family:var(--disp);font-size:0.9375rem;font-weight:700;letter-spacing:.04em;}
 .dr-head .en{font-family:var(--mono);font-size:0.59375rem;letter-spacing:.22em;color:var(--tx-3);text-transform:uppercase;}
 .dr-head .cnt{
   margin-left:auto;
@@ -1785,25 +1785,26 @@ html.kb-open .chat{padding-bottom:2px;}
 </style>
 <link rel="stylesheet" href="terminal-redesign.css?v=4.2.0fa">
 <link rel="stylesheet" href="js/tws-settings-icons.css">
-<link rel="stylesheet" href="boot-ink.css?v=3.4.2&amp;art=studio">
+<link rel="stylesheet" href="boot-ink.css?v=4.2.0fb&amp;art=studio">
 <link rel="stylesheet" href="js/tws.css?v=4.0.0">
-<link rel="stylesheet" href="studio.css?v=4.2.0fa&amp;ui=welcome&amp;art=studio&amp;rev=collapse-fix">
+<link rel="stylesheet" href="studio.css?v=4.2.0fb&amp;ui=welcome&amp;art=studio">
 <link rel="stylesheet" href="js/tws-define.css?v=3.0.0&amp;rev=characters-documents">
-<link rel="stylesheet" href="js/tws-fun.css?v=3.7.4&amp;art=feature-entrance&amp;rev=characters-documents">
-<link rel="stylesheet" href="js/tws-kit.css?v=3.8.12&amp;rev=characters-documents">
-<link rel="stylesheet" href="js/tws-account.css?v=4.2.0fa&amp;art=studio">
+<link rel="stylesheet" href="js/tws-fun.css?v=4.2.0fb&amp;art=feature-entrance">
+<link rel="stylesheet" href="js/tws-kit.css?v=4.2.0fb">
+<link rel="stylesheet" href="js/tws-account.css?v=4.2.0fb&amp;art=studio">
 <link rel="stylesheet" href="js/tws-revision.css?v=3.8.8">
 <link rel="stylesheet" href="js/tws-desk.css?v=4.2.0fa">
 <link rel="stylesheet" href="js/tws-ask.css?v=3.8.8">
 <link rel="stylesheet" href="js/tws-entrance.css?v=3.8.8&amp;art=feature-entrance">
-<link rel="stylesheet" href="js/tws-motion.css?v=4.2.0fa&amp;rev=collapse-fix">
-<link rel="stylesheet" href="js/tws-ui-kit.css?v=4.2.0fa">
-<link rel="stylesheet" href="js/tws-scholar.css?v=4.2.0-r2">
+<link rel="stylesheet" href="js/tws-motion.css?v=4.2.0fb">
+<link rel="stylesheet" href="js/tws-ui-kit.css?v=4.2.0fb">
+<link rel="stylesheet" href="js/tws-scholar.css?v=4.2.0fb">
 <link rel="stylesheet" href="js/tws-pro-suite.css?v=4.2.0-r2">
 <link rel="stylesheet" href="js/tws-home.css?v=4.2.0-r3">
-<link rel="stylesheet" href="js/tws-design-system.css?v=4.2.0-r2">
+<link rel="stylesheet" href="js/tws-design-system.css?v=4.2.0fb">
 </head>
 <body class="is-loading">
+<a class="tws-skip-link" href="#stage">跳至主工作区</a>
 
 <!-- ============ 全局底纹 ============ -->
 <div class="bg-layer bg-grid"></div>
@@ -1864,16 +1865,16 @@ html.kb-open .chat{padding-bottom:2px;}
     <span class="frame bl"></span><span class="frame br"></span>
 
     <!-- 左轨道 -->
-    <aside class="rail" aria-label="工作台导航">
+    <nav class="rail" aria-label="工作台主导航">
       <button class="rail-btn active" data-go="v-chat" aria-current="page" title="对话">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>
       </button>
       <button class="rail-btn" data-go="v-cfg" title="配置">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
       </button>
       <span class="rail-spacer"></span>
       <span class="rail-vert">SYS / NAV</span>
-    </aside>
+    </nav>
 
     <!-- 中央舞台（视差层） -->
     <main class="stage parallax" id="stage">
@@ -2135,7 +2136,7 @@ html.kb-open .chat{padding-bottom:2px;}
 <div class="sheet" id="shMore">
   <div class="sheet-head">
     <span class="sq"></span><h3>操作</h3><span class="en">Actions</span>
-    <button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="sheet-body">
     <button class="row tap" style="width:100%" id="actRegen">
@@ -2157,7 +2158,7 @@ html.kb-open .chat{padding-bottom:2px;}
 <div class="sheet" id="shPersona">
   <div class="sheet-head">
     <span class="sq"></span><h3>基底人设</h3><span class="en">Persona</span>
-    <button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="sheet-body">
     <textarea class="fld" id="personaText" rows="10"></textarea>
@@ -2169,7 +2170,7 @@ html.kb-open .chat{padding-bottom:2px;}
 <div class="sheet" id="shSkill">
   <div class="sheet-head">
     <span class="sq"></span><h3>技能</h3><span class="en">Skill</span>
-    <button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="sheet-body">
     <div class="cfg-label"><span class="sq"></span>名称</div>
@@ -3109,16 +3110,26 @@ function selectConv(id){
   toast('已载入 · '+c.title);
 }
 
+function appConfirm(text, onYes, opts){
+  opts=opts||{};
+  if(window.TWS&&window.TWS.ui&&typeof window.TWS.ui.confirmBox==='function'){
+    window.TWS.ui.confirmBox(text, onYes, opts);
+    return;
+  }
+  if(onYes) onYes();
+}
+
 function delConv(id){
   var c=S.convs.filter(function(x){return x.id===id;})[0];
   if(!c) return;
-  if(!window.confirm('删除这条聊天记录？\n\n「'+c.title+'」')) return;
-  S.convs=S.convs.filter(function(x){return x.id!==id;});
-  if(S.activeId===id){
-    S.activeId=S.convs.length?S.convs[0].id:null;
-  }
-  save(); renderDrawer(); renderChat(); renderChatHead();
-  toast('已删除');
+  appConfirm('删除这条聊天记录？\n「'+c.title+'」', function(){
+    S.convs=S.convs.filter(function(x){return x.id!==id;});
+    if(S.activeId===id){
+      S.activeId=S.convs.length?S.convs[0].id:null;
+    }
+    save(); renderDrawer(); renderChat(); renderChatHead();
+    toast('已删除');
+  }, { title: '删除聊天记录', okText: '删除', danger: true });
 }
 
 on('btnNewChat','click',function(){
@@ -3230,13 +3241,14 @@ function openAgentSheet(id){
     var t=S.agents.filter(function(x){return x.id===editingAgentId;})[0];
     if(!t) return;
     if(S.agents.length<2){ toast('至少保留一个智能体'); return; }
-    if(!window.confirm('删除智能体「'+t.name+'」？')) return;
-    var old=S.agents.map(function(a){ return Object.assign({},a); });
-    S.agents=S.agents.filter(function(x){return x.id!==editingAgentId;});
-    if(t.active&&S.agents[0]) S.agents[0].active=true;
-    if(!savePreference({agents:old})) return;
-    editingAgentId=null; renderAgents(); renderChat(); w.remove();
-    toast('已删除 · '+t.name);
+    appConfirm('删除智能体「'+t.name+'」？', function(){
+      var old=S.agents.map(function(a){ return Object.assign({},a); });
+      S.agents=S.agents.filter(function(x){return x.id!==editingAgentId;});
+      if(t.active&&S.agents[0]) S.agents[0].active=true;
+      if(!savePreference({agents:old})) return;
+      editingAgentId=null; renderAgents(); renderChat(); w.remove();
+      toast('已删除 · '+t.name);
+    }, { title: '删除智能体', okText: '删除', danger: true });
   });
 }
 
@@ -3310,13 +3322,14 @@ on('btnDelSkill','click',function(){
   if(!editingSkillId) return;
   var s=S.skills.filter(function(x){return x.id===editingSkillId;})[0];
   if(!s) return;
-  if(!window.confirm('删除技能「'+s.name+'」？此操作不可撤销。')) return;
-  var old=S.skills;
-  S.skills=S.skills.filter(function(x){return x.id!==editingSkillId;});
-  if(!savePreference({skills:old})) return;
-  editingSkillId=null;
-  renderSkills(); renderSkillChips(); closeSheets();
-  toast('已删除 · '+s.name);
+  appConfirm('删除技能「'+s.name+'」？此操作不可撤销。', function(){
+    var old=S.skills;
+    S.skills=S.skills.filter(function(x){return x.id!==editingSkillId;});
+    if(!savePreference({skills:old})) return;
+    editingSkillId=null;
+    renderSkills(); renderSkillChips(); closeSheets();
+    toast('已删除 · '+s.name);
+  }, { title: '删除技能', okText: '删除', danger: true });
 });
 
 function renderSkillChips(){
@@ -3401,10 +3414,12 @@ on('actUndo','click',function(){
 on('actRestart','click',function(){
   var c=curConv();
   if(!c){ closeSheets(); return; }
-  if(!window.confirm('重启当前对话？消息将清空。')){ closeSheets(); return; }
-  c.msgs=[]; c.title='新建对话'; c.auto=false;
-  renderChat(); renderChatHead(); renderDrawer(); closeSheets(); save();
-  toast('对话已重启');
+  closeSheets();
+  appConfirm('重启当前对话？当前消息列表将被清空。', function(){
+    c.msgs=[]; c.title='新建对话'; c.auto=false;
+    renderChat(); renderChatHead(); renderDrawer(); save();
+    toast('对话已重启');
+  }, { title: '重启对话', okText: '清空并重启', danger: true });
 });
 
 /* ============================================================
@@ -3842,7 +3857,11 @@ function maybeSelBar(){
 document.addEventListener('selectionchange',function(){
   clearTimeout(selTimer); selTimer=setTimeout(maybeSelBar,160);
 });
-document.addEventListener('scroll',hideSelBar,{passive:true});
+var selScrollRaf=0;
+document.addEventListener('scroll',function(){
+  if(selScrollRaf) return;
+  selScrollRaf=requestAnimationFrame(function(){ selScrollRaf=0; hideSelBar(); });
+},{passive:true});
 
 /* ============================================================
    v5 批注选择器：把"指定修改"做成看得懂的选择界面
@@ -4110,16 +4129,16 @@ window.TWSApiSettings({
 <script src="terminal-redesign.js?v=4.2.0&amp;rev=reading-icons"></script>
 <script src="js/tws-data.js?v=4.0.0"></script>
 <script src="js/tws-features.js?v=4.0.0"></script>
-<script src="js/tws-views.js?v=4.0.0&amp;rev=temp-guard"></script>
+<script src="js/tws-views.js?v=4.2.0fb"></script>
 <script src="js/tws-define.js?v=3.8.12&amp;rev=characters-documents"></script>
 <script src="js/tws-brain.js?v=3.8.13"></script>
-<script src="js/tws-entrance.js?v=3.8.8&amp;art=feature-entrance"></script>
-<script src="js/tws-fun.js?v=3.8.13&amp;art=feature-entrance"></script>
+<script src="js/tws-entrance.js?v=4.2.0fb"></script>
+<script src="js/tws-fun.js?v=4.2.0fb"></script>
 <script src="js/tws-persona.js?v=3.8.8&amp;rev=characters-documents"></script>
 <script src="js/tws-backup.js?v=3.8.14&amp;rev=account-cloud"></script>
 <script src="js/tws-flow.js?v=4.0.0&amp;rev=chapter-continuity"></script>
 <script src="js/tws-search.js?v=3.8.8"></script>
-<script src="js/tws-kit.js?v=4.0.0&amp;rev=characters-documents"></script>
+<script src="js/tws-kit.js?v=4.2.0fb"></script>
 <script src="js/tws-io.js?v=3.5.0&amp;rev=characters-documents"></script>
 <script src="js/tws-craft.js?v=3.5.0"></script>
 <script src="js/tws-meter.js?v=3.7.1"></script>
@@ -4130,13 +4149,13 @@ window.TWSApiSettings({
 <script src="js/tws-desk.js?v=3.8.12"></script>
 <script src="js/tws-ask.js?v=3.8.8"></script>
 <script src="js/tws-action-icons.js?v=4.1.9"></script>
-<script src="studio.js?v=4.2.0&amp;ui=welcome&amp;art=studio&amp;rev=temp-guard"></script>
+<script src="studio.js?v=4.2.0fb&amp;ui=welcome&amp;art=studio"></script>
 <script src="js/tws-updates.js?v=4.2.0"></script>
 <script src="js/tws-cloud.js?rev=settings-icons"></script>
 <script src="js/tws-icons.js?v=4.2.0"></script>
 <script src="js/tws-scholar.js?v=4.2.0"></script>
 <script src="js/tws-pro-suite.js?v=4.2.0"></script>
-<script src="js/tws-motion.js?v=4.2.0fa&amp;rev=collapse-fix"></script>
+<script src="js/tws-motion.js?v=4.2.0fb"></script>
 <script src="js/tws-home.js?v=4.2.0fa"></script>
 </body>
 </html>

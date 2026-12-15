@@ -45,7 +45,7 @@ function isNonWebClient(){
   return false;
 }
 
-var LOGO='<img class="to-mark" src="logo/to-feather.png" width="25" height="25" alt="">';
+var LOGO='<img class="to-mark" src="logo/to-feather.png" width="25" height="25" alt="" aria-hidden="true">';
 /* 统一的模型标识：一架小星盘（原创） */
 var MARK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.1" opacity=".35"/><g class="orb"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-28 12 12)" stroke="currentColor" stroke-width="1.2"/><circle cx="20.6" cy="7.6" r="1.5" fill="currentColor"/></g><path class="star" d="M12 6.6c.5 3 1.9 4.4 4.9 5.4-3 1-4.4 2.4-4.9 5.4-.5-3-1.9-4.4-4.9-5.4 3-1 4.4-2.4 4.9-5.4z" fill="currentColor"/></svg>';
 

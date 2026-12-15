@@ -161,7 +161,7 @@
   padding:2px 0 8px!important;margin:0 0 6px;font-size:1.625rem!important;font-weight:600!important;letter-spacing:.02em;color:var(--fg,var(--tx-1))!important;
   border-bottom:1.5px solid transparent!important;transition:border-color .25s}
 :root[data-shell] #v-book .tws-ch-title:hover{border-bottom-color:var(--line,var(--bd))!important}
-:root[data-shell] #v-book .tws-ch-title:focus{border-bottom-color:var(--ink,var(--ac))!important;outline:none!important}
+:root[data-shell] #v-book .tws-ch-title:focus-visible{border-bottom-color:var(--ink,var(--ac))!important;outline:2px solid color-mix(in srgb,var(--ac) 75%,transparent)!important;outline-offset:4px;border-radius:6px}
 /* 分隔线不要圆角，两头不再翘起来 */
 :root[data-shell] #v-book .tws-ch-row{border-radius:0!important;border-bottom:1px solid var(--line,var(--bd))!important;padding-bottom:12px;min-height:46px}
 .tws-ibar{display:inline-flex;align-items:center;gap:2px}

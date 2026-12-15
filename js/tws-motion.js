@@ -885,8 +885,60 @@
     }
   });
 
+  /* 持续环境动效暂停开关（满足 to-websuperdesign-skill 可暂停动效底线）+ 平台快捷键格式化（⌘ / Ctrl） */
+  var IS_APPLE = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+  function fmtShortcut(combo) {
+    var s = String(combo || '');
+    if (IS_APPLE) {
+      return s.replace(/Mod\+/gi, '⌘').replace(/Ctrl\+/gi, '⌃').replace(/Alt\+/gi, '⌥').replace(/Shift\+/gi, '⇧');
+    }
+    return s.replace(/Mod\+/gi, 'Ctrl+');
+  }
+
+  function isMotionPaused() {
+    return root.getAttribute('data-tws-motion') === 'paused';
+  }
+
+  function setMotionPaused(paused) {
+    var on = !!paused;
+    if (on) root.setAttribute('data-tws-motion', 'paused');
+    else root.removeAttribute('data-tws-motion');
+    try { localStorage.setItem('tws_motion_paused', on ? '1' : '0'); } catch (e) {}
+    var btn = doc.getElementById('twsPauseMotionBtn');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? '已暂停环境动效' : '暂停环境动效';
+    }
+  }
+
+  function mountMotionControl() {
+    try {
+      if (localStorage.getItem('tws_motion_paused') === '1') {
+        root.setAttribute('data-tws-motion', 'paused');
+      }
+    } catch (e) {}
+    var cfg = doc.querySelector('#v-cfg .cfg-body');
+    if (!cfg || doc.getElementById('twsPauseMotionBtn')) return;
+    var sec = cfg.querySelector('.cfg-sec');
+    if (!sec) return;
+    var row = doc.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="row-main"><div class="row-ttl">持续环境动效控制</div><div class="row-sub">随时暂停或恢复灵光流光、呼吸光晕等持续动画（快捷键提示已按 ' + (IS_APPLE ? 'macOS ⌘' : 'Windows Ctrl') + ' 自动适配）</div></div>' +
+      '<button type="button" class="tws-btn sm ghost" id="twsPauseMotionBtn" aria-pressed="' + String(isMotionPaused()) + '">' + (isMotionPaused() ? '已暂停环境动效' : '暂停环境动效') + '</button>';
+    sec.appendChild(row);
+    var btn = doc.getElementById('twsPauseMotionBtn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        setMotionPaused(!isMotionPaused());
+      });
+    }
+  }
+
   function boot() {
     scanFluidHosts(doc);
+    mountMotionControl();
     bodyObserver.observe(doc.body, {
       childList: true,
       subtree: true,
@@ -912,6 +964,10 @@
   /* 暴露调试与扩展钩子 */
   window.__TWS_MOTION__ = {
     version: '4.2.0',
+    isApple: IS_APPLE,
+    fmtShortcut: fmtShortcut,
+    isMotionPaused: isMotionPaused,
+    setMotionPaused: setMotionPaused,
     resyncFluid: resyncAllFluid,
     scanFluid: scanFluidHosts
   };

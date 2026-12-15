@@ -34,44 +34,104 @@
   }
 
   var modalStack = [];
+  var modalSeq = 0;
+  var CLOSE_X_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  function getFocusable(rootEl) {
+    return Array.prototype.slice.call(
+      rootEl.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) {
+      return el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+    });
+  }
+
   function modal(title, bodyHtml, opts) {
     opts = opts || {};
+    var prevFocus = document.activeElement;
+    var titleId = 'twsModalTitle_' + (++modalSeq);
     var wrap = document.createElement('div');
     wrap.className = 'tws-modal-wrap';
+    var okCls = opts.danger ? 'tws-btn warn' : 'tws-btn primary';
     wrap.innerHTML =
-      '<div class="tws-modal">' +
-        '<div class="tws-modal-h"><span class="sq"></span><b>' + esc(title) + '</b>' +
-          '<button class="tws-x" data-close>✕</button></div>' +
+      '<div class="tws-modal" role="dialog" aria-modal="true" aria-labelledby="' + titleId + '">' +
+        '<div class="tws-modal-h"><span class="sq" aria-hidden="true"></span><b id="' + titleId + '">' + esc(title) + '</b>' +
+          '<button type="button" class="tws-x" data-close aria-label="关闭">' + CLOSE_X_SVG + '</button></div>' +
         '<div class="tws-modal-b">' + bodyHtml + '</div>' +
         (opts.footer === false ? '' :
           '<div class="tws-modal-f">' +
-            '<button class="tws-btn ghost" data-close>取消</button>' +
-            '<button class="tws-btn primary" data-ok>' + esc(opts.okText || '确定') + '</button>' +
+            '<button type="button" class="tws-btn ghost" data-close>' + esc(opts.cancelText || '取消') + '</button>' +
+            '<button type="button" class="' + okCls + '" data-ok>' + esc(opts.okText || '确定') + '</button>' +
           '</div>') +
       '</div>';
     document.body.appendChild(wrap);
     modalStack.push(wrap);
     requestAnimationFrame(function () { wrap.classList.add('on'); });
 
+    var closed = false;
+    function onKeyDown(e) {
+      if (modalStack[modalStack.length - 1] !== wrap) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        return;
+      }
+      if (e.key === 'Tab') {
+        var list = getFocusable(wrap);
+        if (!list.length) { e.preventDefault(); return; }
+        var firstEl = list[0], lastEl = list[list.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl || !wrap.contains(document.activeElement)) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (document.activeElement === lastEl || !wrap.contains(document.activeElement)) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
+    }
+    document.addEventListener('keydown', onKeyDown, true);
+
     function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKeyDown, true);
       wrap.classList.remove('on');
       modalStack = modalStack.filter(function (w) { return w !== wrap; });
-      setTimeout(function () { wrap.remove(); }, 260);
+      if (opts.onClose) { try { opts.onClose(); } catch (e) {} }
+      setTimeout(function () {
+        wrap.remove();
+        if (prevFocus && prevFocus.isConnected && (!document.activeElement || document.activeElement === document.body)) {
+          try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }, 260);
     }
     wrap.addEventListener('click', function (e) {
-      if (e.target === wrap || e.target.hasAttribute('data-close')) close();
-      if (e.target.hasAttribute('data-ok')) {
+      if (e.target === wrap || (e.target.closest && e.target.closest('[data-close]'))) close();
+      if (e.target.closest && e.target.closest('[data-ok]')) {
         if (opts.onOk && opts.onOk(wrap) === false) return;
         close();
       }
     });
-    var first = opts.focus === false ? null : wrap.querySelector('input,textarea');
-    if (first) setTimeout(function () { first.focus(); }, 120);
+    var first = opts.focus === false ? null : wrap.querySelector('input:not([type="hidden"]),textarea');
+    if (first) setTimeout(function () { if (!closed) first.focus(); }, 120);
     return { el: wrap, close: close };
   }
 
-  function confirmBox(text, onYes) {
-    modal('确认', '<p class="tws-p">' + esc(text) + '</p>', { okText: '确定', onOk: onYes });
+  function confirmBox(text, onYes, opts) {
+    opts = opts || {};
+    var done = false;
+    var paras = String(text || '').split(/\n+/).map(function (line) {
+      return '<p class="tws-p">' + esc(line) + '</p>';
+    }).join('');
+    modal(opts.title || '确认操作', paras, {
+      okText: opts.okText || '确定',
+      cancelText: opts.cancelText || '取消',
+      danger: !!opts.danger,
+      onOk: function () { done = true; if (onYes) onYes(); },
+      onClose: function () { if (!done && opts.onCancel) opts.onCancel(); }
+    });
   }
 
   /* ============================================================
@@ -1969,11 +2029,11 @@
         if (rafId) return;
         rafId = requestAnimationFrame(function () { rafId = 0; place(); });
       }
-      window.addEventListener('scroll', onMove, true);
-      window.addEventListener('resize', onMove);
+      window.addEventListener('scroll', onMove, { capture: true, passive: true });
+      window.addEventListener('resize', onMove, { passive: true });
       pop._detach = function () {
-        window.removeEventListener('scroll', onMove, true);
-        window.removeEventListener('resize', onMove);
+        window.removeEventListener('scroll', onMove, { capture: true, passive: true });
+        window.removeEventListener('resize', onMove, { passive: true });
       };
 
       var range = pop.querySelector('#tpRange');

@@ -14,19 +14,19 @@
 }
 
 /* ---------- 0. 三大创作模块主题色令牌（覆盖昼读 / 四套夜读 / 手机端 / 灵光模式） ---------- */
-/* 01 · 专业作家：浅蓝色高级渐变 */
+/* 01 · 专业作家：浅蓝色高级渐变（WCAG AA 对比度达标） */
 html:root:root[data-shell][data-tws-track="pro"],
 html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] {
-  --ac: #3f8ce0;
-  --ac2: #7cc0fa;
+  --ac: #246ec2;
+  --ac2: #4b94e6;
   --soft: #e9f4ff;
-  --ink: #2160a6;
-  --glow: rgba(63, 140, 224, 0.36);
+  --ink: #1b5496;
+  --glow: rgba(36, 110, 194, 0.34);
   --onac: #ffffff;
-  --m-active-pill: rgba(63, 140, 224, 0.14);
-  --m-ac-border: rgba(63, 140, 224, 0.34);
-  --tws-grad: linear-gradient(135deg, #3782d8 0%, #58a4ef 52%, #86c7fc 100%);
-  --tws-grad-soft: linear-gradient(135deg, rgba(63, 140, 224, 0.15), rgba(124, 192, 250, 0.07));
+  --m-active-pill: rgba(36, 110, 194, 0.14);
+  --m-ac-border: rgba(36, 110, 194, 0.34);
+  --tws-grad: linear-gradient(135deg, #1f66b8 0%, #317fd4 52%, #4e99e8 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(36, 110, 194, 0.14), rgba(75, 148, 230, 0.07));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(92, 168, 242, 0.09), transparent 72%);
   --lq-lime: var(--tws-grad);
 }
@@ -34,33 +34,33 @@ html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] {
 html:root:root[data-shell][data-theme="dark"][data-tws-track="pro"],
 html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="pro"],
 html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="pro"] {
-  --ac: #6fb3f7;
-  --ac2: #9fd1ff;
+  --ac: #2d79cf;
+  --ac2: #6fb3f7;
   --soft: #1b2c42;
   --ink: #b8dcff;
   --glow: rgba(111, 179, 247, 0.42);
   --onac: #ffffff;
   --m-active-pill: rgba(111, 179, 247, 0.18);
   --m-ac-border: rgba(111, 179, 247, 0.38);
-  --tws-grad: linear-gradient(135deg, #3c86dc 0%, #5da8f2 54%, #8cc8ff 100%);
+  --tws-grad: linear-gradient(135deg, #256ec2 0%, #3782d8 54%, #5aa0eb 100%);
   --tws-grad-soft: linear-gradient(135deg, rgba(111, 179, 247, 0.22), rgba(159, 209, 255, 0.09));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(111, 179, 247, 0.11), transparent 72%);
   --lq-lime: var(--tws-grad);
 }
 
-/* 02 · 个人小说：高级渐变堇紫色 */
+/* 02 · 个人小说：高级渐变堇紫色（WCAG AA 对比度达标） */
 html:root:root[data-shell][data-tws-track="novel"],
 html:root:root[data-device="phone"][data-shell][data-tws-track="novel"] {
-  --ac: #6b5be6;
-  --ac2: #9b88fb;
+  --ac: #5847d4;
+  --ac2: #7e6df0;
   --soft: #eeebfe;
-  --ink: #493bbd;
-  --glow: rgba(107, 91, 230, 0.38);
+  --ink: #3f31b0;
+  --glow: rgba(88, 71, 212, 0.36);
   --onac: #ffffff;
-  --m-active-pill: rgba(107, 91, 230, 0.14);
-  --m-ac-border: rgba(107, 91, 230, 0.34);
-  --tws-grad: linear-gradient(135deg, #5d4cdd 0%, #7d6cf0 50%, #a895fc 100%);
-  --tws-grad-soft: linear-gradient(135deg, rgba(107, 91, 230, 0.15), rgba(155, 136, 251, 0.08));
+  --m-active-pill: rgba(88, 71, 212, 0.14);
+  --m-ac-border: rgba(88, 71, 212, 0.34);
+  --tws-grad: linear-gradient(135deg, #4e3ec7 0%, #6655de 50%, #8372f2 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(88, 71, 212, 0.15), rgba(126, 109, 240, 0.08));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(125, 108, 240, 0.09), transparent 72%);
   --lq-lime: var(--tws-grad);
 }
@@ -68,33 +68,33 @@ html:root:root[data-device="phone"][data-shell][data-tws-track="novel"] {
 html:root:root[data-shell][data-theme="dark"][data-tws-track="novel"],
 html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="novel"],
 html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="novel"] {
-  --ac: #9687f8;
-  --ac2: #beb2ff;
+  --ac: #6050dc;
+  --ac2: #9b8cf8;
   --soft: #292446;
-  --ink: #cdc4ff;
+  --ink: #d4ccff;
   --glow: rgba(150, 135, 248, 0.44);
   --onac: #ffffff;
   --m-active-pill: rgba(150, 135, 248, 0.18);
   --m-ac-border: rgba(150, 135, 248, 0.38);
-  --tws-grad: linear-gradient(135deg, #6958e3 0%, #8a7af4 52%, #b5a6ff 100%);
+  --tws-grad: linear-gradient(135deg, #5444cf 0%, #6c5ce6 52%, #8c7cf4 100%);
   --tws-grad-soft: linear-gradient(135deg, rgba(150, 135, 248, 0.22), rgba(190, 178, 255, 0.09));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(150, 135, 248, 0.11), transparent 72%);
   --lq-lime: var(--tws-grad);
 }
 
-/* 03 · 学生论文与文章：清新绿高级渐变 */
+/* 03 · 学生论文与文章：清新绿高级渐变（WCAG AA 对比度达标） */
 html:root:root[data-shell][data-tws-track="thesis"],
 html:root:root[data-device="phone"][data-shell][data-tws-track="thesis"] {
-  --ac: #2a9d71;
-  --ac2: #58c99a;
+  --ac: #1d7d58;
+  --ac2: #3ca379;
   --soft: #e6f7ef;
-  --ink: #1a6e4d;
-  --glow: rgba(42, 157, 113, 0.34);
+  --ink: #145e41;
+  --glow: rgba(29, 125, 88, 0.34);
   --onac: #ffffff;
-  --m-active-pill: rgba(42, 157, 113, 0.14);
-  --m-ac-border: rgba(42, 157, 113, 0.34);
-  --tws-grad: linear-gradient(135deg, #228c63 0%, #37ae7e 52%, #68d0a4 100%);
-  --tws-grad-soft: linear-gradient(135deg, rgba(42, 157, 113, 0.15), rgba(88, 201, 154, 0.08));
+  --m-active-pill: rgba(29, 125, 88, 0.14);
+  --m-ac-border: rgba(29, 125, 88, 0.34);
+  --tws-grad: linear-gradient(135deg, #19704e 0%, #248a62 52%, #3ca67b 100%);
+  --tws-grad-soft: linear-gradient(135deg, rgba(29, 125, 88, 0.15), rgba(60, 163, 121, 0.08));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(55, 174, 126, 0.09), transparent 72%);
   --lq-lime: var(--tws-grad);
 }
@@ -102,15 +102,15 @@ html:root:root[data-device="phone"][data-shell][data-tws-track="thesis"] {
 html:root:root[data-shell][data-theme="dark"][data-tws-track="thesis"],
 html:root:root[data-shell][data-theme="dark"][data-night][data-tws-track="thesis"],
 html:root:root[data-device="phone"][data-shell][data-theme="dark"][data-tws-track="thesis"] {
-  --ac: #52c496;
-  --ac2: #86e2bc;
+  --ac: #21855e;
+  --ac2: #52c496;
   --soft: #1a3129;
   --ink: #a8edd0;
   --glow: rgba(82, 196, 150, 0.4);
   --onac: #ffffff;
   --m-active-pill: rgba(82, 196, 150, 0.18);
   --m-ac-border: rgba(82, 196, 150, 0.38);
-  --tws-grad: linear-gradient(135deg, #27996c 0%, #44ba8b 52%, #7adbb3 100%);
+  --tws-grad: linear-gradient(135deg, #1d7a55 0%, #28946a 52%, #44b587 100%);
   --tws-grad-soft: linear-gradient(135deg, rgba(82, 196, 150, 0.22), rgba(134, 226, 188, 0.09));
   --tws-aura: radial-gradient(62% 50% at 50% 0%, rgba(82, 196, 150, 0.11), transparent 72%);
   --lq-lime: var(--tws-grad);

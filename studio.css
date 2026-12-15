@@ -38,12 +38,12 @@
   --sans:var(--ui);--mono:var(--text);--disp-old:var(--text);--num:var(--la);
 
   --bg:#efeef6;--paper:#fbfbfe;--card:#ffffff;--line:#e6e3f1;--line2:#d6d2e7;
-  --fg:#1f1b33;--fg2:#4a4563;--mut:#7a7495;--mut2:#a7a2bb;--note:#efedfb;--track:#eceaf6;
-  --ac:#6f63e6;--ac2:#7f93ff;--soft:#eceafc;--ink:#4c42c4;--glow:rgba(111,99,230,.45);--onac:#ffffff;
+  --fg:#1f1b33;--fg2:#4a4563;--mut:#5e5878;--mut2:#6f688a;--note:#efedfb;--track:#eceaf6;
+  --ac:#5b4cd6;--ac2:#7284f5;--soft:#eceafc;--ink:#4136b0;--glow:rgba(91,76,214,.42);--onac:#ffffff;
   --shadow:0 1px 2px rgba(31,27,51,.05),0 14px 34px -20px rgba(40,30,110,.32);
   --shadow-lg:0 1px 2px rgba(31,27,51,.06),0 34px 80px -44px rgba(40,30,110,.42);
   --ez:cubic-bezier(.22,1,.36,1);
-  --swap:1.6s cubic-bezier(.45,0,.2,1);
+  --swap:0.36s cubic-bezier(.22,1,.36,1);
 
   /* 旧层变量映射到新令牌 */
   --bg-1:var(--bg);--bg-2:var(--paper);--bg-3:var(--track);--bg-4:var(--line);
@@ -62,8 +62,6 @@
   --lq-shine:linear-gradient(transparent,transparent);--lq-bp:none;--lq-bpm:none;
   --lq-ease:var(--ez);--lq-out:var(--ez);--lq-spring:var(--ez);--studio-ease:var(--ez);--ease-expo-out:var(--ez);--ease-slide:var(--ez);
   --rail-w:256px;--bar-h:0px;--status-h:0px;--st-head:64px;
-
-  transition:--ac var(--swap),--ac2 var(--swap) .08s,--soft var(--swap) .12s,--ink var(--swap) .05s,--glow var(--swap);
 }
 :root:root.lux{--ac:#cf9634;--ac2:#efc96a;--soft:#f8efd8;--ink:#8a5f12;--glow:rgba(224,173,72,.5)}
 

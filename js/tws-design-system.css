@@ -44,11 +44,17 @@
   --ds-hero-start: #000000;
   --ds-hero-end: #666666;
 
-  /* Color System 语义边界与表面 */
+  /* Color System 语义边界与表面 + Apple HIG 三级材质高光令牌 */
   --ds-border: color-mix(in oklab, var(--line2) 72%, transparent);
   --ds-border-subtle: color-mix(in oklab, var(--line) 86%, transparent);
   --ds-surface-elev: color-mix(in oklab, var(--card) 92%, transparent);
   --ds-surface-soft: color-mix(in oklab, var(--paper) 90%, transparent);
+  --apple-glass-surface: color-mix(in oklab, var(--card) 90%, transparent);
+  --apple-glass-sidebar: color-mix(in oklab, var(--paper) 88%, transparent);
+  --apple-hairline-top: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --apple-shadow-sheet: var(--apple-hairline-top), 0 24px 64px -20px rgba(24, 20, 48, 0.24), 0 2px 10px -2px rgba(24, 20, 48, 0.08);
+  --apple-danger: #c23b2b;
+  --apple-danger-hover: #a83022;
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -69,8 +75,8 @@ html:root:root[data-shell][data-theme="dark"]:not([data-night="lapis"]):not([dat
   --note: #272727;
   --fg: #f3f3f3;
   --fg2: #c6c6c6;
-  --mut: #949494;
-  --mut2: #6e6e6e;
+  --mut: #a3a3a3;
+  --mut2: #989898;
   --ds-hero-start: #ffffff;
   --ds-hero-end: #9b9b9b;
 }
@@ -82,6 +88,12 @@ html:root:root[data-shell][data-theme="dark"] {
   --ds-border-subtle: color-mix(in oklab, var(--line) 92%, transparent);
   --ds-surface-elev: color-mix(in oklab, var(--card) 90%, transparent);
   --ds-surface-soft: color-mix(in oklab, var(--paper) 88%, transparent);
+  --apple-glass-surface: color-mix(in oklab, var(--card) 88%, transparent);
+  --apple-glass-sidebar: color-mix(in oklab, var(--paper) 86%, transparent);
+  --apple-hairline-top: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --apple-shadow-sheet: var(--apple-hairline-top), 0 32px 84px -24px rgba(0, 0, 0, 0.72), 0 2px 12px -2px rgba(0, 0, 0, 0.42);
+  --apple-danger: #d94f3d;
+  --apple-danger-hover: #e55e4c;
 }
 
 /* ---------- 2. B1 全局排版体系：零斜体 · 零超粗 900 · Tailwind 字阶 · 无单位行高 ---------- */
@@ -673,7 +685,179 @@ html:root[data-device="phone"][data-shell] .tws-thread-list {
   padding: var(--ds-sp-200) var(--ds-sp-200) calc(var(--m-dock-total, 74px) + 32px) !important;
 }
 
-/* ---------- 7. Windows 高对比度模式回退（Forced Colors Mode，遵循 modern-web-guidance/color） ---------- */
+/* ---------- 7. B1 命名文本样式类 + B1/B3/B6 全站标尺收口 + Apple HIG 破坏性按钮/Skip Link/材质高光/动效暂停 ---------- */
+.heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; text-wrap: balance; }
+.heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; text-wrap: balance; }
+.heading-3 { font-size: 2.25rem; line-height: 1.11; font-weight: 600; text-wrap: balance; }
+.heading-4 { font-size: 1.875rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.heading-5 { font-size: 1.5rem; line-height: 1.33; font-weight: 600; text-wrap: balance; }
+.heading-6 { font-size: 1.25rem; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.title-1 { font-size: 1.25rem; line-height: 1.4; font-weight: 500; }
+.title-2 { font-size: 1.125rem; line-height: 1.56; font-weight: 500; }
+.title-3 { font-size: 1rem; line-height: 1.5; font-weight: 500; }
+.title-4 { font-size: 0.875rem; line-height: 1.43; font-weight: 500; }
+.title-5 { font-size: 0.75rem; line-height: 1.33; font-weight: 500; }
+.body-1 { font-size: 1rem; line-height: 1.5; font-weight: 600; text-wrap: pretty; }
+.body-2 { font-size: 1rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
+.body-3 { font-size: 1rem; line-height: 1.5; font-weight: 400; text-wrap: pretty; }
+.body-4 { font-size: 0.875rem; line-height: 1.43; font-weight: 600; text-wrap: pretty; }
+.body-5 { font-size: 0.875rem; line-height: 1.43; font-weight: 500; text-wrap: pretty; }
+.body-6 { font-size: 0.875rem; line-height: 1.43; font-weight: 400; text-wrap: pretty; }
+.button-md { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+.button-sm { font-size: 0.875rem; line-height: 1.43; font-weight: 600; }
+.caption-1 { font-size: 0.875rem; line-height: 1.43; font-weight: 500; }
+.caption-2 { font-size: 0.875rem; line-height: 1.43; font-weight: 400; }
+.caption-3 { font-size: 0.75rem; line-height: 1.33; font-weight: 600; }
+.caption-4 { font-size: 0.75rem; line-height: 1.33; font-weight: 500; }
+.caption-5 { font-size: 0.75rem; line-height: 1.33; font-weight: 400; }
+
+/* B10 键盘跳至主工作区（仅键盘聚焦时显示，符合 Apple HIG 键盘导航规范） */
+.tws-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10050;
+  padding: 8px 16px;
+  border-radius: var(--ds-rad-12);
+  background: var(--ac);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--apple-shadow-sheet);
+  transform: translate3d(0, -140%, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s var(--ds-ease), opacity 0.24s var(--ds-ease);
+}
+.tws-skip-link:focus-visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Apple HIG 破坏性确认主按钮（替代原生 window.confirm） */
+html:root[data-shell] .tws-btn.warn {
+  background: var(--apple-danger) !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+html:root[data-shell] .tws-btn.warn:hover {
+  background: var(--apple-danger-hover) !important;
+}
+
+/* Apple HIG 统一材质高光层（顶边 1px 光学内高光 + 统一阴影） */
+html:root[data-shell] :is(.tws-modal, .sheet, .drawer, .df-ced-in, #stMargin) {
+  box-shadow: var(--apple-shadow-sheet) !important;
+  border-radius: var(--ds-rad-24) !important;
+}
+html:root[data-shell] .tws-x {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ds-rad-8);
+  padding: 0;
+  transition: background-color 0.22s var(--ds-ease), color 0.22s var(--ds-ease);
+}
+html:root[data-shell] .tws-x:hover {
+  background: var(--soft);
+  color: var(--fg);
+}
+
+/* B1 零斜体 + 零超粗 900 全域收口 */
+html:root[data-shell] :is(.ac-title, .ac-title em, .ac-badge, .st-acct-t em, .desk-kicker, .tws-ask h3 span, .rv-empty, .fn-swap .la, .tr-nm i, .tr-rh i, .empty .em-en, .rail-btn em, .st-cap .txt .l) {
+  font-style: normal !important;
+}
+html:root[data-shell] .ico,
+html:root[data-shell] .row .ico {
+  font-weight: 600 !important;
+}
+
+/* B1 标尺字号全站收口（消除 9.5/10/11/12.5/13/15/16.5/17/21px 零散字号） */
+html:root[data-shell] :is(.hm-track-no, .hm-track-tag, .hm-prompt-badge, .hm-tile-sub, .hm-status-meta, .tws-track-caret, .st-colophon .ver, .st-colophon .lat, .st-acct-t em, .st-note, .icon-btn .badge, #studioChars, .st-hint, .st-hint kbd, .st-hint i, .st-mh .lat) {
+  font-size: 0.75rem !important;
+  line-height: 1.33 !important;
+}
+html:root[data-shell] :is(.st-osw button, .st-osw button i, .st-qnew, .st-model, #stModelName, .tws-skill-dock-btn, .st-tpill, #stPillName, #stPillVal, .hm-mode-rule, .hm-track-sub, .hm-tile-title, .hm-prompt-desc, .tws-tpl-btn, .fn-headbtn, .st-lux, .st-sh, .st-sh i) {
+  font-size: 0.875rem !important;
+  line-height: 1.43 !important;
+}
+html:root[data-shell] #stPillVal {
+  color: var(--fg2) !important;
+}
+html:root[data-shell] :is(.st-tpill .T, .st-quote .q.zh, .hm-stage-sub) {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+html:root[data-shell] :is(.st-quote .q.la, .hm-prompt-title) {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+/* B3 标尺圆角全站收口（消除 7/9/10/11/13/14/19/26/50px 零散圆角，落实嵌套半径） */
+html:root[data-shell] :is(.hm-track-no, .hm-track-tag, .hm-prompt-badge, .st-model, .tws-tpl-btn, .st-hint kbd) {
+  border-radius: var(--ds-rad-8) !important;
+}
+html:root[data-shell] :is(.st-qnew, .st-lux, .tws-skill-dock-btn, .hm-track-ico, .hm-prompt-ico, .hm-tile-ico, .tws-track-pill, .hm-engine-badge, .m-head-ico) {
+  border-radius: var(--ds-rad-12) !important;
+}
+html:root[data-shell] :is(.st-tpill, .st-bulb, .st-nseg button, .fn-headbtn, .st-tpill .T) {
+  border-radius: var(--ds-rad-full) !important;
+}
+html:root[data-shell] .st-osw button {
+  min-block-size: 32px !important;
+  border-radius: var(--ds-rad-8) !important;
+}
+html:root[data-shell] .st-mcard {
+  border-radius: var(--ds-rad-16) !important;
+}
+
+/* Apple HIG 手机端 44x44pt 触控热区兜底（置于末尾保证高于 mobile.css 与 tws-ui-kit.css） */
+html:root:root[data-device="phone"][data-shell] :is(#btnDrawer, #mNewChat, #mToolsBtn, #btnDrawerClose, #mTrayBtn, #sendBtn, .sheet-head .icon-btn, .dr-head .icon-btn, .tws-x) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: none !important;
+}
+html:root:root[data-device="phone"][data-shell] :is(#twsSkillDockBtn, #stTpill, .hm-cta, .hm-engine-badge, .btn, .tws-btn) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  height: auto !important;
+}
+html:root[data-device="phone"][data-shell] .m-storage-stat {
+  color: #246b4b !important;
+}
+html:root[data-device="phone"][data-shell][data-theme="dark"] .m-storage-stat {
+  color: #6fd4a4 !important;
+}
+
+/* B6 图标单一路宽 1.65px 统一收口 */
+html:root[data-shell] :is(.icon-btn, .st-ibtn, .rail-btn, .tws-x, .tws-ph-ico, .tws-skill-dock-btn, .hm-track-ico, .hm-prompt-ico, .hm-tile-ico, .tws-track-pill) svg,
+html:root[data-shell] svg[stroke-width="1.5"],
+html:root[data-shell] svg[stroke-width="1.6"],
+html:root[data-shell] svg[stroke-width="1.7"],
+html:root[data-shell] svg[stroke-width="1.8"] {
+  stroke-width: 1.65 !important;
+}
+
+/* B7 统一基准曲线（替换残留 ease）与持续环境动效暂停开关 */
+html:root[data-shell] :is(.hm-track, .hm-prompt, .hm-tile, .st-book, .st-quote, .st-qnew, .tws-track-pill, .tws-skill-dock-btn, .ac-f input) {
+  transition-timing-function: var(--ds-ease) !important;
+}
+html:root[data-tws-motion="paused"] *,
+html:root[data-tws-motion="paused"] *::before,
+html:root[data-tws-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- 8. Windows 高对比度模式回退（Forced Colors Mode，遵循 modern-web-guidance/color） ---------- */
 @media (forced-colors: active) {
   html:root[data-shell] .hm-hero-title {
     background: none !important;
