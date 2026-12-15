@@ -727,7 +727,7 @@ body:not(.is-loading) .composer{animation:inU .9s var(--lq-out) .12s both}
 .drawer{transition:transform .75s var(--lq-spring),visibility 0s linear .75s,opacity .4s var(--lq-out)!important}
 .drawer.open,.drawer.on,.drawer.show{transition:transform .75s var(--lq-spring),visibility 0s,opacity .4s var(--lq-out)!important}
 .sheet{transition:transform .75s var(--lq-spring)!important}
-.tws-modal,.tws-opcard,.tws-temp-pop{animation:popIn .7s var(--lq-spring) both}
+.tws-opcard,.tws-temp-pop{animation:popIn .7s var(--lq-spring) both}
 .toast,.tws-toast{animation:popIn .6s var(--lq-spring) both}
 @keyframes popIn{from{opacity:0;transform:translateY(20px) scale(.94);filter:blur(calc(8px*var(--lq-bk,1)))}60%{opacity:1;filter:none}to{opacity:1;transform:none;filter:none}}
 .scrim{transition:opacity .5s var(--lq-out),backdrop-filter .5s var(--lq-out)!important}

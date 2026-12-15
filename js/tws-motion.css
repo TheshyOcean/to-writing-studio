@@ -256,7 +256,17 @@ html:root[data-shell] .tws-modal-wrap {
 }
 html:root[data-shell] .tws-modal-wrap .tws-modal {
   transform: none;
+  animation: none;
   transition: none !important;
+}
+
+/* 已被 FLIP 接管的弹窗/弹层在 WAAPI 结束、移除 .tws-morph-panel 后也永久禁止旧 CSS 入场动画接手重播 */
+html:root[data-shell] .tws-modal-wrap[data-tws-morph] .tws-modal,
+html:root[data-shell] .sheet[data-tws-morph],
+html:root[data-shell] .df-ced[data-tws-morph] .df-ced-in,
+html:root[data-shell] .fn-gm[data-tws-morph] :is(.fn-box, .tr-wrap, .fn-iv),
+html:root[data-shell] .ac-layer[data-tws-morph] .ac-col {
+  animation: none !important;
 }
 
 :root[data-shell] .tws-morph-measure {
