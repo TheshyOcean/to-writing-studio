@@ -24,6 +24,7 @@ OutputDir=build
 OutputBaseFilename=To-Writing-Studio-Beta-V{#AppVersion}-Windows-x64-Setup
 SetupIconFile={#AppIcon}
 UninstallDisplayIcon={app}\To-Writing-Studio.exe
+ChangesAssociations=yes
 Compression=lzma2
 
 [Languages]

@@ -115,10 +115,31 @@ namespace ToWritingStudio
     $manifestXml.assembly.assemblyIdentity.SetAttribute('version', "$version.0")
     $manifestXml.Save($manifest)
 
-    $sizes = @(32, 192)
-    $images = foreach ($size in $sizes) {
-        ,([IO.File]::ReadAllBytes((Join-Path $repo "logo\to-app-$size.png")))
-    }
+    Add-Type -AssemblyName System.Drawing
+    $sizes = @(16, 32, 48, 64, 128, 256)
+    $srcIconPath = Join-Path $repo 'logo\to-app-512.png'
+    $srcImg = [System.Drawing.Image]::FromFile($srcIconPath)
+    try {
+        $images = foreach ($size in $sizes) {
+            $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            try {
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                try {
+                    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+                    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+                    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+                    $g.Clear([System.Drawing.Color]::Transparent)
+                    $g.DrawImage($srcImg, 0, 0, $size, $size)
+                } finally { $g.Dispose() }
+                $ms = New-Object System.IO.MemoryStream
+                try {
+                    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                    ,($ms.ToArray())
+                } finally { $ms.Dispose() }
+            } finally { $bmp.Dispose() }
+        }
+    } finally { $srcImg.Dispose() }
     $writer = [IO.BinaryWriter]::new([IO.File]::Create($icon))
     try {
         $writer.Write([uint16]0)
@@ -126,8 +147,9 @@ namespace ToWritingStudio
         $writer.Write([uint16]$images.Count)
         $offset = 6 + (16 * $images.Count)
         for ($i = 0; $i -lt $images.Count; $i++) {
-            $writer.Write([byte]$sizes[$i])
-            $writer.Write([byte]$sizes[$i])
+            $dim = if ($sizes[$i] -ge 256) { [byte]0 } else { [byte]$sizes[$i] }
+            $writer.Write($dim)
+            $writer.Write($dim)
             $writer.Write([uint16]0)
             $writer.Write([uint16]1)
             $writer.Write([uint16]32)
