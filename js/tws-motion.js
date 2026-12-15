@@ -22,9 +22,11 @@
   }
 
   function isVisibleRect(r) {
-    return !!(r && r.width >= 4 && r.height >= 4 &&
-      r.right > 0 && r.bottom > 0 &&
-      r.left < window.innerWidth && r.top < window.innerHeight);
+    if (!r || !(r.width >= 4) || !(r.height >= 4)) return false;
+    var right = typeof r.right === 'number' ? r.right : (r.left + r.width);
+    var bottom = typeof r.bottom === 'number' ? r.bottom : (r.top + r.height);
+    return right > 0 && bottom > 0 &&
+      r.left < window.innerWidth && r.top < window.innerHeight;
   }
 
   /* ============================================================
@@ -354,11 +356,12 @@
   /* ============================================================
      3. 点击按钮原位放大为详情视图，关闭时原路返回（Origin FLIP Morph）
      ============================================================ */
-  var TRIGGER_SEL = 'button, a, [role="button"], .row.tap, .tws-card, .tws-thread, .tws-tpl, .st-book, .dr-item, .fn-headbtn';
+  var TRIGGER_SEL = 'button, a, [role="button"], .row.tap, .tws-card, .tws-thread, .tws-tpl, .st-book, .dr-item, .fn-headbtn, .df-card, .hm-tile, .hm-prompt';
   var CLOSE_TRIGGER_SEL = '[data-close], .tws-x, .ac-x, .df-ced-x, .fn-x, #btnDrawerClose';
 
   var lastTrigger = null;
   var morphState = new WeakMap();
+  var activeCloseCleanups = new WeakMap();
 
   function recordTrigger(target) {
     if (!target || !target.closest) return;
@@ -372,6 +375,7 @@
     var cs = getComputedStyle(el);
     lastTrigger = {
       el: el,
+      id: el.id || '',
       rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
       radius: cs.borderRadius || '14px',
       ts: performance.now()
@@ -516,6 +520,14 @@
     var panel = spec.panel;
     if (!panel || !origin) return;
 
+    /* 若上一次常驻弹层的收纳动画尚未收尾就被立刻再次打开，先清理旧快照并恢复面板可见性 */
+    var prevCleanup = activeCloseCleanups.get(overlay);
+    if (prevCleanup) {
+      activeCloseCleanups.delete(overlay);
+      try { prevCleanup(); } catch (e) {}
+    }
+    if (panel.style.visibility === 'hidden') panel.style.visibility = '';
+
     var existing = morphState.get(overlay);
     if (existing && existing.openRunning) return;
 
@@ -542,16 +554,21 @@
     var cs = getComputedStyle(panel);
     var destRadius = cs.borderRadius || '24px';
     var destBg = cs.backgroundColor || 'var(--card)';
+    var destBorder = cs.border || '';
+    var destShadow = cs.boxShadow || '';
 
     var meta = {
       spec: spec,
       panel: panel,
       originEl: origin.el,
+      originId: origin.id || (origin.el && origin.el.id) || '',
       originRect: origin.rect,
       originRadius: origin.radius,
       lastRect: { left: destRect.left, top: destRect.top, width: destRect.width, height: destRect.height },
       destRadius: destRadius,
       destBg: destBg,
+      destBorder: destBorder,
+      destShadow: destShadow,
       sawOn: overlay.classList.contains('on'),
       closing: false,
       openRunning: true
@@ -603,10 +620,37 @@
     anim.onfinish = anim.oncancel = done;
   }
 
-  function spawnReturnGhost(fromRect, toRect, fromRadius, toRadius, bg, onDone) {
+  function buildPanelSnapshot(panel) {
+    if (!panel) return null;
+    try {
+      var snap = panel.cloneNode(true);
+      snap.removeAttribute('id');
+      snap.setAttribute('aria-hidden', 'true');
+      snap.style.visibility = 'visible';
+      snap.classList.remove('tws-morph-panel', 'tws-morph-measure', 'tws-morph-closing');
+      snap.classList.add('tws-return-snap');
+      var ids = snap.querySelectorAll('[id]');
+      for (var i = 0; i < ids.length; i++) ids[i].removeAttribute('id');
+      /* 同步可滚动子容器的当前滚动位置，防止收纳瞬间内容跳回顶部 */
+      var srcScroll = panel.querySelectorAll('.tws-modal-b, .sheet-body, .sk-modal-list, .df-ced-form');
+      var dstScroll = snap.querySelectorAll('.tws-modal-b, .sheet-body, .sk-modal-list, .df-ced-form');
+      var len = Math.min(srcScroll.length, dstScroll.length);
+      for (var s = 0; s < len; s++) {
+        if (srcScroll[s].scrollTop) dstScroll[s].scrollTop = srcScroll[s].scrollTop;
+      }
+      return snap;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function spawnReturnGhost(opts) {
+    var fromRect = opts.fromRect;
+    var toRect = opts.toRect;
     if (prefersReduced() || !isVisibleRect(fromRect) || !isVisibleRect(toRect)) {
-      if (onDone) onDone();
-      return;
+      if (opts.onDockArrive) opts.onDockArrive();
+      if (opts.onDone) opts.onDone();
+      return null;
     }
     var ghost = doc.createElement('div');
     ghost.className = 'tws-return-ghost';
@@ -615,33 +659,93 @@
     ghost.style.top = fromRect.top + 'px';
     ghost.style.width = fromRect.width + 'px';
     ghost.style.height = fromRect.height + 'px';
-    ghost.style.borderRadius = fromRadius || '24px';
-    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-      ghost.style.background = bg;
+    ghost.style.borderRadius = opts.fromRadius || '24px';
+    if (opts.bg && opts.bg !== 'rgba(0, 0, 0, 0)' && opts.bg !== 'transparent') {
+      ghost.style.background = opts.bg;
     }
+    if (opts.border && opts.border !== '0px none rgb(0, 0, 0)') {
+      ghost.style.border = opts.border;
+    }
+    if (opts.shadow && opts.shadow !== 'none') {
+      ghost.style.boxShadow = opts.shadow;
+    }
+
+    var snap = buildPanelSnapshot(opts.panel);
+    if (snap) ghost.appendChild(snap);
     doc.body.appendChild(ghost);
 
+    var duration = 340;
     var delta = computeFlipDelta(toRect, fromRect);
-    var anim = ghost.animate([
-      {
-        transform: 'translate3d(0,0,0) scale(1,1)',
-        borderRadius: fromRadius || '24px',
-        opacity: 0.96
-      },
-      {
-        transform: 'translate3d(' + delta.tx.toFixed(1) + 'px,' + delta.ty.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')',
-        borderRadius: toRadius || '14px',
-        opacity: 0
-      }
+
+    /* 外壳沿单一顺滑物理曲线直收源按钮中心；透明度前 68% 保持高可见度，贴近按钮后才融入消失 */
+    var moveAnim = ghost.animate([
+      { transform: 'translate3d(0,0,0) scale(1,1)' },
+      { transform: 'translate3d(' + delta.tx.toFixed(1) + 'px,' + delta.ty.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')' }
     ], {
-      duration: 320,
-      easing: EASE_CLOSE
+      duration: duration,
+      easing: EASE_CLOSE,
+      fill: 'forwards'
     });
 
-    anim.onfinish = anim.oncancel = function () {
+    var fadeAnim = ghost.animate([
+      { opacity: 1, offset: 0 },
+      { opacity: 0.94, offset: 0.66 },
+      { opacity: 0.45, offset: 0.88 },
+      { opacity: 0, offset: 1 }
+    ], {
+      duration: duration,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+
+    /* 真实内容快照在前 52% 柔和淡出为干净卡片，避免缩至按钮大小时文字被压扁锯齿 */
+    var snapAnim = null;
+    if (snap && typeof snap.animate === 'function') {
+      snapAnim = snap.animate([
+        { opacity: 1 },
+        { opacity: 0 }
+      ], {
+        duration: 180,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      });
+    }
+
+    /* 卡片抵达源按钮前夕（~72%）提前触发源按钮“接住回弹”微脉冲 */
+    var arrived = false;
+    var arriveTimer = setTimeout(function () {
+      if (arrived) return;
+      arrived = true;
+      if (opts.onDockArrive) opts.onDockArrive();
+    }, Math.round(duration * 0.72));
+
+    var cleaned = false;
+    var cleanup = function () {
+      if (cleaned) return;
+      cleaned = true;
+      clearTimeout(arriveTimer);
+      try { moveAnim.cancel(); } catch (e) {}
+      try { fadeAnim.cancel(); } catch (e) {}
+      if (snapAnim) { try { snapAnim.cancel(); } catch (e) {} }
       ghost.remove();
-      if (onDone) onDone();
+      if (!arrived) {
+        arrived = true;
+        if (opts.onDockArrive) opts.onDockArrive();
+      }
+      if (opts.onDone) opts.onDone();
     };
+
+    moveAnim.onfinish = moveAnim.oncancel = cleanup;
+    return cleanup;
+  }
+
+  function resolveLiveOrigin(meta) {
+    if (meta.originEl && meta.originEl.isConnected) return meta.originEl;
+    if (meta.originId) {
+      var byId = doc.getElementById(meta.originId);
+      if (byId && byId.isConnected) return byId;
+    }
+    return null;
   }
 
   function runCloseMorph(overlay, alreadyRemoved) {
@@ -650,9 +754,9 @@
     meta.closing = true;
     morphState.delete(overlay);
 
-    var originEl = meta.originEl;
+    var originEl = resolveLiveOrigin(meta);
     var targetRect = meta.originRect;
-    if (originEl && originEl.isConnected) {
+    if (originEl) {
       var live = originEl.getBoundingClientRect();
       if (isVisibleRect(live)) {
         targetRect = { left: live.left, top: live.top, width: live.width, height: live.height };
@@ -661,65 +765,63 @@
 
     var panel = meta.panel;
     var fromRect = meta.lastRect;
-    if (!alreadyRemoved && panel && panel.isConnected) {
+    var livePanelAvailable = !alreadyRemoved && panel && panel.isConnected;
+    if (livePanelAvailable) {
       var livePanel = panel.getBoundingClientRect();
       if (livePanel.width >= 16 && livePanel.height >= 16) {
         fromRect = { left: livePanel.left, top: livePanel.top, width: livePanel.width, height: livePanel.height };
       }
     }
 
-    var finishDock = function () {
+    var restored = false;
+    var restorePanel = function () {
+      if (restored) return;
+      restored = true;
+      activeCloseCleanups.delete(overlay);
       if (meta.spec.kind === 'persistent') {
+        if (panel && panel.isConnected) panel.style.visibility = '';
         overlay.removeAttribute('data-tws-morph');
       }
-      dockOrigin(originEl, true);
+    };
+
+    var docked = false;
+    var onArrive = function () {
+      if (docked) return;
+      docked = true;
+      dockOrigin(resolveLiveOrigin(meta) || originEl, true);
     };
 
     if (prefersReduced()) {
-      finishDock();
+      onArrive();
+      restorePanel();
       return;
     }
 
-    /* 瞬态弹窗（.tws-modal-wrap / .ac-layer）或已被移除的节点：使用独立原路返回壳层，绝不被 remove() 截断 */
-    if (alreadyRemoved || meta.spec.kind === 'transient') {
-      if (panel && panel.isConnected) {
-        panel.style.visibility = 'hidden';
-        overlay.classList.add('tws-morph-closing');
-      }
-      spawnReturnGhost(fromRect, targetRect, meta.destRadius, meta.originRadius, meta.destBg, finishDock);
-      return;
-    }
-
-    /* 常驻弹层（.sheet / .df-ced / .fn-gm / #stTp / #mReadPop）：在原位直接缩回源按钮 */
-    if (!panel || !panel.isConnected || typeof panel.animate !== 'function') {
-      finishDock();
-      return;
-    }
-
-    panel.classList.add('tws-morph-panel', 'tws-morph-closing');
-    var delta = computeFlipDelta(targetRect, fromRect);
-    var anim = panel.animate([
-      { transform: 'translate3d(0,0,0) scale(1,1)', opacity: 1 },
-      {
-        transform: 'translate3d(' + delta.tx.toFixed(1) + 'px,' + delta.ty.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')',
-        opacity: 0
-      }
-    ], {
-      duration: 320,
-      easing: EASE_CLOSE
+    /* 统一对瞬态弹窗与常驻弹层使用真实内容快照独立归位：
+       先在原面板可见状态下克隆快照并挂上顶层壳层，再隐藏原面板让遮罩自然淡出，永不被父层 opacity/remove 截断 */
+    var cancelGhost = spawnReturnGhost({
+      panel: livePanelAvailable ? panel : null,
+      fromRect: fromRect,
+      toRect: targetRect,
+      fromRadius: meta.destRadius,
+      toRadius: meta.originRadius,
+      bg: meta.destBg,
+      border: meta.destBorder,
+      shadow: meta.destShadow,
+      onDockArrive: onArrive,
+      onDone: restorePanel
     });
 
-    var inner = panel.querySelectorAll(':scope > .sheet-head, :scope > .sheet-body, :scope > .df-ced-pic, :scope > .df-ced-form');
-    for (var i = 0; i < inner.length; i++) {
-      if (typeof inner[i].animate === 'function') {
-        inner[i].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_OUT });
+    if (livePanelAvailable) {
+      panel.style.visibility = 'hidden';
+      if (meta.spec.kind === 'transient') {
+        overlay.classList.add('tws-morph-closing');
       }
     }
 
-    anim.onfinish = anim.oncancel = function () {
-      panel.classList.remove('tws-morph-closing', 'tws-morph-panel');
-      finishDock();
-    };
+    if (cancelGhost) {
+      activeCloseCleanups.set(overlay, cancelGhost);
+    }
   }
 
   /* 监听新弹窗挂载、已有弹层显隐切换以及节点移除 */

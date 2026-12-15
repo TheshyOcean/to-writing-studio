@@ -301,12 +301,13 @@ html:root[data-shell] .ac-layer[data-tws-morph] .ac-col {
   transition: opacity 0.28s var(--v43-ease-close) !important;
 }
 
-/* 脱离 DOM 节点的无缝原路返回壳层 */
+/* 脱离 DOM 节点的真实内容快照原路收纳壳层 */
 .tws-return-ghost {
   position: fixed;
   z-index: 9990;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
   pointer-events: none;
   background: var(--card, #fff);
   border: 1px solid var(--fluid-pill-border, var(--line2));
@@ -314,25 +315,50 @@ html:root[data-shell] .ac-layer[data-tws-morph] .ac-col {
   overflow: hidden;
   transform-origin: center center;
   will-change: transform, opacity;
+  contain: layout paint style;
+}
+
+.tws-return-ghost > .tws-return-snap {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1;
+  pointer-events: none !important;
+  animation: none !important;
+  transition: none !important;
+  background: transparent !important;
+}
+
+.tws-return-ghost > .tws-return-snap * {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
 }
 
 .tws-return-ghost::after {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: radial-gradient(circle at 50% 45%, var(--spot-tint), transparent 72%);
-  opacity: 0.7;
+  opacity: 0.28;
 }
 
-/* 归位时在源按钮上绽放一圈柔和光学回弹 */
+/* 归位时在源按钮上绽放一圈柔和光学接住回弹 */
 @keyframes twsDockPulse {
   0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 34%, transparent);
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 42%, transparent);
   }
-  55% {
-    transform: scale(1.028);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 0%, transparent);
+  52% {
+    transform: scale(1.042);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--ac) 0%, transparent);
   }
   100% {
     transform: scale(1);
@@ -481,8 +507,8 @@ html:root[data-shell] .view.active {
   html:root[data-shell] .m-dock-btn:active {
     transform: scale(0.94);
   }
-  /* 昼夜切换与灵光模式双色渐变平滑过色（500ms） */
-  html:root[data-shell] :is(.rail, .hm-stage, .hm-tracks, .composer, .tws-modal, .st-book) {
+  /* 昼夜切换与灵光模式双色渐变平滑过色（500ms；不覆盖 .rail 的 width 收起过渡） */
+  html:root[data-shell] :is(.hm-stage, .hm-tracks, .composer, .tws-modal, .st-book) {
     transition:
       background-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
       border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),

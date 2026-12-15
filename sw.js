@@ -9,7 +9,7 @@
    - 只管本站的 GET 请求；AI 接口、WebDAV 等跨站请求一律不碰。
    发新版时把 CACHE 的版本号改一下，旧缓存会被清掉。
    ============================================================ */
-var CACHE = 'tws-V4.2.0fa'; // rev: modal-popin-fix
+var CACHE = 'tws-V4.2.0fa'; // rev: collapse-morph-fix
 var CORE = [
   './', 'index.html', 'desktop.html', 'mobile.html', 'manifest.webmanifest',
   'welcome.css', 'welcome.js', 'bg/welcome-ink.jpg', 'bg/studio-day.jpg', 'bg/studio-night.jpg', 'bg/track-pro.jpg', 'bg/track-novel.jpg', 'bg/track-thesis.jpg',
