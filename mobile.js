@@ -488,7 +488,13 @@
     toolsPop.setAttribute('role', 'dialog');
     toolsPop.setAttribute('aria-label', '创作工具箱');
     toolsPop.innerHTML =
-      '<div class="m-pop-title">创作工具 <span class="lat">Instrumenta</span></div>' +
+      '<div class="m-pop-title">创作模块 <span class="lat">Modus</span></div>' +
+      '<div class="m-track-seg" id="mTrackSeg" role="group" aria-label="切换三大创作模块">' +
+        '<button type="button" data-m-track="pro" aria-pressed="false">专业作家</button>' +
+        '<button type="button" data-m-track="novel" aria-pressed="false">个人小说</button>' +
+        '<button type="button" data-m-track="thesis" aria-pressed="false">学生论文</button>' +
+      '</div>' +
+      '<div class="m-pop-title m-pop-title-sub">创作工具 <span class="lat">Instrumenta</span></div>' +
       '<div class="m-tools-grid">' +
         '<button type="button" class="m-tool-tile" data-proxy="fnDiceBtn">' +
           '<img class="m-tile-img" src="logo/feature-arcana.png" alt="" width="24" height="24">' +
@@ -515,6 +521,15 @@
 
     toolsPop.addEventListener('click', function (e) {
       e.stopPropagation();
+      var trBtn = e.target.closest('[data-m-track]');
+      if (trBtn) {
+        var nextTrack = trBtn.getAttribute('data-m-track');
+        if (window.__TWS_HOME__ && typeof window.__TWS_HOME__.setTrack === 'function') {
+          window.__TWS_HOME__.setTrack(nextTrack, { toast: true });
+        }
+        syncToolsPop();
+        return;
+      }
       var tile = e.target.closest('[data-proxy]');
       if (tile) {
         var target = $(tile.dataset.proxy);
@@ -537,10 +552,16 @@
     var row = $('mLuxToggle');
     if (row) row.classList.toggle('on', isLux);
     if (toolsBtn) toolsBtn.classList.toggle('lux-dot', isLux);
+    var curTrack = root.dataset.twsTrack || 'novel';
+    toolsPop.querySelectorAll('[data-m-track]').forEach(function (b) {
+      var on = b.getAttribute('data-m-track') === curTrack;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
     var diceTile = toolsPop.querySelector('[data-proxy="fnDiceBtn"]');
     var ruTile = toolsPop.querySelector('[data-proxy="fnRuBtn"]');
-    if (diceTile) diceTile.hidden = !$('fnDiceBtn');
-    if (ruTile) ruTile.hidden = !$('fnRuBtn');
+    if (diceTile) diceTile.hidden = !$('fnDiceBtn') || curTrack === 'thesis';
+    if (ruTile) ruTile.hidden = !$('fnRuBtn') || curTrack === 'thesis';
   }
 
   function openToolsPop() {

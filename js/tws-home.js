@@ -174,14 +174,49 @@
 
   var activeTrack = loadTrack();
 
+  function toast(msg) {
+    if (window.TWS && window.TWS.ui && typeof window.TWS.ui.toast === 'function') {
+      window.TWS.ui.toast(msg);
+    }
+  }
+
   function syncGlobalTrackAttr() {
     root.dataset.twsTrack = activeTrack;
     var pill = doc.getElementById('twsTrackPill');
     var tr = TRACKS[activeTrack] || TRACKS.novel;
     if (pill) {
-      pill.innerHTML = ico(tr.icon) + '<span>' + esc(tr.name) + '</span>';
-      pill.title = '当前模式：' + tr.name + '（点击返回首页切换三大模块）';
+      pill.innerHTML = ico(tr.icon) + '<span>' + esc(tr.name) + '</span><span class="tws-track-caret" aria-hidden="true">▾</span>';
+      pill.title = '当前模式：' + tr.name + '（点击随时切换三大创作模块）';
     }
+    var menu = doc.getElementById('twsTrackMenu');
+    if (menu) {
+      menu.querySelectorAll('[data-track-opt]').forEach(function (btn) {
+        var on = btn.getAttribute('data-track-opt') === activeTrack;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-checked', String(on));
+      });
+    }
+    var cfgSeg = doc.getElementById('stTrackSeg');
+    if (cfgSeg) {
+      cfgSeg.querySelectorAll('[data-cfg-track]').forEach(function (btn) {
+        var on = btn.getAttribute('data-cfg-track') === activeTrack;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    }
+    var cfgRule = doc.getElementById('stTrackRule');
+    if (cfgRule) cfgRule.textContent = tr.ruleBanner;
+    var mSeg = doc.getElementById('mTrackSeg');
+    if (mSeg) {
+      mSeg.querySelectorAll('[data-m-track]').forEach(function (btn) {
+        var on = btn.getAttribute('data-m-track') === activeTrack;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('tws:trackchange', { detail: { track: activeTrack } }));
+    } catch (e) {}
   }
 
   function todayQuoteText() {
@@ -429,6 +464,7 @@
         '<span><b>专业作家 · 极简独立写作</b>（AI 不介入正文，保留 API 支撑纯灵感塔罗与入戏）</span>' +
       '</div>' +
       '<div class="tws-pro-bar-r">' +
+        '<button type="button" class="hm-cta secondary" data-pro-act="switch">' + ico('swap') + '<span>切换模块</span></button>' +
         '<button type="button" class="hm-cta secondary" data-pro-act="tarot">' + ico('tarot') + '<span>灵感塔罗</span></button>' +
         '<button type="button" class="hm-cta secondary" data-pro-act="persona">' + ico('persona') + '<span>对话入戏</span></button>' +
         '<button type="button" class="hm-cta primary" data-pro-act="book">' + ico('book') + '<span>独立书稿 →</span></button>' +
@@ -437,11 +473,161 @@
       var b = e.target.closest('[data-pro-act]');
       if (!b) return;
       var a = b.getAttribute('data-pro-act');
-      if (a === 'book') handleAction('go:v-book');
+      if (a === 'switch') openTrackMenuFrom(b);
+      else if (a === 'book') handleAction('go:v-book');
       else if (a === 'tarot') handleAction('tarot');
       else if (a === 'persona') handleAction('persona');
     });
     vChat.appendChild(bar);
+  }
+
+  var supportsPopover = 'popover' in HTMLElement.prototype;
+  var supportsInvoker = typeof HTMLButtonElement !== 'undefined' && 'commandForElement' in HTMLButtonElement.prototype;
+  var supportsFocusGroup = 'focusGroup' in HTMLElement.prototype;
+  var supportsAnchor = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('position-area: block-end');
+  var trackMenuEnterOnOpen = false;
+  var trackMenuPointerOpen = false;
+  var trackMenuAnchorOverride = null;
+  var trackMenuCloseTimer = 0;
+
+  function isTrackMenuOpen(menu) {
+    if (!menu) return false;
+    if (supportsPopover) {
+      try { return menu.matches(':popover-open'); } catch (e) {}
+    }
+    return menu.classList.contains('is-open');
+  }
+
+  function placeTrackMenuFallback(menu, anchorEl) {
+    if (!menu || !anchorEl || supportsAnchor) return;
+    var r = anchorEl.getBoundingClientRect();
+    var vw = window.innerWidth || 1024;
+    var vh = window.innerHeight || 768;
+    var mw = menu.offsetWidth || 292;
+    var mh = menu.offsetHeight || 260;
+    var left = Math.min(Math.max(12, r.right - mw), Math.max(12, vw - mw - 12));
+    var top = r.bottom + 8;
+    if (top + mh > vh - 12 && r.top - mh - 8 >= 12) {
+      top = r.top - mh - 8;
+    } else if (top + mh > vh - 12) {
+      top = Math.max(12, vh - mh - 12);
+    }
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
+
+  function openTrackMenuFrom(anchorEl) {
+    var pill = doc.getElementById('twsTrackPill');
+    var menu = doc.getElementById('twsTrackMenu');
+    if (!menu) {
+      mountHeaderTrackPill();
+      pill = doc.getElementById('twsTrackPill');
+      menu = doc.getElementById('twsTrackMenu');
+    }
+    if (!menu) return;
+    trackMenuAnchorOverride = anchorEl || pill;
+    if (supportsPopover) {
+      if (isTrackMenuOpen(menu)) {
+        menu.hidePopover();
+      } else {
+        try {
+          menu.showPopover({ source: trackMenuAnchorOverride || pill });
+        } catch (e) {
+          menu.showPopover();
+        }
+      }
+    } else {
+      var nextOpen = !isTrackMenuOpen(menu);
+      menu.classList.toggle('is-open', nextOpen);
+      if (pill) pill.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) placeTrackMenuFallback(menu, trackMenuAnchorOverride || pill);
+    }
+  }
+
+  function closeTrackMenu(restoreFocus) {
+    var pill = doc.getElementById('twsTrackPill');
+    var menu = doc.getElementById('twsTrackMenu');
+    if (!menu || !isTrackMenuOpen(menu)) return;
+    if (supportsPopover) {
+      try { menu.hidePopover(); } catch (e) {}
+    } else {
+      menu.classList.remove('is-open');
+      if (pill) pill.setAttribute('aria-expanded', 'false');
+    }
+    if (restoreFocus && pill && pill.isConnected) {
+      pill.focus({ preventScroll: true });
+    }
+  }
+
+  function openModuleOverviewHome() {
+    closeTrackMenu(false);
+    var chat = doc.getElementById('chat');
+    if (chat && chat.querySelector(':scope > .empty')) {
+      if (typeof window.showView === 'function') window.showView('v-chat');
+      chat.scrollTop = 0;
+      return;
+    }
+    var fresh = doc.getElementById('studioNew');
+    if (fresh) {
+      fresh.click();
+    } else if (typeof window.showView === 'function') {
+      window.showView('v-chat');
+    }
+    if (chat) chat.scrollTop = 0;
+  }
+
+  function buildTrackMenuHtml() {
+    var items = TRACK_ORDER.map(function (id) {
+      var tr = TRACKS[id];
+      var on = id === activeTrack;
+      return (
+        '<button type="button" role="menuitemradio" class="tws-track-opt' + (on ? ' on' : '') + '" data-track-opt="' + tr.id + '" aria-checked="' + String(on) + '">' +
+          '<span class="tws-track-opt-ico" data-opt-track="' + tr.id + '" aria-hidden="true">' + ico(tr.icon) + '</span>' +
+          '<span class="tws-track-opt-copy">' +
+            '<b>' + esc(tr.no) + ' · ' + esc(tr.name) + '</b>' +
+            '<small>' + esc(tr.shortDesc) + '</small>' +
+          '</span>' +
+        '</button>'
+      );
+    }).join('');
+    return (
+      '<div class="tws-track-menu-list" focusgroup="menu nomemory" aria-labelledby="twsTrackPill">' +
+        '<div class="tws-track-menu-h">切换三大创作模块</div>' +
+        '<div role="group" aria-label="三大创作模块">' + items + '</div>' +
+        '<hr aria-hidden="true">' +
+        '<button type="button" class="tws-track-home-btn" data-track-action="home">' +
+          '<span class="tws-track-opt-ico" aria-hidden="true">' + ico('fabula') + '</span>' +
+          '<span class="tws-track-opt-copy">' +
+            '<b>打开模块总览首页</b>' +
+            '<small>保留当前书稿与历史对话，新建空白页浏览全部入口</small>' +
+          '</span>' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function bindTrackMenuFallbackNav(group) {
+    if (!group || supportsFocusGroup) return;
+    group.setAttribute('role', 'menu');
+    group.querySelectorAll('button:not([role])').forEach(function (item) {
+      item.setAttribute('role', 'menuitem');
+    });
+    group.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+      var items = Array.prototype.slice.call(group.querySelectorAll('button')).filter(function (item) {
+        return !item.disabled && item.getAttribute('aria-disabled') !== 'true';
+      });
+      if (!items.length) return;
+      var current = items.indexOf(doc.activeElement);
+      var next;
+      if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = items.length - 1;
+      else if (current < 0) next = event.key === 'ArrowUp' ? items.length - 1 : 0;
+      else next = (current + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      items[next].focus({ preventScroll: true });
+    }, true);
   }
 
   function mountHeaderTrackPill() {
@@ -449,16 +635,155 @@
     if (!head || doc.getElementById('twsTrackPill')) return;
     var tools = head.querySelector('.st-tools');
     if (!tools) return;
+
     var pill = doc.createElement('button');
     pill.type = 'button';
     pill.id = 'twsTrackPill';
     pill.className = 'tws-track-pill';
-    pill.addEventListener('click', function () {
-      if (typeof window.showView === 'function') window.showView('v-chat');
-      var chat = doc.getElementById('chat');
-      if (chat) chat.scrollTop = 0;
+    pill.setAttribute('aria-haspopup', 'menu');
+    pill.setAttribute('aria-expanded', 'false');
+    if (supportsInvoker) {
+      pill.setAttribute('commandfor', 'twsTrackMenu');
+      pill.setAttribute('command', 'toggle-popover');
+    } else if (supportsPopover) {
+      pill.setAttribute('popovertarget', 'twsTrackMenu');
+    }
+
+    var menu = doc.createElement('div');
+    menu.id = 'twsTrackMenu';
+    menu.className = 'tws-track-menu';
+    menu.setAttribute('popover', 'auto');
+    menu.innerHTML = buildTrackMenuHtml();
+
+    var list = menu.querySelector('.tws-track-menu-list');
+    bindTrackMenuFallbackNav(list);
+
+    pill.addEventListener('pointerdown', function () {
+      trackMenuPointerOpen = true;
+      trackMenuAnchorOverride = pill;
     });
-    tools.insertBefore(pill, tools.firstChild);
+
+    pill.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        trackMenuPointerOpen = false;
+        trackMenuAnchorOverride = pill;
+        trackMenuEnterOnOpen = true;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (isTrackMenuOpen(menu)) {
+            var first = menu.querySelector('button');
+            if (first) first.focus({ preventScroll: true });
+          } else {
+            pill.click();
+          }
+        }
+      }
+    });
+
+    if (!supportsInvoker && !supportsPopover) {
+      pill.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openTrackMenuFrom(pill);
+      });
+      doc.addEventListener('click', function (e) {
+        if (isTrackMenuOpen(menu) && !menu.contains(e.target) && !pill.contains(e.target)) {
+          closeTrackMenu(false);
+        }
+      });
+    }
+
+    menu.addEventListener('toggle', function (e) {
+      var open = e && e.newState ? e.newState === 'open' : isTrackMenuOpen(menu);
+      pill.setAttribute('aria-expanded', String(open));
+      if (open) {
+        clearTimeout(trackMenuCloseTimer);
+        if (!supportsAnchor) {
+          placeTrackMenuFallback(menu, trackMenuAnchorOverride || pill);
+        }
+        if (trackMenuEnterOnOpen && !trackMenuPointerOpen) {
+          var activeBtn = menu.querySelector('[data-track-opt="' + activeTrack + '"]') || menu.querySelector('button');
+          if (activeBtn) activeBtn.focus({ preventScroll: true });
+        }
+      } else {
+        trackMenuAnchorOverride = null;
+      }
+      trackMenuEnterOnOpen = false;
+      trackMenuPointerOpen = false;
+    });
+
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeTrackMenu(true);
+      } else if (e.key === 'Tab') {
+        closeTrackMenu(false);
+      }
+    });
+
+    menu.addEventListener('click', function (e) {
+      var opt = e.target.closest('[data-track-opt]');
+      if (opt) {
+        var nextId = opt.getAttribute('data-track-opt');
+        if (nextId && TRACKS[nextId]) {
+          var changed = nextId !== activeTrack;
+          if (changed) switchTrack(nextId, null, { toast: true });
+          clearTimeout(trackMenuCloseTimer);
+          trackMenuCloseTimer = setTimeout(function () {
+            closeTrackMenu(false);
+          }, changed ? 160 : 40);
+        }
+        return;
+      }
+      var act = e.target.closest('[data-track-action="home"]');
+      if (act) {
+        openModuleOverviewHome();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (!supportsAnchor && isTrackMenuOpen(menu)) {
+        placeTrackMenuFallback(menu, trackMenuAnchorOverride || pill);
+      }
+    });
+
+    tools.insertBefore(menu, tools.firstChild);
+    tools.insertBefore(pill, menu);
+    syncGlobalTrackAttr();
+  }
+
+  function mountSettingsTrackSwitcher() {
+    var body = doc.querySelector('#v-cfg .cfg-body');
+    if (!body || doc.getElementById('stTrackSec')) return;
+    var firstSec = body.querySelector('.cfg-sec');
+    if (!firstSec) return;
+    var wrap = doc.createElement('div');
+    wrap.className = 'st-track-sec';
+    wrap.id = 'stTrackSec';
+    wrap.innerHTML =
+      '<div class="cfg-label"><span class="sq"></span>创作模块 <span class="lat" style="margin-left:6px;color:var(--mut)">Modus</span></div>' +
+      '<div class="st-tseg" id="stTrackSeg" role="group" aria-label="切换三大创作模块">' +
+        TRACK_ORDER.map(function (id) {
+          var tr = TRACKS[id];
+          var on = id === activeTrack;
+          return '<button type="button" class="' + (on ? 'on' : '') + '" data-cfg-track="' + tr.id + '" aria-pressed="' + String(on) + '">' +
+            ico(tr.icon) + '<span>' + esc(tr.name) + '</span><small>' + esc(tr.no) + '</small>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+      '<p class="st-track-rule" id="stTrackRule">' + esc((TRACKS[activeTrack] || TRACKS.novel).ruleBanner) + '</p>';
+    wrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-cfg-track]');
+      if (!btn) return;
+      var nextId = btn.getAttribute('data-cfg-track');
+      if (nextId && nextId !== activeTrack) {
+        switchTrack(nextId, null, { toast: true });
+      }
+    });
+    firstSec.insertBefore(wrap, firstSec.firstChild);
+    if (window.__TWS_MOTION__ && typeof window.__TWS_MOTION__.scanFluid === 'function') {
+      window.__TWS_MOTION__.scanFluid(wrap);
+    }
     syncGlobalTrackAttr();
   }
 
@@ -611,26 +936,35 @@
     setTimeout(function () { fx.remove(); }, 660);
   }
 
-  function switchTrack(nextId, em) {
+  function switchTrack(nextId, em, opts) {
     if (!nextId || !TRACKS[nextId]) return;
+    var prevId = activeTrack;
     activeTrack = nextId;
     saveTrack(activeTrack);
     syncGlobalTrackAttr();
     playTrackSwitchFx(activeTrack);
 
-    if (em) {
-      em.querySelectorAll('[data-hm-track]').forEach(function (b) {
+    var targetEm = em || doc.querySelector('#chat > .empty');
+    if (targetEm) {
+      targetEm.querySelectorAll('[data-hm-track]').forEach(function (b) {
         var on = b.getAttribute('data-hm-track') === activeTrack;
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', String(on));
       });
-      var stage = em.querySelector('#twsHomeStage');
+      var stage = targetEm.querySelector('#twsHomeStage');
       if (stage) {
         stage.innerHTML = buildStageInnerHtml(activeTrack, gatherSnapshot());
         stage.classList.remove('hm-switching', 'hm-swap-pro', 'hm-swap-novel', 'hm-swap-thesis');
         void stage.offsetWidth;
         stage.classList.add('hm-switching', 'hm-swap-' + activeTrack);
       }
+    }
+    if (window.__TWS_MOTION__ && typeof window.__TWS_MOTION__.resyncFluid === 'function') {
+      window.__TWS_MOTION__.resyncFluid(true);
+    }
+    if (opts && opts.toast && prevId !== activeTrack) {
+      var tr = TRACKS[activeTrack];
+      if (tr) toast('已切换至「' + tr.name + '」模式');
     }
   }
 
@@ -735,11 +1069,13 @@
     mountBgLayers();
     mountProBar();
     mountHeaderTrackPill();
+    mountSettingsTrackSwitcher();
 
     var tries = 0;
     var pillTimer = setInterval(function () {
       mountHeaderTrackPill();
-      if (doc.getElementById('twsTrackPill') || ++tries > 25) clearInterval(pillTimer);
+      mountSettingsTrackSwitcher();
+      if ((doc.getElementById('twsTrackPill') && doc.getElementById('stTrackSec')) || ++tries > 30) clearInterval(pillTimer);
     }, 180);
 
     var chat = doc.getElementById('chat');
@@ -794,10 +1130,11 @@
 
   window.__TWS_HOME__ = {
     getTrack: function () { return activeTrack; },
-    setTrack: function (id) {
+    setTrack: function (id, opts) {
       var em = doc.querySelector('#chat > .empty');
-      switchTrack(id, em);
+      switchTrack(id, em, opts);
     },
+    openSwitcher: openTrackMenuFrom,
     refresh: function () { upgradeEmpty(true); }
   };
 })();

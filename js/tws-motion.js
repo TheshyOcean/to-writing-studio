@@ -33,7 +33,7 @@
   var SPOT_SEL = [
     '.btn', '.mini-btn', '.tws-btn', '.tws-tpl-btn', '.rail-btn', '.studio-new',
     '.st-book', '.st-model', '.st-tpill', '.st-bulb', '.icon-btn', '.st-ibtn',
-    '.st-nseg button', '.st-fseg button', '.br-seg button', '.seg button',
+    '.st-nseg button', '.st-fseg button', '.st-tseg button', '.br-seg button', '.seg button',
     '.tws-tabs button', '.df-tabs button', '.desk-tabs button', '.st-osw button',
     '.m-seg button', '.m-rp-seg button', '.chip', '.row.tap', '.tws-card',
     '.tws-thread', '.dr-item', '.tws-tpl', '.fn-headbtn', '.fn-btn',
@@ -110,7 +110,7 @@
      2. 流体按钮高亮滑动设计（Compositor-Only FLIP Pill + 悬停液态跟随）
      ============================================================ */
   var FLUID_HOST_SEL = [
-    '#themeSeg', '#stNight', '#stFontSeg', '#brMode', '#finSeg', '#flMem',
+    '#themeSeg', '#stNight', '#stFontSeg', '#stTrackSeg', '#brMode', '#finSeg', '#flMem',
     '#stOpusSh', '#prSeg', '#mModeSeg', '#twsLoreTabs', '#twsThreadTabs',
     '#dfTabs', '#twsHomeTrackSeg', '#scSourceSeg', '#dsScopeSeg', '.tws-tabs', '.desk-tabs', '.m-rp-seg'
   ].join(',');

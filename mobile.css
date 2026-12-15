@@ -230,6 +230,20 @@ html:root[data-device="phone"][data-shell] .m-pop-title{
   font-size:0.75rem;color:var(--mut);letter-spacing:.06em;padding:0 4px 10px;
 }
 html:root[data-device="phone"][data-shell] .m-pop-title .lat{margin-left:5px;color:var(--mut2);font-size:0.8125rem}
+html:root[data-device="phone"][data-shell] .m-pop-title-sub{padding-top:12px}
+html:root[data-device="phone"][data-shell] .m-track-seg{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+}
+html:root[data-device="phone"][data-shell] .m-track-seg button{
+  min-height:36px;padding:6px 4px!important;border-radius:12px!important;
+  border:1px solid var(--m-hair)!important;background:var(--m-tile-bg)!important;
+  color:var(--fg2)!important;font-size:0.78125rem!important;font-weight:500;
+  box-shadow:none!important;white-space:nowrap;
+}
+html:root[data-device="phone"][data-shell] .m-track-seg button.on{
+  border-color:var(--m-ac-border)!important;background:var(--soft)!important;
+  color:var(--ink)!important;font-weight:600;
+}
 html:root[data-device="phone"][data-shell] .m-tools-grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
 }
