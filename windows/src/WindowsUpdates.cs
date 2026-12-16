@@ -17,8 +17,8 @@ namespace ToWritingStudio
 {
     internal sealed class WindowsUpdates
     {
-        private const string Mirror = "https://to-update-mirror-production.up.railway.app/windows/";
-        private const string GitHub = "https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/";
+        private static readonly string Mirror = PackageInfo.MirrorBase;
+        private static readonly string GitHub = "https://github.com/TheshyOcean/to-writing-studio/releases/download/" + PackageInfo.ReleaseTag + "/";
         private const int ManifestLimit = 64 * 1024;
         private const long ExpandedWebLimit = 64L * 1024 * 1024;
         private const long NativeLimit = 256L * 1024 * 1024;
@@ -112,7 +112,10 @@ namespace ToWritingStudio
 
         internal async Task<SignedRelease> CheckAsync(CancellationToken cancellation)
         {
-            return await TrySourcesAsync(new[] { Mirror + "update.json", GitHub + "windows-update.json" },
+            var sources = new List<string>();
+            if (!String.IsNullOrEmpty(Mirror)) sources.Add(Mirror + "update.json");
+            sources.Add(GitHub + PackageInfo.ManifestName);
+            return await TrySourcesAsync(sources.ToArray(),
                 async (url, token) =>
                 {
                     using (var bytes = new MemoryStream())
@@ -141,15 +144,15 @@ namespace ToWritingStudio
                 }
                 Release release = serializer.Deserialize<Release>(Encoding.UTF8.GetString(payload));
                 Version version;
-                if (release == null || release.Schema != 1 || release.Channel != "windows-x64" ||
+                if (release == null || release.Schema != 1 || release.Channel != PackageInfo.Channel ||
                     !Version.TryParse(release.Version, out version) || version.Build < 0 || version.Revision != -1 ||
                     release.Version != version.ToString() || release.NativeRevision < 1 || release.WebRevision < 1 ||
                     !Digest.IsMatch(release.AssetBase ?? ""))
                     throw new InvalidDataException("Windows 更新清单格式不正确。");
 
-                string fileBase = "To-Writing-Studio-Beta-V" + release.Version + "-Windows-x64-r" +
+                string fileBase = PackageInfo.FilePrefix + release.Version + "-Windows-x64-r" +
                     release.NativeRevision.ToString(CultureInfo.InvariantCulture);
-                CheckAsset(release.Web, "windows-web-r" + release.WebRevision.ToString(CultureInfo.InvariantCulture) + ".zip", ExpandedWebLimit);
+                CheckAsset(release.Web, PackageInfo.WebPrefix + release.WebRevision.ToString(CultureInfo.InvariantCulture) + ".zip", ExpandedWebLimit);
                 CheckAsset(release.Installer, fileBase + "-Setup.exe", NativeLimit);
                 CheckAsset(release.Portable, fileBase + ".exe", NativeLimit);
                 return new SignedRelease(release, json);
@@ -177,7 +180,10 @@ namespace ToWritingStudio
             try
             {
                 string name = Uri.EscapeDataString(asset.Name);
-                return await TrySourcesAsync(new[] { Mirror + "files/" + name, GitHub + name }, async (url, token) =>
+                var sources = new List<string>();
+                if (!String.IsNullOrEmpty(Mirror)) sources.Add(Mirror + "files/" + name);
+                sources.Add(GitHub + name);
+                return await TrySourcesAsync(sources.ToArray(), async (url, token) =>
                 {
                     using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 65536, true))
                         await FetchAsync(url, output, asset.Length, token, progress).ConfigureAwait(false);

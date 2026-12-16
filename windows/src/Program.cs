@@ -8,10 +8,6 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("To Writing Studio")]
-[assembly: AssemblyProduct("To Writing Studio")]
-[assembly: AssemblyDescription("To 写作工作台 · Windows端")]
-
 namespace ToWritingStudio
 {
     internal static class Program
@@ -28,7 +24,7 @@ namespace ToWritingStudio
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
-                string localData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "To Writing Studio");
+                string localData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), PackageInfo.DataFolder);
                 string package = Unpack(Path.Combine(localData, "packages"));
                 string libraries = Path.Combine(package, "runtime");
                 AppDomain.CurrentDomain.AssemblyResolve += (sender, args) =>
@@ -47,7 +43,7 @@ namespace ToWritingStudio
             }
             catch (Exception error)
             {
-                MessageBox.Show("无法启动 To 写作工作台。\n\n" + error.Message, "To 写作工作台",
+                MessageBox.Show("无法启动 " + PackageInfo.AppName + "。\n\n" + error.Message, PackageInfo.AppName,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

@@ -5,6 +5,12 @@
 #ifndef StudioAppName
 #define StudioAppName "To Writing Studio"
 #endif
+#ifndef StudioExeName
+#define StudioExeName "To-Writing-Studio.exe"
+#endif
+#ifndef OutputBase
+#define OutputBase "To-Writing-Studio-Beta-V" + AppVersion + "-Windows-x64-Setup"
+#endif
 AppId={#StudioAppId}
 AppName={#StudioAppName}
 AppVersion={#AppVersion}
@@ -13,17 +19,17 @@ AppPublisher=To Writing Studio
 #define AppBuild "0"
 #endif
 VersionInfoVersion={#AppVersion}.{#AppBuild}
-VersionInfoDescription=To Writing Studio Setup
-DefaultDirName={autopf}\To Writing Studio
+VersionInfoDescription={#StudioAppName} Setup
+DefaultDirName={autopf}\{#StudioAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
 OutputDir=build
-OutputBaseFilename=To-Writing-Studio-Beta-V{#AppVersion}-Windows-x64-Setup
+OutputBaseFilename={#OutputBase}
 SetupIconFile={#AppIcon}
-UninstallDisplayIcon={app}\To-Writing-Studio.exe
+UninstallDisplayIcon={app}\{#StudioExeName}
 ChangesAssociations=yes
 Compression=lzma2
 
@@ -32,11 +38,11 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "{#AppFile}"; DestDir: "{app}"; DestName: "To-Writing-Studio.exe"; Flags: ignoreversion
+Source: "{#AppFile}"; DestDir: "{app}"; DestName: "{#StudioExeName}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#StudioAppName}"; Filename: "{app}\To-Writing-Studio.exe"
-Name: "{autodesktop}\{#StudioAppName}"; Filename: "{app}\To-Writing-Studio.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#StudioAppName}"; Filename: "{app}\{#StudioExeName}"
+Name: "{autodesktop}\{#StudioAppName}"; Filename: "{app}\{#StudioExeName}"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\To-Writing-Studio.exe"; Description: "打开 To 写作工作台"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#StudioExeName}"; Description: "打开 {#StudioAppName}"; Flags: nowait postinstall skipifsilent

@@ -22,3 +22,13 @@ Windows 与 macOS 使用 `main` 分支上的同一套工作台资源。构建脚
 构建后，在持有原发布密钥并已登录 GitHub CLI 的 Windows 账号下，用 PowerShell 7 运行 `windows/publish-update.ps1`。脚本用该账号加密保存的私钥签署更新清单，校验版本化的安装包和资源包都已上传，再切换 `windows-latest` 的更新清单。仅发布网页资源时加 `-WebOnly`，脚本会保留上一份签名清单中的宿主程序包。保持仓库中的更新公钥与原发布密钥配对，现有客户端才能验证新版本。
 
 签名后可运行 `windows/tests/verify-windows-update.ps1`，在临时目录验证热更新。发布后加 `-Live`，可同时验证线上清单和资源下载。
+
+## 独立开发者通道（Windows Dev）
+
+开发者版在 `dev` 分支维护，与正式版完全隔离：
+
+- 应用名与安装目录：`To Writing Studio Dev`（独立 `AppId`、`%LOCALAPPDATA%\To Writing Studio Dev` 数据目录，与正式版共存不串书稿）
+- 更新通道：`windows-x64-dev` → GitHub Release `windows-dev`（预发布，正式版客户端只校验 `windows-x64` 与 `windows-latest`，绝不会收到任何开发者更新）
+- 一键推送开发者更新：
+  - 首次或修改宿主/背景/字体资源时：`pwsh .\windows\push-dev.ps1 -Native`
+  - 日常前端界面热更新：`pwsh .\windows\push-dev.ps1`

@@ -29,7 +29,7 @@ namespace ToWritingStudio
         {
             this.updates = updates;
             this.profile = profile;
-            Text = "To Writing Studio";
+            Text = PackageInfo.AppName;
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
@@ -120,7 +120,7 @@ namespace ToWritingStudio
             catch (WebView2RuntimeNotFoundException)
             {
                 if (IsDisposed) return;
-                MessageBox.Show(this, "请安装 Microsoft Edge WebView2 Runtime，再打开 To 写作工作台。",
+                MessageBox.Show(this, "请安装 Microsoft Edge WebView2 Runtime，再打开 " + PackageInfo.AppName + "。",
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Close();
             }
@@ -150,7 +150,13 @@ namespace ToWritingStudio
             catch (InvalidOperationException) { return null; }
             Guid id;
             if (message == null || message.Channel != "update" || !Guid.TryParseExact(message.Id, "D", out id)) return null;
-            if (message.Action == "version") return serializer.Serialize(new { id = message.Id, value = PackageInfo.Version });
+            if (message.Action == "version")
+            {
+                string versionText = PackageInfo.Channel == "windows-x64-dev"
+                    ? PackageInfo.Version + " · Dev (r" + PackageInfo.NativeRevision + "/w" + webRevision + ")"
+                    : PackageInfo.Version;
+                return serializer.Serialize(new { id = message.Id, value = versionText });
+            }
             if (message.Action != "check") return serializer.Serialize(new { id = message.Id, error = "未知的更新操作。" });
             await CheckForUpdate(true);
             return serializer.Serialize(new { id = message.Id, value = true });
@@ -178,19 +184,21 @@ namespace ToWritingStudio
                 bool web = updates.CompatibleWeb(release) && release.WebRevision > active.Item1;
                 if (!native && !web)
                 {
-                    if (manualUpdateRequested) MessageBox.Show(this, "当前 Windows 版本已是最新。", "版本与更新", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (manualUpdateRequested) MessageBox.Show(this, "当前 " + PackageInfo.AppName + " 已是最新。", "版本与更新", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
-                string prompt = native ? "发现 Beta V" + release.Version + " 的 Windows 程序更新。要下载并更新吗？" :
-                    "发现新的工作台资源。要下载热更新吗？";
+                bool isDev = PackageInfo.Channel == "windows-x64-dev";
+                string prompt = native
+                    ? "发现 Beta V" + release.Version + " 的 " + (isDev ? "Windows 开发者版" : "Windows") + "程序更新。要下载并更新吗？"
+                    : (isDev ? "发现新的开发者工作台资源（w" + release.WebRevision + "）。要下载热更新吗？" : "发现新的工作台资源。要下载热更新吗？");
                 if (MessageBox.Show(this, prompt, "版本与更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
 
                 bool installed = native && IsInstalledCopy();
                 var asset = native ? (installed ? release.Installer : release.Portable) : release.Web;
                 var progress = new Progress<int>(percent =>
                 {
-                    if (!IsDisposed && checkingUpdate) Text = "To Writing Studio · 下载更新 " + percent + "%";
+                    if (!IsDisposed && checkingUpdate) Text = PackageInfo.AppName + " · 下载更新 " + percent + "%";
                 });
                 string file = await updates.DownloadAsync(asset, cancellation, progress);
                 cancellation.ThrowIfCancellationRequested();
@@ -223,7 +231,7 @@ namespace ToWritingStudio
             {
                 checkingUpdate = false;
                 manualUpdateRequested = false;
-                if (!IsDisposed) Text = "To Writing Studio";
+                if (!IsDisposed) Text = PackageInfo.AppName;
             }
         }
 
@@ -241,7 +249,7 @@ namespace ToWritingStudio
 
         private static bool IsInstalledCopy()
         {
-            const string uninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{C6733117-927A-4BB8-A0C4-9487446B3DD1}_is1";
+            string uninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + PackageInfo.AppId + "_is1";
             using (var key = Registry.CurrentUser.OpenSubKey(uninstall))
             {
                 string location = key == null ? null : key.GetValue("InstallLocation") as string;
