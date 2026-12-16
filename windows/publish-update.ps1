@@ -14,8 +14,15 @@ $manifestName = if ($isDev) { 'windows-dev-update.json' } else { 'windows-update
 $filePrefix = if ($isDev) { 'To-Writing-Studio-Dev-Beta-V' } else { 'To-Writing-Studio-Beta-V' }
 
 function Get-Release([switch]$AllowMissing) {
-    $response = & gh release view $tag -R $repo --json url,isDraft,assets 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $prevEap = $ErrorActionPreference
+    if ($AllowMissing) { $ErrorActionPreference = 'Continue' }
+    try {
+        $response = & gh release view $tag -R $repo --json url,isDraft,assets 2>$null
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+    if ($code -ne 0) {
         if ($AllowMissing) { return $null }
         throw "Could not read the Windows release ($tag)."
     }

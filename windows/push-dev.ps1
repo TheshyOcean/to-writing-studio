@@ -41,13 +41,20 @@ $prev = $null
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('tws-dev-check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
 try {
-    $null = & gh release view $tag -R $repo --json assets 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        & gh release download $tag -R $repo --pattern $manifestName --dir $tmp 2>$null
-        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath (Join-Path $tmp $manifestName))) {
-            $envObj = Get-Content -Raw -LiteralPath (Join-Path $tmp $manifestName) | ConvertFrom-Json
-            $prev = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($envObj.payload)) | ConvertFrom-Json
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $null = & gh release view $tag -R $repo --json assets 2>$null
+        $hasRelease = ($LASTEXITCODE -eq 0)
+        if ($hasRelease) {
+            & gh release download $tag -R $repo --pattern $manifestName --dir $tmp 2>$null
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath (Join-Path $tmp $manifestName))) {
+                $envObj = Get-Content -Raw -LiteralPath (Join-Path $tmp $manifestName) | ConvertFrom-Json
+                $prev = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($envObj.payload)) | ConvertFrom-Json
+            }
         }
+    } finally {
+        $ErrorActionPreference = $prevEap
     }
 } finally {
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
