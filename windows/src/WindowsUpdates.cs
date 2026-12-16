@@ -27,7 +27,7 @@ namespace ToWritingStudio
         private static readonly Regex Digest = new Regex(@"\A[a-f0-9]{64}\z", RegexOptions.CultureInvariant);
         private static readonly HttpClient Client = new HttpClient(new HttpClientHandler { UseCookies = false })
         {
-            Timeout = TimeSpan.FromSeconds(30)
+            Timeout = Timeout.InfiniteTimeSpan
         };
 
         private readonly string root;
@@ -115,7 +115,7 @@ namespace ToWritingStudio
             var sources = new List<string>();
             if (!String.IsNullOrEmpty(Mirror)) sources.Add(Mirror + "update.json");
             sources.Add(GitHub + PackageInfo.ManifestName);
-            return await TrySourcesAsync(sources.ToArray(),
+            return await TrySourcesAsync(sources.ToArray(), TimeSpan.FromSeconds(30),
                 async (url, token) =>
                 {
                     using (var bytes = new MemoryStream())
@@ -183,7 +183,7 @@ namespace ToWritingStudio
                 var sources = new List<string>();
                 if (!String.IsNullOrEmpty(Mirror)) sources.Add(Mirror + "files/" + name);
                 sources.Add(GitHub + name);
-                return await TrySourcesAsync(sources.ToArray(), async (url, token) =>
+                return await TrySourcesAsync(sources.ToArray(), TimeSpan.FromMinutes(10), async (url, token) =>
                 {
                     using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 65536, true))
                         await FetchAsync(url, output, asset.Length, token, progress).ConfigureAwait(false);
@@ -306,7 +306,7 @@ namespace ToWritingStudio
             }
         }
 
-        private static async Task<T> TrySourcesAsync<T>(string[] urls, Func<string, CancellationToken, Task<T>> operation,
+        private static async Task<T> TrySourcesAsync<T>(string[] urls, TimeSpan perSourceTimeout, Func<string, CancellationToken, Task<T>> operation,
             CancellationToken cancellation)
         {
             Exception last = null;
@@ -314,7 +314,7 @@ namespace ToWritingStudio
             {
                 using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
                 {
-                    timeout.CancelAfter(TimeSpan.FromMinutes(3));
+                    timeout.CancelAfter(perSourceTimeout);
                     try { return await operation(url, timeout.Token).ConfigureAwait(false); }
                     catch (Exception error)
                     {
