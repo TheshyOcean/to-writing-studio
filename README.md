@@ -262,7 +262,7 @@ flowchart LR
 
 **Beta V4.2.1 · 2026-12-19（桌面网页、macOS）**
 
-重塑首页三大创作模块为开放式无边框 Claude 极简动态 SVG 图标（专业作家 / 个人小说 / 学生论文），去除繁杂标签与限制感盒框；新增 Apple 风格悬停驻留原位展开、消失后沿原轨迹收回的毛玻璃模式简介弹层；全面优化对话滚动底部悬浮毛玻璃输入台与 7 级余弦边缘柔和渐隐，彻底消除「空气墙」截断感。Mac 支持从 4.1.9 / 4.2.0 应用内签名增量更新。[Mac 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta)
+重塑首页三大创作模块为开放式无边框 Claude 极简动态 SVG 图标（专业作家 / 个人小说 / 学生论文），去除繁杂标签与限制感盒框；新增 Apple 风格悬停驻留原位展开、消失后沿原轨迹收回的毛玻璃模式简介弹层；全面优化对话滚动底部悬浮毛玻璃输入台与 7 级余弦边缘柔和渐隐，彻底消除「空气墙」截断感。Mac 支持从 4.2.0 应用内签名增量更新。[Mac 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta)
 
 **Beta V4.2.0 · 2026-12-14（全平台：Web、Windows、macOS、Android）**
 

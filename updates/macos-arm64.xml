@@ -7,6 +7,19 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>To Writing Studio update feed for macOS</description>
     <language>zh-CN</language>
     <item>
+      <title>To Writing Studio Beta V4.2.1</title>
+      <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta</link>
+      <description>首页三大创作模块焕新为无边框 Claude 风格极简动态 SVG 图标，新增 Apple 悬停驻留原位展开/原轨迹收回毛玻璃简介卡，并优化对话底部悬浮毛玻璃滚动渐隐体验。</description>
+      <sparkle:version>4.2.1</sparkle:version>
+      <sparkle:shortVersionString>4.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <pubDate>Sat, 19 Dec 2026 12:02:44 +0000</pubDate>
+      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg" sparkle:edSignature="H+fwRpAiE8v4RHf5o+IWAgFCJOv+U4TqEtym6WKbJdYa/PWBx+IhB4BW+19v/a2KgNdrJArCe7Jz5vhwQ+4SDw==" length="70083598" type="application/octet-stream"></enclosure>
+      <sparkle:deltas>
+        <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-4.2.0-to-4.2.1-macOS-arm64.delta" sparkle:deltaFrom="4.2.0" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="8brYqR/9srk4CZRHzstyrYYCMKk22jehovZj4+rFzYW9xESbI6fAlJ6HUt8MX90qi5cD4R+twIc8jBWv+q0iAw==" length="12570" type="application/octet-stream"></enclosure>
+      </sparkle:deltas>
+    </item>
+    <item>
       <title>To Writing Studio Beta V4.2.0</title>
       <link>https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-beta</link>
       <description>三轨写作模式（专业作家 / 个人小说 / 学生论文）、日系插画画境与双色灵光渐变、P0 级写作引擎、全新 Bento 首页与悬浮毛玻璃滚动边缘优化。</description>
@@ -67,6 +80,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: pHV3YhIWWZspt1wnJFD4wB7+DDcdP3OC98ZpVAXF8Dl7iyiQgwv7vQnVBXrjavxmQZt/PUpwBQQP46Tm2Iv+AA==
-length: 6540
+edSignature: XBDc6NOsSeg5lNjbLBzP+KICnuWOYqT8WK6B4rL/4RiQHVHhjBktQqrW1nFVXntt2m9rJN7Uh1JoriMIVz4XAw==
+length: 7916
 -->
