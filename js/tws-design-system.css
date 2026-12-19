@@ -857,7 +857,320 @@ html:root[data-tws-motion="paused"] *::after {
   animation-play-state: paused !important;
 }
 
-/* ---------- 8. Windows 高对比度模式回退（Forced Colors Mode，遵循 modern-web-guidance/color） ---------- */
+/* ---------- 8. 消除对话/首页底部滚动“空气墙”：全高画布 + 悬浮毛玻璃输入台 + 多段余弦渐隐（ai-design-skill & Apple HIG Scroll-Edge） ---------- */
+@property --tws-top-mask-a {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --tws-top-mask-m {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+html:root[data-shell] #v-chat {
+  --tws-dock-h: 176px;
+  --tws-dock-bottom: 20px;
+  --tws-dock-top: calc(var(--tws-dock-h) + var(--tws-dock-bottom));
+  --tws-top-mask-a: 1;
+  --tws-top-mask-m: 1;
+  transition:
+    --tws-top-mask-a 0.24s var(--ds-ease),
+    --tws-top-mask-m 0.24s var(--ds-ease);
+}
+
+html:root[data-shell][data-tws-track="pro"] #v-chat {
+  --tws-dock-h: 64px;
+}
+
+html:root[data-shell] #v-chat.tws-scrolled-top {
+  --tws-top-mask-a: 0;
+  --tws-top-mask-m: 0.62;
+}
+
+html:root[data-shell] #v-chat.tws-no-dock {
+  --tws-dock-h: 0px;
+  --tws-dock-bottom: 0px;
+}
+
+/* 全高滚动画布：彻底移除位于输入台上方的硬裁切折线，让内容顺滑滑入悬浮玻璃输入台后方 */
+html:root[data-shell] #v-chat > #chat {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+}
+
+/* 桌面端：无割裂感滚动条（保留 12px 易抓握热区，去除切穿插画背景的生硬左侧竖线） */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat::-webkit-scrollbar {
+  width: 12px !important;
+}
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat::-webkit-scrollbar-track {
+  background: transparent !important;
+  border-left: 0 !important;
+  margin-block: 6px;
+}
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat::-webkit-scrollbar-thumb {
+  min-height: 72px;
+  border-radius: 999px !important;
+  border: 3px solid transparent !important;
+  background: color-mix(in oklab, var(--fg2) 26%, transparent) padding-box !important;
+}
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--ac) 62%, transparent) padding-box !important;
+}
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat::-webkit-scrollbar-thumb:active {
+  background: var(--ac) padding-box !important;
+}
+
+/* 桌面端光学居中与网格对齐（左侧 +12px 补偿右侧 12px 滚动条，彻底消除 7px 视觉偏心与宽度挤压） */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat:has(> .empty) {
+  padding: 20px 28px calc(var(--tws-dock-top) + 48px) 40px !important;
+}
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat:not(:has(> .empty)) {
+  padding: 36px max(28px, calc((100% - 700px) / 2 - 12px)) calc(var(--tws-dock-top) + 48px) max(40px, calc((100% - 700px) / 2)) !important;
+}
+
+/* 7 段余弦平滑滚动边缘遮罩（仅作用于内容透明通道，绝不发灰污染背景插画；右侧 14px 叠层保活滚动条） */
+html:root[data-shell] #v-chat:not(.tws-no-dock) > #chat {
+  --tws-chat-mask-v: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, var(--tws-top-mask-a)) 0px,
+    rgba(0, 0, 0, var(--tws-top-mask-m)) 10px,
+    #000 24px,
+    #000 calc(100% - var(--tws-dock-top) - 44px),
+    rgba(0, 0, 0, 0.94) calc(100% - var(--tws-dock-top) - 22px),
+    rgba(0, 0, 0, 0.78) calc(100% - var(--tws-dock-top) - 2px),
+    rgba(0, 0, 0, 0.48) calc(100% - var(--tws-dock-bottom) - var(--tws-dock-h) * 0.78),
+    rgba(0, 0, 0, 0.20) calc(100% - var(--tws-dock-bottom) - var(--tws-dock-h) * 0.48),
+    rgba(0, 0, 0, 0.04) calc(100% - var(--tws-dock-bottom) - var(--tws-dock-h) * 0.20),
+    rgba(0, 0, 0, 0) calc(100% - var(--tws-dock-bottom) - 4px),
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat:not(.tws-no-dock) > #chat {
+  -webkit-mask-image: var(--tws-chat-mask-v), linear-gradient(#000, #000);
+  mask-image: var(--tws-chat-mask-v), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 14px 100%;
+  mask-size: 100% 100%, 14px 100%;
+  -webkit-mask-position: left top, right top;
+  mask-position: left top, right top;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat.tws-no-dock.tws-scrolled-top > #chat {
+  --tws-chat-mask-top: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.62) 10px,
+    #000 24px,
+    #000 100%
+  );
+  -webkit-mask-image: var(--tws-chat-mask-top), linear-gradient(#000, #000);
+  mask-image: var(--tws-chat-mask-top), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 14px 100%;
+  mask-size: 100% 100%, 14px 100%;
+  -webkit-mask-position: left top, right top;
+  mask-position: left top, right top;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+/* 桌面端真正悬浮的 Apple HIG 毛玻璃输入台 & 专业作家底栏（与首页 860px 网格严格左右齐平） */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > .composer {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: var(--tws-dock-bottom) !important;
+  z-index: 8 !important;
+  margin: 0 auto !important;
+  width: min(760px, calc(100% - 80px)) !important;
+  max-width: 760px !important;
+  border-radius: var(--ds-rad-24) !important;
+  corner-shape: squircle;
+  padding: var(--ds-sp-100) var(--ds-sp-100) var(--ds-sp-100) var(--ds-sp-200) !important;
+  gap: var(--ds-sp-75) !important;
+  border: 1px solid color-mix(in oklab, var(--line2) 74%, rgba(255, 255, 255, 0.84)) !important;
+  background: color-mix(in oklab, var(--card) 84%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.45) !important;
+  backdrop-filter: blur(22px) saturate(1.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 16px 40px -18px rgba(28, 22, 62, 0.22),
+    0 3px 10px -3px rgba(28, 22, 62, 0.08) !important;
+  overflow: visible !important;
+  transition:
+    width var(--ds-dur-layout) var(--ds-ease),
+    max-width var(--ds-dur-layout) var(--ds-ease),
+    border-color var(--ds-dur-state) var(--ds-ease),
+    box-shadow 0.34s var(--ds-ease),
+    background-color 0.34s var(--ds-ease) !important;
+}
+
+/* 首页三轨工作台与输入台统一 860px 栅格，杜绝左右悬挑 */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat:has(#chat > .empty) > .composer {
+  width: min(860px, calc(100% - 80px)) !important;
+  max-width: 860px !important;
+}
+
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > .tws-pro-bar {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: var(--tws-dock-bottom) !important;
+  z-index: 8 !important;
+  margin: 0 auto !important;
+  width: min(860px, calc(100% - 80px)) !important;
+  max-width: 860px !important;
+  border-radius: var(--ds-rad-16) !important;
+  corner-shape: squircle;
+  border: 1px solid color-mix(in oklab, var(--line2) 74%, rgba(255, 255, 255, 0.84)) !important;
+  background: color-mix(in oklab, var(--card) 84%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.45) !important;
+  backdrop-filter: blur(22px) saturate(1.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 14px 36px -16px rgba(28, 22, 62, 0.2),
+    0 2px 8px -2px rgba(28, 22, 62, 0.08) !important;
+  transition:
+    border-color var(--ds-dur-state) var(--ds-ease),
+    box-shadow 0.34s var(--ds-ease),
+    background-color 0.34s var(--ds-ease) !important;
+}
+
+/* 内容滑行于输入台下方时，微幅加深浮层投影与顶边光学折射高光（Apple HIG Scroll-Edge 物理层级感） */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat.tws-scrolled-more > :is(.composer, .tws-pro-bar) {
+  border-color: color-mix(in oklab, var(--line2) 86%, rgba(255, 255, 255, 0.92)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 22px 48px -18px rgba(24, 18, 56, 0.28),
+    0 4px 14px -4px rgba(24, 18, 56, 0.11) !important;
+}
+
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > .composer:focus-within {
+  border-color: color-mix(in oklab, var(--ac) 60%, var(--line2)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    var(--v43-focus-ring),
+    0 20px 46px -18px rgba(24, 18, 56, 0.26) !important;
+}
+
+/* 暗色主题玻璃材质与顶边微高光 */
+html:root:root[data-shell="desktop"][data-theme="dark"]:not([data-device="phone"]) #v-chat > :is(.composer, .tws-pro-bar) {
+  border-color: color-mix(in oklab, var(--line2) 92%, rgba(255, 255, 255, 0.08)) !important;
+  background: color-mix(in oklab, var(--card) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.38) !important;
+  backdrop-filter: blur(24px) saturate(1.38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 22px 52px -18px rgba(0, 0, 0, 0.66),
+    0 4px 12px -4px rgba(0, 0, 0, 0.36) !important;
+}
+
+html:root:root[data-shell="desktop"][data-theme="dark"]:not([data-device="phone"]) #v-chat.tws-scrolled-more > :is(.composer, .tws-pro-bar) {
+  border-color: color-mix(in oklab, var(--line2) 96%, rgba(255, 255, 255, 0.14)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 28px 60px -18px rgba(0, 0, 0, 0.78),
+    0 6px 16px -4px rgba(0, 0, 0, 0.44) !important;
+}
+
+html:root:root[data-shell="desktop"][data-theme="dark"]:not([data-device="phone"]) #v-chat > .composer:focus-within {
+  border-color: color-mix(in oklab, var(--ac) 64%, var(--line2)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    var(--v43-focus-ring),
+    0 26px 56px -18px rgba(0, 0, 0, 0.74) !important;
+}
+
+/* 回到底部按钮自动跟随输入台实际高度浮动 */
+html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > .jump {
+  bottom: calc(var(--tws-dock-top) + 16px) !important;
+  right: 28px !important;
+  z-index: 9 !important;
+  border: 1px solid var(--ds-border) !important;
+  background: color-mix(in oklab, var(--card) 86%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+  box-shadow: var(--apple-hairline-top), 0 10px 26px -10px rgba(24, 20, 48, 0.24) !important;
+}
+
+@media (max-width: 680px) {
+  html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > #chat:has(> .empty) {
+    padding: 16px 16px calc(var(--tws-dock-top) + 40px) 28px !important;
+  }
+  html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat > :is(.composer, .tws-pro-bar),
+  html:root:root[data-shell="desktop"]:not([data-device="phone"]) #v-chat:has(#chat > .empty) > .composer {
+    width: calc(100% - 56px) !important;
+  }
+}
+
+/* 手机端同步消除底部滚动硬裁切：全高画布 + 悬浮毛玻璃输入台 + 柔和滚动边缘遮罩 */
+html:root:root[data-device="phone"][data-shell] #v-chat {
+  --tws-dock-h: var(--m-comp, 112px);
+  --tws-dock-bottom: calc(var(--m-dock-total, 74px) + 8px);
+}
+html:root:root[data-device="phone"][data-shell].m-typing #v-chat {
+  --tws-dock-bottom: calc(8px + var(--m-sb, 0px));
+}
+html:root:root[data-device="phone"][data-shell].kb-open #v-chat {
+  --tws-dock-bottom: 8px;
+}
+html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat {
+  --tws-dock-h: 58px;
+  --tws-dock-bottom: calc(var(--m-dock-total, 74px) + 12px);
+}
+
+html:root:root[data-device="phone"][data-shell] #v-chat > #chat:has(> .empty) {
+  padding: 12px var(--m-pad, 16px) calc(var(--tws-dock-top) + 36px) !important;
+}
+html:root:root[data-device="phone"][data-shell] #v-chat > #chat:not(:has(> .empty)) {
+  padding: 16px var(--m-pad, 16px) calc(var(--tws-dock-top) + 32px) !important;
+}
+html:root:root[data-device="phone"][data-shell] #v-chat:not(.tws-no-dock) > #chat {
+  -webkit-mask-image: var(--tws-chat-mask-v);
+  mask-image: var(--tws-chat-mask-v);
+}
+
+html:root:root[data-device="phone"][data-shell] #v-chat > .composer {
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: var(--tws-dock-bottom) !important;
+  z-index: 12 !important;
+  margin: 0 !important;
+  transition: bottom 0.32s var(--ds-ease), border-color 0.25s var(--ds-ease), box-shadow 0.3s var(--ds-ease) !important;
+}
+html:root:root[data-device="phone"][data-shell] #v-chat > .composer:has(.m-cmp-tray.open) {
+  z-index: 65 !important;
+}
+html:root:root[data-device="phone"][data-shell].m-typing #v-chat > .composer,
+html:root:root[data-device="phone"][data-shell].kb-open #v-chat > .composer {
+  transition: none !important;
+}
+html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat > .tws-pro-bar {
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: var(--tws-dock-bottom) !important;
+  z-index: 12 !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-shell] #v-chat,
+  html:root[data-shell] #v-chat > :is(.composer, .tws-pro-bar) {
+    transition: none !important;
+  }
+}
+
+/* ---------- 9. Windows 高对比度模式回退（Forced Colors Mode，遵循 modern-web-guidance/color） ---------- */
 @media (forced-colors: active) {
   html:root[data-shell] .hm-hero-title {
     background: none !important;
@@ -868,8 +1181,17 @@ html:root[data-tws-motion="paused"] *::after {
   html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .hm-cta.primary, .send) {
     border: 1px solid ButtonText !important;
   }
-  html:root[data-shell] :is(.tws-card, .tws-thread, .hm-stage, .hm-track, .hm-prompt, .hm-tile, .tws-modal, #v-cfg .cfg-sec) {
+  html:root[data-shell] :is(.tws-card, .tws-thread, .hm-stage, .hm-track, .hm-prompt, .hm-tile, .tws-modal, #v-cfg .cfg-sec, .composer, .tws-pro-bar) {
     border: 1px solid CanvasText !important;
+  }
+  html:root:root[data-shell] #v-chat > #chat {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html:root:root[data-shell] #v-chat > :is(.composer, .tws-pro-bar) {
+    background: Canvas !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
   html:root[data-shell] :focus-visible {
     outline: 2px solid Highlight !important;

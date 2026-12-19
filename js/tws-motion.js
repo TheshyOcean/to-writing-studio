@@ -936,9 +936,99 @@
     }
   }
 
+  /* ============================================================
+     4. 对话与首页全高滚动边缘感知（动态同步悬浮输入台高度 + 顶/底滚动状态）
+     ============================================================ */
+  function initChatScrollEdge() {
+    var view = doc.getElementById('v-chat');
+    var chat = doc.getElementById('chat');
+    if (!view || !chat || view._twsScrollEdge) return;
+    view._twsScrollEdge = true;
+
+    var rafId = 0;
+    var lastDockH = -1;
+    var observed = new Set();
+
+    function findActiveDock() {
+      var list = view.querySelectorAll(':scope > .composer, :scope > .tws-pro-bar');
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (!el || el.hidden) continue;
+        var cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if (el.offsetHeight > 0) return el;
+      }
+      return null;
+    }
+
+    function sync() {
+      rafId = 0;
+      var dock = findActiveDock();
+      var h = dock ? Math.round(dock.getBoundingClientRect().height) : 0;
+      if (h !== lastDockH) {
+        lastDockH = h;
+        if (h > 0) {
+          view.style.setProperty('--tws-dock-h', h + 'px');
+          view.classList.remove('tws-no-dock');
+        } else {
+          view.style.setProperty('--tws-dock-h', '0px');
+          view.classList.add('tws-no-dock');
+        }
+      }
+
+      var top = chat.scrollTop;
+      var remaining = chat.scrollHeight - chat.clientHeight - top;
+      view.classList.toggle('tws-scrolled-top', top > 4);
+      view.classList.toggle('tws-scrolled-more', h > 0 && remaining > 12);
+    }
+
+    function schedule() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(sync);
+    }
+
+    var dockRO = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+    function watchDocks() {
+      if (!dockRO) return;
+      var targets = view.querySelectorAll(':scope > .composer, :scope > .tws-pro-bar');
+      for (var i = 0; i < targets.length; i++) {
+        if (!observed.has(targets[i])) {
+          observed.add(targets[i]);
+          dockRO.observe(targets[i]);
+        }
+      }
+      if (!observed.has(chat)) {
+        observed.add(chat);
+        dockRO.observe(chat);
+      }
+    }
+
+    chat.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(function () {
+        watchDocks();
+        schedule();
+      }).observe(view, { childList: true });
+      new MutationObserver(schedule).observe(chat, { childList: true, subtree: true });
+      new MutationObserver(schedule).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-tws-track', 'data-font-scale', 'class', 'style']
+      });
+    }
+
+    watchDocks();
+    sync();
+    if (doc.fonts && doc.fonts.ready) {
+      doc.fonts.ready.then(schedule);
+    }
+  }
+
   function boot() {
     scanFluidHosts(doc);
     mountMotionControl();
+    initChatScrollEdge();
     bodyObserver.observe(doc.body, {
       childList: true,
       subtree: true,
