@@ -39,9 +39,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
       <sparkle:version>4.1.8</sparkle:version>
       <sparkle:shortVersionString>4.1.8</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg" sparkle:edSignature="PsVk0l5bEwQjJRRcrBBQ0jdI5HSM3gbrie8Ee8Hh/yq7NrXWP5RZyoKdDBg1soETx9cMuZ/KGy6mej4qCkKDDQ==" length="64306976" type="application/octet-stream"></enclosure>
+      <enclosure url="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.1.8-beta/ToWritingStudio-Beta-V4.1.8-macOS-arm64.dmg" sparkle:edSignature="PsVk0l5bEwQjJRRcrBBQ0jdI5HSM3gbrie8Ee8Hh/yq7NrXWP5RZyoKdDBg1soETx9cMuZ/KGy6mej4qCkKDDQ==" length="64306976" type="application/octet-stream"></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-4.1.7-to-4.1.8-macOS-arm64.delta" sparkle:deltaFrom="4.1.7" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="0XSQ4uA6YUpiZlfsmS7yUXInWW5BA5mx0wmSCeDpGZ9PxubwRNnmFFLoRJH6OrAu8UdOyEQ4boZSB7XqdnJFCA==" length="3566" type="application/octet-stream"></enclosure>
+        <enclosure url="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.1.8-beta/ToWritingStudio-4.1.7-to-4.1.8-macOS-arm64.delta" sparkle:deltaFrom="4.1.7" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="0XSQ4uA6YUpiZlfsmS7yUXInWW5BA5mx0wmSCeDpGZ9PxubwRNnmFFLoRJH6OrAu8UdOyEQ4boZSB7XqdnJFCA==" length="3566" type="application/octet-stream"></enclosure>
       </sparkle:deltas>
     </item>
     <item>
@@ -51,9 +51,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
       <sparkle:version>4.1.7</sparkle:version>
       <sparkle:shortVersionString>4.1.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.7-macOS-arm64.dmg" sparkle:edSignature="oLQbMWb05JNem07H0b8MTeZWQfOGEn0bzBSvqiTWuCZRnXO6lxgaMaxVIohWVGmcGoOpP6wwpeDP2G1RUiitDg==" length="68307289" type="application/octet-stream"></enclosure>
+      <enclosure url="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.1.7-beta/ToWritingStudio-Beta-V4.1.7-macOS-arm64.dmg" sparkle:edSignature="oLQbMWb05JNem07H0b8MTeZWQfOGEn0bzBSvqiTWuCZRnXO6lxgaMaxVIohWVGmcGoOpP6wwpeDP2G1RUiitDg==" length="68307289" type="application/octet-stream"></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-4.1.6-to-4.1.7-macOS-arm64.delta" sparkle:deltaFrom="4.1.6" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="vyVbihZ1B/RYPMgY7/WUK/i6vyhfnBZXvhUvTkb7npxY1dLLHpkkcDo7lPMag1L341GFDSxyu7jJcgqAjZ/ABg==" length="2894" type="application/octet-stream"></enclosure>
+        <enclosure url="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.1.7-beta/ToWritingStudio-4.1.6-to-4.1.7-macOS-arm64.delta" sparkle:deltaFrom="4.1.6" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:edSignature="vyVbihZ1B/RYPMgY7/WUK/i6vyhfnBZXvhUvTkb7npxY1dLLHpkkcDo7lPMag1L341GFDSxyu7jJcgqAjZ/ABg==" length="2894" type="application/octet-stream"></enclosure>
       </sparkle:deltas>
     </item>
     <item>
@@ -63,37 +63,10 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
       <sparkle:version>4.1.6</sparkle:version>
       <sparkle:shortVersionString>4.1.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.6-macOS-arm64.dmg" sparkle:edSignature="1ohKW4bBpVw3OM+mMXkzX4/+4C7KlRqyhhGDDWwD1B0it7nbNsKRT071UUnbqZN9okjWz7WHFsSbUeTa5+tDDA==" length="70515938" type="application/octet-stream"></enclosure>
-    </item>
-    <item>
-      <title>Beta V4.1.5</title>
-      <link>https://github.com/theshyocean/to-writing-studio/releases/tag/v4.1.5-beta</link>
-      <description>新增账号云备份、冲突版本保护及可选的 API 密钥加密备份。支持启动时检查新版本。</description>
-      <sparkle:version>4.1.5</sparkle:version>
-      <sparkle:shortVersionString>4.1.5</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://to-account-production.up.railway.app/downloads/ToWritingStudio-Beta-V4.1.5-macOS-arm64.dmg" sparkle:edSignature="jsgu+Mxce/5EsHTUHtaKBG3jmhp5jMVJHmxhTvZzTItteVKBZ3wJf38NL3IECthIohGD4MovWuCXQ7zJGu4iAw==" length="68299609" type="application/octet-stream"></enclosure>
-    </item>
-    <item>
-      <title>Beta V4.1.4</title>
-      <link>https://github.com/theshyocean/to-writing-studio/releases/tag/v4.1.4-beta</link>
-      <description>左侧系统配置新增「版本与更新」，支持查看当前版本、检查更新和查看发布说明。</description>
-      <sparkle:version>4.1.4</sparkle:version>
-      <sparkle:shortVersionString>4.1.4</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/theshyocean/to-writing-studio/releases/download/v4.1.4-beta/ToWritingStudio-Beta-V4.1.4-macOS-arm64.dmg" sparkle:edSignature="XFymzHVu7VBZRZjicW5YS0Rqn6zCN8y0ag6/885HDRB7qzJH12KdCe5yK2oJBf1XN3F0Doaq51ryoUwTi2tSDw==" length="67071393" type="application/octet-stream"></enclosure>
-    </item>
-    <item>
-      <title>Beta V4.1.3</title>
-      <link>https://github.com/theshyocean/to-writing-studio/releases/tag/v4.1.3-beta</link>
-      <description>&lt;p&gt;新增应用内检查更新。桌面端默认连接 To Account，登录无需填写服务器地址。&lt;/p&gt;</description>
-      <sparkle:version>4.1.3</sparkle:version>
-      <sparkle:shortVersionString>4.1.3</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/theshyocean/to-writing-studio/releases/download/v4.1.3-beta/ToWritingStudio-Beta-V4.1.3-macOS-arm64.dmg" sparkle:edSignature="ZfSCCmZreVRKYnsdQrRAAj0yYOY5yl796W6ChwQaHKLn2JVid6Tgd1jNiUUjXtKX3HCxnAZq07SRVY3ck88BDg==" length="69416664" type="application/octet-stream"></enclosure>
+      <enclosure url="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.1.6-beta/ToWritingStudio-Beta-V4.1.6-macOS-arm64.dmg" sparkle:edSignature="1ohKW4bBpVw3OM+mMXkzX4/+4C7KlRqyhhGDDWwD1B0it7nbNsKRT071UUnbqZN9okjWz7WHFsSbUeTa5+tDDA==" length="70515938" type="application/octet-stream"></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: NvpAxV2ne1NVACovT4yI+QdHn4DGCbiGm+zWONxzjIRj/cmnhjTo+Nh/1VmLj+LvP4BOqz5Z0vfK2hGoWWflBA==
-length: 8813
+edSignature: pHV3YhIWWZspt1wnJFD4wB7+DDcdP3OC98ZpVAXF8Dl7iyiQgwv7vQnVBXrjavxmQZt/PUpwBQQP46Tm2Iv+AA==
+length: 6540
 -->
