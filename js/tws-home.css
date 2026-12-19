@@ -181,169 +181,718 @@
   color: var(--mut);
 }
 
-/* 严格嵌套圆角：外槽 24px - 8px padding = 内部轨道卡 16px，内部图标 8px */
+/* 开放空间 Claude 风格极简动态图标：彻底零方框、零贴纸底板，纯线条与轻色晕直接悬浮于画境 */
 .hm-tracks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 8px;
-  border-radius: 24px;
-  corner-shape: squircle;
-  background: color-mix(in oklab, var(--card) 58%, transparent);
-  border: 1px solid var(--ds-border, var(--v43-hairline, var(--line)));
+  gap: clamp(18px, 4vw, 48px);
+  padding: 6px 8px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
 }
 
 :root[data-shell] .hm-track {
+  --tr-ac: #5847d4;
+  --tr-ac2: #7e6df0;
+  --tr-wash: rgba(88, 71, 212, 0.11);
+  --tr-fill: rgba(88, 71, 212, 0.16);
   position: relative;
   display: flex !important;
   flex-direction: column;
-  align-items: stretch !important;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px;
+  text-align: center;
   width: 100%;
-  min-block-size: 128px;
-  padding: 16px !important;
-  border-radius: 16px !important;
-  corner-shape: squircle;
-  border: 1px solid color-mix(in oklab, var(--line2) 56%, transparent) !important;
-  background: color-mix(in oklab, var(--card) 74%, transparent) !important;
+  min-block-size: 0;
+  padding: 6px 4px 10px !important;
+  border-radius: 24px !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
   color: var(--fg) !important;
   cursor: pointer;
+  transition:
+    opacity 0.26s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.32s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
 }
 
-:root[data-shell] .hm-tracks.tws-fluid-ready > .hm-track.on {
-  background-color: transparent !important;
+:root[data-shell] .hm-track[data-hm-track="pro"] {
+  --tr-ac: #246ec2;
+  --tr-ac2: #4b94e6;
+  --tr-wash: rgba(36, 110, 194, 0.11);
+  --tr-fill: rgba(36, 110, 194, 0.16);
+}
+:root[data-shell] .hm-track[data-hm-track="novel"] {
+  --tr-ac: #5847d4;
+  --tr-ac2: #7e6df0;
+  --tr-wash: rgba(88, 71, 212, 0.11);
+  --tr-fill: rgba(88, 71, 212, 0.16);
+}
+:root[data-shell] .hm-track[data-hm-track="thesis"] {
+  --tr-ac: #1d7d58;
+  --tr-ac2: #3ca379;
+  --tr-wash: rgba(29, 125, 88, 0.11);
+  --tr-fill: rgba(29, 125, 88, 0.16);
+}
+
+:root[data-shell][data-theme="dark"] .hm-track[data-hm-track="pro"] {
+  --tr-ac: #6fb3f7;
+  --tr-ac2: #9fd1ff;
+  --tr-wash: rgba(111, 179, 247, 0.15);
+  --tr-fill: rgba(111, 179, 247, 0.22);
+}
+:root[data-shell][data-theme="dark"] .hm-track[data-hm-track="novel"] {
+  --tr-ac: #a799ff;
+  --tr-ac2: #cdc4ff;
+  --tr-wash: rgba(167, 153, 255, 0.15);
+  --tr-fill: rgba(167, 153, 255, 0.22);
+}
+:root[data-shell][data-theme="dark"] .hm-track[data-hm-track="thesis"] {
+  --tr-ac: #5ed4a4;
+  --tr-ac2: #a8edd0;
+  --tr-wash: rgba(94, 212, 164, 0.15);
+  --tr-fill: rgba(94, 212, 164, 0.22);
+}
+
+:root[data-shell] .hm-track:hover {
+  transform: none !important;
+  background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
 :root[data-shell] .hm-track.on {
-  border-color: color-mix(in srgb, var(--ac) 56%, transparent) !important;
-  background: color-mix(in srgb, var(--ac) 10%, var(--card)) !important;
+  border: 0 !important;
+  background: transparent !important;
 }
 
-.hm-track-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
+:root[data-shell] .hm-track[data-hm-peek-open="1"] .hm-track-art {
+  opacity: 0.28 !important;
+  transform: scale(0.92) !important;
 }
 
-.hm-track-no {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 22px;
-  padding: 1px 7px;
-  border-radius: 7px;
-  background: var(--track);
-  color: var(--mut);
-  font-family: var(--num) !important;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.71875rem;
-  font-weight: 600;
-  transition: background-color 0.3s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)), color 0.3s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+:root[data-shell] .hm-track[data-hm-peek-open="1"] .hm-track-name,
+:root[data-shell] .hm-track[data-hm-peek-open="1"] .hm-track-bar {
+  opacity: 0.35 !important;
 }
 
-.hm-track.on .hm-track-no {
-  background: var(--ac);
-  color: var(--onac);
-}
-
-.hm-track-ico {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 14%, var(--card)), var(--soft));
-  border: 1px solid color-mix(in srgb, var(--ac) 22%, var(--line));
-  color: var(--ink);
+/* Claude 风格无边框通透矢量图标容器 */
+.hm-track-art {
+  position: relative;
   display: inline-grid;
   place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  overflow: visible;
   flex: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    opacity 0.24s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.38s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform;
 }
 
-.hm-track-ico .tws-ph-ico {
-  width: 17px;
-  height: 17px;
+.hm-track.on .hm-track-art {
+  transform: translate3d(0, -3px, 0) scale(1.06);
 }
 
-.hm-track-state {
-  margin-left: auto;
-  font-size: 0.6875rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ac) 14%, transparent);
-  color: var(--ink);
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(-2px);
-  transition: opacity 0.3s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.3s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+@media (prefers-reduced-motion: no-preference) {
+  .hm-track:not(.on):hover .hm-track-art {
+    transform: translate3d(0, -5px, 0) scale(1.07);
+  }
+  .hm-track.on:hover .hm-track-art {
+    transform: translate3d(0, -6px, 0) scale(1.09);
+  }
+  .hm-track:active .hm-track-art {
+    transform: translate3d(0, 0, 0) scale(0.96) !important;
+  }
 }
 
-.hm-track.on .hm-track-state {
+/* ---------- Claude 极简线条动态图标样式与缓动编排 ---------- */
+.hm-cl-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hm-cl-svg .cl-wash {
+  fill: var(--tr-wash, var(--soft));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.32s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.42s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)), opacity 0.32s;
+  opacity: 0.72;
+}
+
+.hm-track:hover .hm-cl-svg .cl-wash,
+.hm-track.on .hm-cl-svg .cl-wash {
   opacity: 1;
-  transform: none;
+  fill: var(--tr-fill, var(--soft));
 }
 
-.hm-track-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.hm-cl-svg .cl-ink,
+.hm-cl-svg .cl-nib-body,
+.hm-cl-svg .cl-nib-collar,
+.hm-cl-svg .cl-page-fill,
+.hm-cl-svg .cl-bezel,
+.hm-cl-svg .cl-needle-s {
+  stroke: var(--fg);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hm-cl-svg .cl-nib-body,
+.hm-cl-svg .cl-page-fill,
+.hm-cl-svg .cl-bezel {
+  fill: color-mix(in oklab, var(--paper) 92%, transparent);
+}
+
+.hm-cl-svg .cl-nib-collar {
+  fill: var(--tr-fill, var(--soft));
+}
+
+.hm-cl-svg .cl-guide,
+.hm-cl-svg .cl-page-lines,
+.hm-cl-svg .cl-ticks {
+  stroke: color-mix(in oklab, var(--fg2) 48%, transparent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hm-cl-svg .cl-ink-wave,
+.hm-cl-svg .cl-ac-stroke,
+.hm-cl-svg .cl-burst-ray {
+  stroke: var(--tr-ac, var(--ac));
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hm-cl-svg .cl-dot-ac,
+.hm-cl-svg .cl-burst-core,
+.hm-cl-svg .cl-drift-a,
+.hm-cl-svg .cl-drift-b,
+.hm-cl-svg .cl-pivot {
+  fill: var(--tr-ac, var(--ac));
+}
+
+.hm-cl-svg .cl-orbit-ring {
+  stroke: color-mix(in oklab, var(--tr-ac, var(--ac)) 48%, transparent);
+  stroke-width: 1.4;
+  stroke-dasharray: 2.5 5.5;
+  stroke-linecap: round;
+}
+
+.hm-cl-svg .cl-needle-n {
+  fill: var(--tr-ac, var(--ac));
+  stroke: var(--tr-ac, var(--ac));
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.hm-cl-svg .cl-needle-s {
+  fill: color-mix(in oklab, var(--paper) 94%, transparent);
+  stroke-width: 1.9;
+}
+
+.hm-cl-svg .cl-leaf-fill {
+  fill: var(--tr-fill, var(--soft));
+  stroke: var(--tr-ac, var(--ac));
+  stroke-width: 1.85;
+  stroke-linejoin: round;
+}
+
+/* 01 专业作家：钢笔悬笔呼吸 + 墨迹书写回流 + Claude 微星轻转 */
+.hm-cl-pro .cl-nib {
+  transform-origin: 41px 61px;
+  transition: transform 0.45s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hm-cl-pro .cl-spark {
+  transform-origin: 29px 32px;
+  transition: transform 0.5s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hm-cl-pro .cl-ink-wave {
+  stroke-dasharray: 104;
+  stroke-dashoffset: 0;
+}
+
+/* 02 个人小说：Claude 有机八芒星芒轻转呼吸 + 书页舒展 */
+.hm-cl-novel .cl-starburst {
+  transform-origin: 48px 28px;
+  transition: transform 0.5s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hm-cl-novel .cl-page-l {
+  transform-origin: 48px 61px;
+  transition: transform 0.45s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hm-cl-novel .cl-page-r {
+  transform-origin: 48px 61px;
+  transition: transform 0.45s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* 03 学生论文：细虚线轨道慢旋 + 罗盘指针寻北 + 竹叶轻曳 */
+.hm-cl-thesis .cl-orbit {
+  transform-origin: 48px 49px;
+}
+.hm-cl-thesis .cl-needle {
+  transform-origin: 48px 49px;
+  transition: transform 0.5s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hm-cl-thesis .cl-leaf {
+  transform-origin: 68px 29px;
+  transition: transform 0.45s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm-cl-svg .cl-wash {
+    animation: clWashBreath 6.4s ease-in-out infinite;
+  }
+  .hm-cl-pro .cl-nib {
+    animation: clNibPoise 5.4s ease-in-out infinite;
+  }
+  .hm-cl-pro .cl-spark {
+    animation: clSparkSpin 11s linear infinite;
+  }
+  .hm-track:hover .hm-cl-pro .cl-nib,
+  .hm-track.on .hm-cl-pro .cl-nib {
+    animation: clNibWrite 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .hm-track:hover .hm-cl-pro .cl-ink-wave {
+    animation: clInkDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  }
+
+  .hm-cl-novel .cl-starburst {
+    animation: clStarDrift 18s linear infinite;
+  }
+  .hm-cl-novel .cl-drift-a {
+    animation: clDotFloat 4.4s ease-in-out infinite;
+  }
+  .hm-cl-novel .cl-drift-b {
+    animation: clDotFloat 5.2s ease-in-out 1.4s infinite;
+  }
+  .hm-track:hover .hm-cl-novel .cl-page-l,
+  .hm-track.on .hm-cl-novel .cl-page-l {
+    transform: rotate(-3.5deg) translate3d(-1px, -1px, 0);
+  }
+  .hm-track:hover .hm-cl-novel .cl-page-r,
+  .hm-track.on .hm-cl-novel .cl-page-r {
+    transform: rotate(3.5deg) translate3d(1px, -1px, 0);
+  }
+  .hm-track:hover .hm-cl-novel .cl-starburst,
+  .hm-track.on .hm-cl-novel .cl-starburst {
+    animation: clStarBloom 8s linear infinite;
+  }
+
+  .hm-cl-thesis .cl-orbit {
+    animation: clOrbitSpin 32s linear infinite;
+  }
+  .hm-cl-thesis .cl-needle {
+    animation: clNeedleSeek 5.6s ease-in-out infinite;
+  }
+  .hm-cl-thesis .cl-leaf {
+    animation: clLeafSway 4.8s ease-in-out infinite;
+  }
+  .hm-track:hover .hm-cl-thesis .cl-needle,
+  .hm-track.on .hm-cl-thesis .cl-needle {
+    animation: none;
+    transform: rotate(0deg) scale(1.06);
+  }
+  .hm-track:hover .hm-cl-thesis .cl-orbit {
+    animation-duration: 14s;
+  }
+
+  @keyframes clWashBreath {
+    0%, 100% { transform: scale(0.95); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes clNibPoise {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0.5px, -2px, 0) rotate(-2.5deg); }
+  }
+  @keyframes clNibWrite {
+    0%, 100% { transform: translate3d(0, -1px, 0) rotate(-2deg); }
+    35% { transform: translate3d(2.5px, -3.5px, 0) rotate(-6deg); }
+    70% { transform: translate3d(-1.5px, -1.5px, 0) rotate(1.5deg); }
+  }
+  @keyframes clInkDraw {
+    0% { stroke-dashoffset: 104; opacity: 0.35; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+  }
+  @keyframes clSparkSpin {
+    from { transform: rotate(0deg) scale(0.95); }
+    50% { transform: rotate(180deg) scale(1.08); }
+    to { transform: rotate(360deg) scale(0.95); }
+  }
+  @keyframes clStarDrift {
+    from { transform: rotate(0deg) scale(0.96); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    to { transform: rotate(360deg) scale(0.96); }
+  }
+  @keyframes clStarBloom {
+    from { transform: translate3d(0, -3px, 0) rotate(0deg) scale(1.1); }
+    50% { transform: translate3d(0, -5px, 0) rotate(180deg) scale(1.18); }
+    to { transform: translate3d(0, -3px, 0) rotate(360deg) scale(1.1); }
+  }
+  @keyframes clDotFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.55; }
+    50% { transform: translate3d(0, -3.5px, 0); opacity: 1; }
+  }
+  @keyframes clOrbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes clNeedleSeek {
+    0%, 100% { transform: rotate(-10deg); }
+    45% { transform: rotate(11deg); }
+    72% { transform: rotate(-4deg); }
+  }
+  @keyframes clLeafSway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+  }
 }
 
 .hm-track-name {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  flex-wrap: wrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.24s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .hm-track-name b {
   font-family: var(--zh) !important;
-  font-size: 1.03125rem;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  color: var(--fg2);
+  line-height: 1.4;
+  text-wrap: balance;
+  transition: color 0.26s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.hm-track:hover .hm-track-name b {
   color: var(--fg);
-  line-height: 1.3;
 }
 
 .hm-track.on .hm-track-name b {
   color: var(--ink);
 }
 
-.hm-track-name .lat {
-  font-size: 0.8125rem;
-  color: var(--mut);
+/* 极简选中指示胶囊：仅当前模块在标题下方浮现一抹细微主题流光 */
+.hm-track-bar {
+  display: block;
+  width: 24px;
+  height: 2.5px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background: var(--tws-grad, linear-gradient(90deg, var(--ac), var(--ac2)));
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition:
+    opacity 0.28s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.34s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.hm-track-desc {
-  font-size: 0.78125rem;
-  line-height: 1.5;
+.hm-track.on .hm-track-bar {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* ---------- Apple 风格悬停长停展开浮卡（原位放大 · 离开原轨迹收回） ---------- */
+html:root:root[data-shell] .hm-track-peek {
+  --peek-ac: var(--ac);
+  --peek-ink: var(--ink);
+  --peek-soft: var(--soft);
+  --peek-glow: var(--glow);
+  --peek-grad: var(--tws-grad, linear-gradient(135deg, var(--ac), var(--ac2)));
+  position: fixed;
+  z-index: 9400;
+  box-sizing: border-box;
+  border-radius: 24px;
+  corner-shape: squircle;
+  padding: 20px;
+  border: 1px solid color-mix(in oklab, var(--peek-ac) 30%, rgba(255, 255, 255, 0.78));
+  background:
+    radial-gradient(320px 160px at 14% 0%, color-mix(in oklab, var(--peek-ac) 13%, transparent), transparent 72%),
+    color-mix(in oklab, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5) !important;
+  backdrop-filter: blur(26px) saturate(1.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 28px 64px -20px rgba(20, 16, 48, 0.34),
+    0 6px 18px -6px rgba(20, 16, 48, 0.12);
+  color: var(--fg);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+html:root:root[data-shell][data-theme="dark"] .hm-track-peek {
+  border-color: color-mix(in oklab, var(--peek-ac) 42%, rgba(255, 255, 255, 0.12));
+  background:
+    radial-gradient(320px 160px at 14% 0%, color-mix(in oklab, var(--peek-ac) 16%, transparent), transparent 72%),
+    color-mix(in oklab, var(--card) 86%, #111018);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 32px 72px -20px rgba(0, 0, 0, 0.76),
+    0 6px 18px -6px rgba(0, 0, 0, 0.42);
+}
+
+/* 三轨专属语义色彩：悬停任一模块即呈现该模块自身色域 */
+html:root:root[data-shell] .hm-track-peek[data-peek-track="pro"] {
+  --peek-ac: #246ec2;
+  --peek-ink: #1b5496;
+  --peek-soft: #e9f4ff;
+  --peek-glow: rgba(36, 110, 194, 0.34);
+  --peek-grad: linear-gradient(135deg, #1f66b8 0%, #317fd4 52%, #4e99e8 100%);
+}
+html:root:root[data-shell][data-theme="dark"] .hm-track-peek[data-peek-track="pro"] {
+  --peek-ac: #4b94e6;
+  --peek-ink: #b8dcff;
+  --peek-soft: #1b2c42;
+  --peek-glow: rgba(111, 179, 247, 0.42);
+}
+
+html:root:root[data-shell] .hm-track-peek[data-peek-track="novel"] {
+  --peek-ac: #5847d4;
+  --peek-ink: #3f31b0;
+  --peek-soft: #eeebfe;
+  --peek-glow: rgba(88, 71, 212, 0.36);
+  --peek-grad: linear-gradient(135deg, #4e3ec7 0%, #6655de 50%, #8372f2 100%);
+}
+html:root:root[data-shell][data-theme="dark"] .hm-track-peek[data-peek-track="novel"] {
+  --peek-ac: #8273f0;
+  --peek-ink: #d4ccff;
+  --peek-soft: #292446;
+  --peek-glow: rgba(150, 135, 248, 0.44);
+}
+
+html:root:root[data-shell] .hm-track-peek[data-peek-track="thesis"] {
+  --peek-ac: #1d7d58;
+  --peek-ink: #145e41;
+  --peek-soft: #e6f7ef;
+  --peek-glow: rgba(29, 125, 88, 0.34);
+  --peek-grad: linear-gradient(135deg, #19704e 0%, #248a62 52%, #3ca67b 100%);
+}
+html:root:root[data-shell][data-theme="dark"] .hm-track-peek[data-peek-track="thesis"] {
+  --peek-ac: #3ca379;
+  --peek-ink: #a8edd0;
+  --peek-soft: #1a3129;
+  --peek-glow: rgba(82, 196, 150, 0.4);
+}
+
+.hm-peek-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hm-peek-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm-peek-art {
+  --tr-ac: var(--peek-ac);
+  --tr-wash: color-mix(in oklab, var(--peek-ac) 13%, transparent);
+  --tr-fill: color-mix(in oklab, var(--peek-ac) 18%, transparent);
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  corner-shape: squircle;
+  overflow: visible;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.hm-peek-art .hm-cl-svg {
+  width: 56px;
+  height: 56px;
+}
+
+.hm-peek-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hm-peek-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hm-peek-title-row b {
+  font-family: var(--zh) !important;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+.hm-peek-pill {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.33;
+  background: var(--track);
+  color: var(--mut);
+  flex: none;
+}
+
+.hm-peek-pill.on {
+  background: var(--peek-soft);
+  color: var(--peek-ink);
+  font-weight: 600;
+}
+
+.hm-peek-sub {
+  font-size: 0.875rem;
+  line-height: 1.43;
+  color: var(--peek-ink);
+  font-weight: 500;
+}
+
+.hm-peek-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--fg2);
   text-wrap: pretty;
 }
 
-.hm-track-tags {
+.hm-peek-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
-.hm-track-tag {
-  font-size: 0.6875rem;
+.hm-peek-tag {
+  font-size: 0.75rem;
+  line-height: 1.33;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--peek-soft);
+  color: var(--peek-ink);
+  border: 1px solid color-mix(in oklab, var(--peek-ac) 24%, transparent);
+}
+
+.hm-peek-steps {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--paper) 78%, transparent);
+  border: 1px solid var(--ds-border-subtle, var(--line));
+}
+
+.hm-peek-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  color: var(--fg);
+}
+
+.hm-peek-step i {
+  font-style: normal;
+  font-family: var(--num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--peek-soft);
+  color: var(--peek-ink);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.hm-peek-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.hm-peek-state-note {
+  font-size: 0.75rem;
+  line-height: 1.33;
   color: var(--mut);
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  line-height: 1.35;
+  margin-inline-end: auto;
 }
 
-.hm-track.on .hm-track-tag {
-  border-color: color-mix(in srgb, var(--ac) 28%, var(--line));
-  color: var(--fg2);
+html:root:root[data-shell] .hm-peek-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  padding: 6px 14px !important;
+  border-radius: 12px !important;
+  corner-shape: squircle;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.43 !important;
+  cursor: pointer;
+  transition: transform 0.22s var(--v43-ease, cubic-bezier(0.22, 1, 0.36, 1)), filter 0.22s, background-color 0.22s, border-color 0.22s !important;
+}
+
+html:root:root[data-shell] .hm-peek-btn.primary {
+  flex: 1;
+  background: var(--peek-grad) !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -10px var(--peek-glow) !important;
+}
+
+html:root:root[data-shell] .hm-peek-btn.primary:hover {
+  filter: brightness(1.06);
+  transform: translate3d(0, -1px, 0);
+}
+
+html:root:root[data-shell] .hm-peek-btn.ghost {
+  background: color-mix(in oklab, var(--paper) 88%, transparent) !important;
+  border: 1px solid var(--ds-border, var(--line2)) !important;
+  color: var(--fg2) !important;
+}
+
+html:root:root[data-shell] .hm-peek-btn.ghost:hover {
+  border-color: var(--peek-ac) !important;
+  color: var(--peek-ink) !important;
+  background: var(--peek-soft) !important;
+}
+
+@media (forced-colors: active) {
+  html:root:root[data-shell] .hm-track-peek {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
 
 /* ---------- 第三层：差异化非对称 Bento 专属工作台（外层 24px - 16px pad -> 内部 16px 卡片） ---------- */
@@ -928,54 +1477,38 @@ html:root[data-device="phone"][data-shell] #chat:has(> .empty) {
 
 :root[data-device="phone"] .hm-tracks {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  padding: 4px;
-  border-radius: 16px;
+  gap: 12px;
+  padding: 6px 2px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   width: 100%;
   box-sizing: border-box;
 }
 
 :root[data-device="phone"] .hm-track {
   min-width: 0 !important;
-  min-height: 88px;
-  padding: 9px 7px !important;
-  gap: 5px;
-  border-radius: 12px !important;
+  min-block-size: 0;
+  padding: 6px 2px 8px !important;
+  gap: 9px;
+  border-radius: 20px !important;
   box-sizing: border-box;
 }
 
-:root[data-device="phone"] .hm-track-top {
-  gap: 5px;
-}
-
-:root[data-device="phone"] .hm-track-ico {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-}
-
-:root[data-device="phone"] .hm-track-ico .tws-ph-ico {
-  width: 14px;
-  height: 14px;
-}
-
-:root[data-device="phone"] .hm-track-state,
-:root[data-device="phone"] .hm-track-tags,
-:root[data-device="phone"] .hm-track-name .lat {
-  display: none;
+:root[data-device="phone"] .hm-track-art {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
 }
 
 :root[data-device="phone"] .hm-track-name b {
   font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-:root[data-device="phone"] .hm-track-desc {
-  font-size: 0.6875rem;
-  line-height: 1.38;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+:root[data-device="phone"] .hm-track-bar {
+  width: 20px;
+  margin-top: -4px;
 }
 
 :root[data-device="phone"] .hm-stage {

@@ -22,6 +22,72 @@
     });
   }
 
+  function claudeTrackArtSvg(trackId) {
+    if (trackId === 'pro') {
+      return (
+        '<svg class="hm-cl-svg hm-cl-pro" viewBox="0 0 96 96" fill="none" aria-hidden="true">' +
+          '<circle class="cl-wash" cx="46" cy="50" r="28"/>' +
+          '<path class="cl-guide" d="M20 72.5 H76"/>' +
+          '<path class="cl-ink-wave" d="M23 67.5 C31 61.5 37 73.5 45.5 67.5 C53.5 61.8 60.5 71 71 65.5" pathLength="100"/>' +
+          '<g class="cl-nib">' +
+            '<path class="cl-nib-body" d="M40.5 61.5 L51.5 33.5 L65.5 47.5 L40.5 61.5 Z"/>' +
+            '<path class="cl-nib-collar" d="M52.5 32.5 L66.5 46.5 L72.5 40.5 C74.5 38.5 74.5 35.2 72.5 33.2 L65.8 26.5 C63.8 24.5 60.5 24.5 58.5 26.5 Z"/>' +
+            '<path class="cl-ink" d="M40.5 61.5 L52.5 49.5"/>' +
+            '<circle class="cl-dot-ac" cx="54.2" cy="47.8" r="2.3"/>' +
+          '</g>' +
+          '<g class="cl-spark">' +
+            '<path class="cl-ac-stroke" d="M29 27 V37 M24 32 H34 M25.5 28.5 L32.5 35.5 M32.5 28.5 L25.5 35.5"/>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+    if (trackId === 'thesis') {
+      return (
+        '<svg class="hm-cl-svg hm-cl-thesis" viewBox="0 0 96 96" fill="none" aria-hidden="true">' +
+          '<circle class="cl-wash" cx="48" cy="49" r="28"/>' +
+          '<g class="cl-orbit">' +
+            '<circle class="cl-orbit-ring" cx="48" cy="49" r="30.5"/>' +
+            '<circle class="cl-dot-ac" cx="48" cy="18.5" r="2.4"/>' +
+          '</g>' +
+          '<circle class="cl-bezel" cx="48" cy="49" r="20.5"/>' +
+          '<path class="cl-ticks" d="M48 31.5 V34.5 M48 63.5 V66.5 M30.5 49 H33.5 M62.5 49 H65.5"/>' +
+          '<g class="cl-needle">' +
+            '<path class="cl-needle-n" d="M48 34.5 L52.8 49 L48 46.8 L43.2 49 Z"/>' +
+            '<path class="cl-needle-s" d="M48 63.5 L52.8 49 L48 51.2 L43.2 49 Z"/>' +
+            '<circle class="cl-pivot" cx="48" cy="49" r="2.4"/>' +
+          '</g>' +
+          '<g class="cl-leaf">' +
+            '<path class="cl-leaf-fill" d="M68 29 C70 21 77 18 82 19 C81 24 77 30 68 29 Z"/>' +
+            '<path class="cl-ac-stroke" d="M66.5 30.5 L78 21.5"/>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+    /* novel: open minimalist storybook + iconic Claude organic starburst */
+    return (
+      '<svg class="hm-cl-svg hm-cl-novel" viewBox="0 0 96 96" fill="none" aria-hidden="true">' +
+        '<circle class="cl-wash" cx="48" cy="47" r="28"/>' +
+        '<g class="cl-starburst">' +
+          '<path class="cl-burst-ray" d="M48 16.5 V39.5 M36.5 28 H59.5 M39.9 19.9 L56.1 36.1 M56.1 19.9 L39.9 36.1"/>' +
+          '<circle class="cl-burst-core" cx="48" cy="28" r="2.8"/>' +
+        '</g>' +
+        '<circle class="cl-drift-a" cx="29.5" cy="28" r="2.1"/>' +
+        '<circle class="cl-drift-b" cx="67.5" cy="31" r="1.7"/>' +
+        '<g class="cl-book">' +
+          '<g class="cl-page-l">' +
+            '<path class="cl-page-fill" d="M48 73 C40.5 68 30 66.5 20.5 69.5 V46.5 C30 43.5 40.5 45 48 50.5 Z"/>' +
+            '<path class="cl-page-lines" d="M27 53.5 C32.5 52.3 37.5 53 42 55.2 M27 60 C32.5 58.8 37.5 59.5 42 61.7"/>' +
+          '</g>' +
+          '<g class="cl-page-r">' +
+            '<path class="cl-page-fill" d="M48 73 C55.5 68 66 66.5 75.5 69.5 V46.5 C66 43.5 55.5 45 48 50.5 Z"/>' +
+            '<path class="cl-page-lines" d="M69 53.5 C63.5 52.3 58.5 53 54 55.2 M69 60 C63.5 58.8 58.5 59.5 54 61.7"/>' +
+          '</g>' +
+          '<path class="cl-ink" d="M48 50.5 V73"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
   var TRACKS = {
     pro: {
       id: 'pro',
@@ -403,18 +469,11 @@
       var on = id === activeTrack;
       return (
         '<button type="button" role="tab" class="hm-track' + (on ? ' on' : '') + '" data-hm-track="' + tr.id + '" aria-selected="' + String(on) + '">' +
-          '<div class="hm-track-top">' +
-            '<span class="hm-track-no">' + tr.no + '</span>' +
-            '<span class="hm-track-ico">' + ico(tr.icon) + '</span>' +
-            '<span class="hm-track-state">当前</span>' +
-          '</div>' +
-          '<div class="hm-track-body">' +
-            '<div class="hm-track-name"><b>' + esc(tr.name) + '</b></div>' +
-            '<span class="hm-track-desc">' + esc(tr.shortDesc) + '</span>' +
-          '</div>' +
-          '<div class="hm-track-tags">' +
-            tr.tags.map(function (tg) { return '<span class="hm-track-tag">' + esc(tg) + '</span>'; }).join('') +
-          '</div>' +
+          '<span class="hm-track-art" aria-hidden="true">' +
+            claudeTrackArtSvg(tr.id) +
+          '</span>' +
+          '<span class="hm-track-name"><b>' + esc(tr.name) + '</b></span>' +
+          '<span class="hm-track-bar" aria-hidden="true"></span>' +
         '</button>'
       );
     }).join('');
@@ -437,10 +496,6 @@
       '</div>' +
 
       '<section class="hm-tracks-wrap" aria-label="三大创作模块">' +
-        '<div class="hm-section-kicker">' +
-          '<span class="hm-kicker-label">选择创作模块</span>' +
-          '<span class="hm-kicker-hint">专业作家 · 个人小说 · 学生论文与文章</span>' +
-        '</div>' +
         '<div class="hm-tracks" id="twsHomeTrackSeg" role="tablist" aria-label="选择创作模块">' +
           tracksHtml +
         '</div>' +
@@ -968,10 +1023,391 @@
     }
   }
 
+  /* ============================================================
+     Apple 风格悬停长停原位展开 · 离开原轨迹收回（模块介绍浮卡）
+     ============================================================ */
+  var peekState = {
+    dwellTimer: 0,
+    leaveTimer: 0,
+    dwellBtn: null,
+    el: null,
+    originBtn: null,
+    trackId: '',
+    closing: false,
+    openAnim: null,
+    closeAnim: null,
+    innerAnim: null,
+    arriveTimer: 0
+  };
+
+  function peekReduced() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearPeekTimers() {
+    if (peekState.dwellTimer) { clearTimeout(peekState.dwellTimer); peekState.dwellTimer = 0; }
+    if (peekState.leaveTimer) { clearTimeout(peekState.leaveTimer); peekState.leaveTimer = 0; }
+    if (peekState.arriveTimer) { clearTimeout(peekState.arriveTimer); peekState.arriveTimer = 0; }
+    peekState.dwellBtn = null;
+  }
+
+  function peekAnchorEl(btn) {
+    if (!btn || !btn.isConnected) return null;
+    return btn.querySelector('.hm-track-art') || btn;
+  }
+
+  function releaseOriginBtn(btn, pulse) {
+    if (!btn || !btn.isConnected) return;
+    btn.removeAttribute('data-hm-peek-open');
+    var anchor = peekAnchorEl(btn);
+    if (pulse && anchor && !peekReduced()) {
+      anchor.classList.remove('tws-dock-pulse');
+      void anchor.offsetWidth;
+      anchor.classList.add('tws-dock-pulse');
+      setTimeout(function () { anchor.classList.remove('tws-dock-pulse'); }, 360);
+    }
+  }
+
+  function hardDestroyPeek() {
+    clearPeekTimers();
+    if (peekState.openAnim) { try { peekState.openAnim.cancel(); } catch (e) {} peekState.openAnim = null; }
+    if (peekState.closeAnim) { try { peekState.closeAnim.cancel(); } catch (e) {} peekState.closeAnim = null; }
+    if (peekState.innerAnim) { try { peekState.innerAnim.cancel(); } catch (e) {} peekState.innerAnim = null; }
+    if (peekState.originBtn) {
+      releaseOriginBtn(peekState.originBtn, false);
+      peekState.originBtn = null;
+    }
+    if (peekState.el) {
+      peekState.el.remove();
+      peekState.el = null;
+    }
+    peekState.trackId = '';
+    peekState.closing = false;
+  }
+
+  function calcPeekDelta(fromRect, toRect) {
+    var fx = fromRect.left + fromRect.width * 0.5;
+    var fy = fromRect.top + fromRect.height * 0.5;
+    var tx = toRect.left + toRect.width * 0.5;
+    var ty = toRect.top + toRect.height * 0.5;
+    return {
+      dx: fx - tx,
+      dy: fy - ty,
+      sx: Math.max(0.28, Math.min(0.96, fromRect.width / Math.max(1, toRect.width))),
+      sy: Math.max(0.24, Math.min(0.96, fromRect.height / Math.max(1, toRect.height)))
+    };
+  }
+
+  function closeTrackPeek(immediate) {
+    clearPeekTimers();
+    var el = peekState.el;
+    if (!el) return;
+    if (immediate || peekState.closing) {
+      if (immediate) hardDestroyPeek();
+      return;
+    }
+
+    peekState.closing = true;
+    el.classList.add('is-closing');
+    el.style.pointerEvents = 'none';
+    if (peekState.openAnim) { try { peekState.openAnim.cancel(); } catch (e) {} peekState.openAnim = null; }
+    if (peekState.innerAnim) { try { peekState.innerAnim.cancel(); } catch (e) {} peekState.innerAnim = null; }
+
+    var originBtn = peekState.originBtn;
+    if (originBtn && !originBtn.isConnected && peekState.trackId) {
+      originBtn = doc.querySelector('#twsHomeTrackSeg [data-hm-track="' + peekState.trackId + '"]');
+    }
+    var fromRect = el.getBoundingClientRect();
+    var anchor = peekAnchorEl(originBtn);
+    var targetRect = anchor ? anchor.getBoundingClientRect() : null;
+    var validTarget = targetRect && targetRect.width >= 24 && targetRect.height >= 24;
+
+    if (peekReduced() || !validTarget || typeof el.animate !== 'function') {
+      releaseOriginBtn(originBtn, false);
+      if (typeof el.animate === 'function') {
+        var fade = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' });
+        fade.onfinish = fade.oncancel = function () {
+          if (peekState.el === el) hardDestroyPeek();
+        };
+      } else {
+        hardDestroyPeek();
+      }
+      return;
+    }
+
+    var delta = calcPeekDelta(targetRect, fromRect);
+    var inner = el.querySelector('.hm-peek-inner');
+    if (inner && typeof inner.animate === 'function') {
+      peekState.innerAnim = inner.animate([
+        { opacity: 1, transform: 'translate3d(0,0,0)' },
+        { opacity: 0, transform: 'translate3d(0,-4px,0)' }
+      ], {
+        duration: 140,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      });
+    }
+
+    var dur = 320;
+    var arrived = false;
+    peekState.arriveTimer = setTimeout(function () {
+      if (arrived) return;
+      arrived = true;
+      releaseOriginBtn(originBtn, true);
+    }, Math.round(dur * 0.72));
+
+    var anim = el.animate([
+      { transform: 'translate3d(0,0,0) scale(1,1)', opacity: 1, offset: 0 },
+      { transform: 'translate3d(' + (delta.dx * 0.74).toFixed(1) + 'px,' + (delta.dy * 0.74).toFixed(1) + 'px,0) scale(' + (1 - (1 - delta.sx) * 0.74).toFixed(4) + ',' + (1 - (1 - delta.sy) * 0.74).toFixed(4) + ')', opacity: 0.9, offset: 0.68 },
+      { transform: 'translate3d(' + delta.dx.toFixed(1) + 'px,' + delta.dy.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')', opacity: 0, offset: 1 }
+    ], {
+      duration: dur,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      fill: 'forwards'
+    });
+    peekState.closeAnim = anim;
+    anim.onfinish = anim.oncancel = function () {
+      if (!arrived) {
+        arrived = true;
+        releaseOriginBtn(originBtn, false);
+      }
+      if (peekState.el === el) hardDestroyPeek();
+    };
+  }
+
+  function schedulePeekLeave() {
+    if (peekState.leaveTimer) clearTimeout(peekState.leaveTimer);
+    peekState.leaveTimer = setTimeout(function () {
+      peekState.leaveTimer = 0;
+      closeTrackPeek(false);
+    }, 140);
+  }
+
+  function openTrackPeek(trackBtn, em) {
+    if (!trackBtn || !trackBtn.isConnected) return;
+    var trackId = trackBtn.getAttribute('data-hm-track');
+    var tr = TRACKS[trackId];
+    if (!tr) return;
+
+    if (peekState.el && !peekState.closing && peekState.trackId === trackId) {
+      if (peekState.leaveTimer) { clearTimeout(peekState.leaveTimer); peekState.leaveTimer = 0; }
+      return;
+    }
+
+    hardDestroyPeek();
+
+    var anchor = peekAnchorEl(trackBtn);
+    var originRect = anchor ? anchor.getBoundingClientRect() : trackBtn.getBoundingClientRect();
+    if (originRect.width < 24 || originRect.height < 24) return;
+
+    var isCurrent = trackId === activeTrack;
+    var el = doc.createElement('div');
+    el.className = 'hm-track-peek';
+    el.setAttribute('data-peek-track', trackId);
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', tr.name + '模块介绍');
+
+    var tagsHtml = tr.tags.map(function (tg) {
+      return '<span class="hm-peek-tag">' + esc(tg) + '</span>';
+    }).join('');
+
+    var stepsHtml = tr.workflow.map(function (st) {
+      return (
+        '<li class="hm-peek-step">' +
+          '<i aria-hidden="true">' + esc(st[0]) + '</i>' +
+          '<span>' + esc(st[1]) + '</span>' +
+        '</li>'
+      );
+    }).join('');
+
+    el.innerHTML =
+      '<div class="hm-peek-inner">' +
+        '<div class="hm-peek-head">' +
+          '<span class="hm-peek-art" aria-hidden="true">' +
+            claudeTrackArtSvg(trackId) +
+          '</span>' +
+          '<div class="hm-peek-title">' +
+            '<div class="hm-peek-title-row">' +
+              '<b>' + esc(tr.name) + '</b>' +
+              '<span class="hm-peek-pill' + (isCurrent ? ' on' : '') + '">' + (isCurrent ? '当前模式' : '模式 ' + esc(tr.no)) + '</span>' +
+            '</div>' +
+            '<span class="hm-peek-sub">' + esc(tr.shortDesc) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="hm-peek-desc">' + esc(tr.stageSub) + '</p>' +
+        '<div class="hm-peek-tags">' + tagsHtml + '</div>' +
+        '<ul class="hm-peek-steps">' + stepsHtml + '</ul>' +
+        '<div class="hm-peek-foot">' +
+          (isCurrent
+            ? '<span class="hm-peek-state-note">正在此创作模式中</span>'
+            : '<button type="button" class="hm-peek-btn primary" data-peek-act="switch">切换至「' + esc(tr.name) + '」</button>') +
+          '<button type="button" class="hm-peek-btn ghost" data-peek-act="detail">完整说明</button>' +
+        '</div>' +
+      '</div>';
+
+    doc.body.appendChild(el);
+
+    /* 计算最终锚定位置：自然居中包覆源模块卡片并严守视口 16px 安全边距 */
+    var vw = window.innerWidth || 1280;
+    var vh = window.innerHeight || 800;
+    var peekW = Math.min(352, vw - 32);
+    el.style.width = peekW + 'px';
+    var measured = el.getBoundingClientRect();
+    var peekH = measured.height;
+
+    var left = originRect.left + (originRect.width - peekW) * 0.5;
+    left = Math.max(16, Math.min(vw - peekW - 16, left));
+    var top = originRect.top - 12;
+    if (top + peekH > vh - 16) {
+      top = Math.max(16, originRect.bottom - peekH + 12);
+    }
+    top = Math.max(16, Math.min(vh - peekH - 16, top));
+
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+
+    peekState.el = el;
+    peekState.originBtn = trackBtn;
+    peekState.trackId = trackId;
+    peekState.closing = false;
+    trackBtn.setAttribute('data-hm-peek-open', '1');
+
+    el.addEventListener('pointerenter', function () {
+      if (peekState.leaveTimer) { clearTimeout(peekState.leaveTimer); peekState.leaveTimer = 0; }
+    });
+    el.addEventListener('pointerleave', function () {
+      schedulePeekLeave();
+    });
+    el.addEventListener('click', function (ev) {
+      var act = ev.target && ev.target.closest ? ev.target.closest('[data-peek-act]') : null;
+      if (!act) return;
+      var kind = act.getAttribute('data-peek-act');
+      closeTrackPeek(false);
+      if (kind === 'switch') {
+        if (trackId !== activeTrack) switchTrack(trackId, em);
+      } else if (kind === 'detail') {
+        openTrackDetailModal(trackId);
+      }
+    });
+
+    var destRect = el.getBoundingClientRect();
+    var inner = el.querySelector('.hm-peek-inner');
+
+    if (peekReduced() || typeof el.animate !== 'function') {
+      if (typeof el.animate === 'function') {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out', fill: 'backwards' });
+      }
+      return;
+    }
+
+    var delta = calcPeekDelta(originRect, destRect);
+    peekState.openAnim = el.animate([
+      {
+        transform: 'translate3d(' + delta.dx.toFixed(1) + 'px,' + delta.dy.toFixed(1) + 'px,0) scale(' + delta.sx.toFixed(4) + ',' + delta.sy.toFixed(4) + ')',
+        opacity: 0.72
+      },
+      {
+        transform: 'translate3d(0,0,0) scale(1,1)',
+        opacity: 1
+      }
+    ], {
+      duration: 360,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards'
+    });
+    peekState.openAnim.onfinish = peekState.openAnim.oncancel = function () {
+      peekState.openAnim = null;
+    };
+
+    if (inner && typeof inner.animate === 'function') {
+      peekState.innerAnim = inner.animate([
+        { opacity: 0, transform: 'translate3d(0,8px,0)' },
+        { opacity: 1, transform: 'translate3d(0,0,0)' }
+      ], {
+        duration: 240,
+        delay: 70,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards'
+      });
+      peekState.innerAnim.onfinish = peekState.innerAnim.oncancel = function () {
+        peekState.innerAnim = null;
+      };
+    }
+  }
+
+  var peekGlobalBound = false;
+  function ensurePeekGlobalListeners() {
+    if (peekGlobalBound) return;
+    peekGlobalBound = true;
+    var chat = doc.getElementById('chat');
+    if (chat) {
+      chat.addEventListener('scroll', function () {
+        if (peekState.dwellTimer) clearPeekTimers();
+        if (peekState.el && !peekState.closing) closeTrackPeek(false);
+      }, { passive: true });
+    }
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && peekState.el && !peekState.closing) {
+        closeTrackPeek(false);
+      }
+    });
+    doc.addEventListener('pointerdown', function (e) {
+      if (!peekState.el || peekState.closing) return;
+      if (peekState.el.contains(e.target)) return;
+      if (peekState.originBtn && peekState.originBtn.contains(e.target)) return;
+      closeTrackPeek(false);
+    }, true);
+    window.addEventListener('blur', function () {
+      if (peekState.el) closeTrackPeek(true);
+      else clearPeekTimers();
+    });
+  }
+
   function bindHub(em) {
+    ensurePeekGlobalListeners();
+
+    em.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var trackBtn = e.target && e.target.closest ? e.target.closest('[data-hm-track]') : null;
+      if (!trackBtn || !em.contains(trackBtn)) return;
+      if (peekState.originBtn === trackBtn && peekState.el && !peekState.closing) {
+        if (peekState.leaveTimer) { clearTimeout(peekState.leaveTimer); peekState.leaveTimer = 0; }
+        return;
+      }
+      if (peekState.dwellBtn === trackBtn && peekState.dwellTimer) return;
+      if (peekState.dwellTimer) { clearTimeout(peekState.dwellTimer); peekState.dwellTimer = 0; }
+      peekState.dwellBtn = trackBtn;
+      peekState.dwellTimer = setTimeout(function () {
+        peekState.dwellTimer = 0;
+        if (peekState.dwellBtn !== trackBtn || !trackBtn.isConnected) return;
+        openTrackPeek(trackBtn, em);
+      }, 560);
+    }, { passive: true });
+
+    em.addEventListener('pointerout', function (e) {
+      var trackBtn = e.target && e.target.closest ? e.target.closest('[data-hm-track]') : null;
+      if (!trackBtn) return;
+      var to = e.relatedTarget;
+      if (to && trackBtn.contains(to)) return;
+      if (peekState.dwellBtn === trackBtn) {
+        if (peekState.dwellTimer) { clearTimeout(peekState.dwellTimer); peekState.dwellTimer = 0; }
+        peekState.dwellBtn = null;
+      }
+      if (peekState.originBtn === trackBtn && peekState.el && !peekState.closing) {
+        if (to && peekState.el.contains(to)) return;
+        schedulePeekLeave();
+      }
+    }, { passive: true });
+
     em.addEventListener('click', function (e) {
       var trackBtn = e.target.closest('[data-hm-track]');
       if (trackBtn) {
+        clearPeekTimers();
+        if (peekState.el && !peekState.closing) closeTrackPeek(false);
         var nextId = trackBtn.getAttribute('data-hm-track');
         if (nextId && nextId !== activeTrack) switchTrack(nextId, em);
         return;

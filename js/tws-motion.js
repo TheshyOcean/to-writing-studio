@@ -39,7 +39,7 @@
     '.tws-tabs button', '.df-tabs button', '.desk-tabs button', '.st-osw button',
     '.m-seg button', '.m-rp-seg button', '.chip', '.row.tap', '.tws-card',
     '.tws-thread', '.dr-item', '.tws-tpl', '.fn-headbtn', '.fn-btn',
-    '.hm-track', '.hm-prompt', '.hm-tile', '.hm-cta', '.hm-engine-badge',
+    '.hm-prompt', '.hm-tile', '.hm-cta', '.hm-engine-badge',
     '.sc-item', '.sc-chip', '.sf-opt', '.tws-head-skill-btn', '.tws-track-pill', '.tws-skill-dock-btn',
     '.m-tray-btn', '.send', '.ds-cat-btn', '.ep-card', '.sp-stat'
   ].join(',');
@@ -114,7 +114,7 @@
   var FLUID_HOST_SEL = [
     '#themeSeg', '#stNight', '#stFontSeg', '#stTrackSeg', '#brMode', '#finSeg', '#flMem',
     '#stOpusSh', '#prSeg', '#mModeSeg', '#twsLoreTabs', '#twsThreadTabs',
-    '#dfTabs', '#twsHomeTrackSeg', '#scSourceSeg', '#dsScopeSeg', '.tws-tabs', '.desk-tabs', '.m-rp-seg'
+    '#dfTabs', '#scSourceSeg', '#dsScopeSeg', '.tws-tabs', '.desk-tabs', '.m-rp-seg'
   ].join(',');
 
   var fluidHosts = new Set();
@@ -1053,7 +1053,7 @@
 
   /* 暴露调试与扩展钩子 */
   window.__TWS_MOTION__ = {
-    version: '4.2.0',
+    version: '4.2.1',
     isApple: IS_APPLE,
     fmtShortcut: fmtShortcut,
     isMotionPaused: isMotionPaused,

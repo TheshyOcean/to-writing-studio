@@ -9,13 +9,13 @@
 
 <h1>To Writing Studio</h1>
 
-<p><strong>To 写作工作台 · Beta V4.2.0</strong> · 三轨沉浸创作空间，从第一句，到整本书。</p>
+<p><strong>To 写作工作台 · Beta V4.2.1</strong> · 三轨沉浸创作空间，从第一句，到整本书。</p>
 
 <p><em>Become the writer you dreamed of being as a child.</em></p>
 
 <p>
-  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.2.0-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.2.0" /></a>
-  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.2.0-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.2.0" /></a>
+  <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.2.1-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.2.1" /></a>
+  <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.1-beta/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.2.1-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.2.1" /></a>
   <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.2.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.2.0" /></a>
   <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.2.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.2.0" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="GitHub Stars" /></a>
@@ -29,7 +29,7 @@
 
 <p>
   <a href="https://theshyocean.github.io/to-writing-studio/"><strong>立即在线写作</strong></a> ·
-  <a href="#全平台下载"><strong>三端下载（V4.2.0）</strong></a> ·
+  <a href="#全平台下载"><strong>三端下载（V4.2.1）</strong></a> ·
   <a href="#三轨写作空间">三轨模式</a> ·
   <a href="#实机动态演示">实机 GIF 演示</a> ·
   <a href="#p0-专业写作引擎与核心工坊">P0 创作套件</a> ·
@@ -41,7 +41,7 @@
 
 <br />
 
-**To 写作工作台（Beta V4.2.0）** 是一座面向 **专业作家、个人小说作者与学生论文写作者** 的三轨本地优先写作书斋。它将**书稿、人物设定、关系图、伏笔与时间线、去 AI 味体检、个人文风指纹、作者/读者防剧透信息差卡、中国古典典籍与学术论文解析**收拢在同一空间里；所有书稿默认保存在本机，按需自备 API Key，跨端同步无缝衔接。
+**To 写作工作台（Beta V4.2.1）** 是一座面向 **专业作家、个人小说作者与学生论文写作者** 的三轨本地优先写作书斋。它将**书稿、人物设定、关系图、伏笔与时间线、去 AI 味体检、个人文风指纹、作者/读者防剧透信息差卡、中国古典典籍与学术论文解析**收拢在同一空间里；所有书稿默认保存在本机，按需自备 API Key，跨端同步无缝衔接。
 
 > **English** · A local-first, zero-build three-track writing studio (**Pro Author / Personal Novel / Student Thesis**) with Japanese-anime studio backdrops, animated Lux dual-tone gold gradients, De-slop AI-cliché radar, Personal Style Fingerprint, Author-vs-Reader Anti-Spoiler ledger, Classics & Academic Paper analyzer, Arcana tarot, and Persona roleplay across **Web, Windows, macOS, and Android**. Interface in Chinese. [Open the web app →](https://theshyocean.github.io/to-writing-studio/)
 
@@ -208,9 +208,9 @@ flowchart LR
 
 | 平台 | 当前版本 | 获取方式 | 特性说明 |
 | :--- | :--- | :--- | :--- |
-| **Web 网页版** | `Beta V4.2.0` | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 专属欢迎落地页，零安装，支持 PWA 离线缓存（已安装 PWA 直达工作台） |
+| **Web 网页版** | `Beta V4.2.1` | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 专属欢迎落地页，零安装，支持 PWA 离线缓存（已安装 PWA 直达工作台） |
 | **Windows 客户端** | `Beta V4.2.0` | [**安装版（Setup）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3-Setup.exe) · [免安装版](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3.exe) | Windows x64 原生 WebView2，已签名应用内更新（跳过欢迎页直达书桌）；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-windows-beta) |
-| **macOS 客户端** | `Beta V4.2.0` | [**下载 DMG（Apple 芯片）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.0-beta/ToWritingStudio-Beta-V4.2.0-macOS-arm64.dmg) | 原生 WKWebView + Sparkle 框架（跳过欢迎页直达书桌），支持账号云备份；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-beta) |
+| **macOS 客户端** | `Beta V4.2.1` | [**下载 DMG（Apple 芯片）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.1-beta/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg) | 原生 WKWebView + Sparkle 框架（跳过欢迎页直达书桌），支持账号云备份；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta) |
 | **Android 客户端** | `Beta V4.2.0` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏，跳过欢迎页直达移动端工作台，支持应用内极速热更与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
 
 ### 从哪里开始
@@ -259,6 +259,10 @@ flowchart LR
 ## 版本与更新日志
 
 > 目前所有版本均为 **Beta（测试版）**。更多安装包与校验信息见 [Releases](https://github.com/TheshyOcean/to-writing-studio/releases)。
+
+**Beta V4.2.1 · 2026-12-19（桌面网页、macOS）**
+
+重塑首页三大创作模块为开放式无边框 Claude 极简动态 SVG 图标（专业作家 / 个人小说 / 学生论文），去除繁杂标签与限制感盒框；新增 Apple 风格悬停驻留原位展开、消失后沿原轨迹收回的毛玻璃模式简介弹层；全面优化对话滚动底部悬浮毛玻璃输入台与 7 级余弦边缘柔和渐隐，彻底消除「空气墙」截断感。Mac 支持从 4.1.9 / 4.2.0 应用内签名增量更新。[Mac 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta)
 
 **Beta V4.2.0 · 2026-12-14（全平台：Web、Windows、macOS、Android）**
 

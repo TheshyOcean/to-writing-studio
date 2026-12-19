@@ -98,7 +98,7 @@ html:root[data-shell] :is(
   .tws-tabs button, .df-tabs button, .desk-tabs button, .st-osw button,
   .m-seg button, .m-rp-seg button, .chip, .row.tap, .tws-card,
   .tws-thread, .dr-item, .tws-tpl, .fn-headbtn, .fn-btn,
-  .hm-track, .hm-prompt, .hm-tile, .hm-cta, .hm-engine-badge,
+  .hm-prompt, .hm-tile, .hm-cta, .hm-engine-badge,
   .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn,
   .m-tray-btn, .send, .ds-cat-btn, .ep-card, .sp-stat
 ) {
@@ -158,7 +158,7 @@ html:root[data-shell] :is(
   }
 
   /* 边框按钮与卡片悬停时增加细腻边缘高光 */
-  html:root[data-shell] :is(.mini-btn, .tws-btn:not(.primary), .st-book, .studio-new, .tws-card, .tws-tpl, .chip, .hm-track, .hm-prompt, .hm-tile, .hm-cta.secondary, .hm-engine-badge, .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn, .m-tray-btn, .ds-cat-btn, .ep-card, .sp-stat)[data-tws-spot="on"] {
+  html:root[data-shell] :is(.mini-btn, .tws-btn:not(.primary), .st-book, .studio-new, .tws-card, .tws-tpl, .chip, .hm-prompt, .hm-tile, .hm-cta.secondary, .hm-engine-badge, .sc-item, .sc-chip, .sf-opt, .tws-head-skill-btn, .tws-track-pill, .tws-skill-dock-btn, .m-tray-btn, .ds-cat-btn, .ep-card, .sp-stat)[data-tws-spot="on"] {
     border-color: var(--spot-border) !important;
     box-shadow: var(--spot-rim) !important;
   }
@@ -475,7 +475,7 @@ html:root[data-shell] .view.active {
   }
 
   /* B9 交互微动效：悬停轻浮、箭头滑动、侧栏轻滑（duration-300 + 基础减速曲线） */
-  html:root[data-shell] :is(.hm-track, .hm-prompt, .hm-tile, .tws-card, .tws-thread, .ep-card, .sp-stat, .sc-item, .tws-tpl):hover {
+  html:root[data-shell] :is(.hm-prompt, .hm-tile, .tws-card, .tws-thread, .ep-card, .sp-stat, .sc-item, .tws-tpl):hover {
     transform: translate3d(0, -3px, 0);
   }
   html:root[data-shell] :is(.btn.primary, .tws-btn.primary, .hm-cta, .send, .tws-adopt):hover:not(:disabled) {

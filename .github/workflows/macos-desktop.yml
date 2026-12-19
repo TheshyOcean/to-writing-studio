@@ -31,9 +31,9 @@ jobs:
         run: |
           set -euo pipefail
           VERSION_LABEL="$(sed -nE "s/^var VERSION='([^']+)';/\1/p" studio.js | head -n 1)"
-          VERSION_LABEL="${VERSION_LABEL:-Beta V4.2.0}"
+          VERSION_LABEL="${VERSION_LABEL:-Beta V4.2.1}"
           SEMVER="$(echo "$VERSION_LABEL" | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
-          SEMVER="${SEMVER:-4.2.0}"
+          SEMVER="${SEMVER:-4.2.1}"
           SAFE_LABEL="$(echo "$VERSION_LABEL" | tr ' ' '-')"
           echo "label=$VERSION_LABEL" >> "$GITHUB_OUTPUT"
           echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
