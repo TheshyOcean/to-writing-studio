@@ -150,7 +150,7 @@ namespace ToWritingStudio
             catch (InvalidOperationException) { return null; }
             Guid id;
             if (message == null || message.Channel != "update" || !Guid.TryParseExact(message.Id, "D", out id)) return null;
-            if (message.Action == "version") return serializer.Serialize(new { id = message.Id, value = PackageInfo.Version });
+            if (message.Action == "version") return serializer.Serialize(new { id = message.Id, value = updates.ActiveVersion() });
             if (message.Action != "check") return serializer.Serialize(new { id = message.Id, error = "未知的更新操作。" });
             await CheckForUpdate(true);
             return serializer.Serialize(new { id = message.Id, value = true });
@@ -182,15 +182,19 @@ namespace ToWritingStudio
                     return;
                 }
 
-                string prompt = native ? "发现 Beta V" + release.Version + " 的 Windows 程序更新。要下载并更新吗？" :
-                    "发现新的工作台资源。要下载热更新吗？";
-                if (MessageBox.Show(this, prompt, "版本与更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
-
                 bool installed = native && IsInstalledCopy();
                 var asset = native ? (installed ? release.Installer : release.Portable) : release.Web;
-                var progress = new Progress<int>(percent =>
+                string sizeHint = FormatSize(asset.Length);
+                string prompt = native
+                    ? "发现 Beta V" + release.Version + " 的 Windows 程序更新（约 " + sizeHint + "，支持多线程加速）。要下载并更新吗？"
+                    : "发现 Beta V" + release.Version + " 的极速热更新（约 " + sizeHint + "）。要下载并立即应用吗？";
+                if (MessageBox.Show(this, prompt, "版本与更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
+
+                var progress = new Progress<WindowsUpdates.DownloadProgress>(p =>
                 {
-                    if (!IsDisposed && checkingUpdate) Text = "To Writing Studio · 下载更新 " + percent + "%";
+                    if (!IsDisposed && checkingUpdate)
+                        Text = "To Writing Studio · 下载更新 " + p.Percent + "% · " +
+                            FormatSize(p.DownloadedBytes) + "/" + FormatSize(p.TotalBytes) + " · " + FormatSpeed(p.BytesPerSecond);
                 });
                 string file = await updates.DownloadAsync(asset, cancellation, progress);
                 cancellation.ThrowIfCancellationRequested();
@@ -237,6 +241,20 @@ namespace ToWritingStudio
             view.SetVirtualHostNameToFolderMapping(LocalHost, assets.Item2, CoreWebView2HostResourceAccessKind.DenyCors);
             webRevision = assets.Item1;
             view.Reload();
+        }
+
+        private static string FormatSize(long bytes)
+        {
+            if (bytes >= 1024L * 1024L)
+                return (bytes / (1024.0 * 1024.0)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB";
+            return Math.Max(1, (int)Math.Round(bytes / 1024.0)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " KB";
+        }
+
+        private static string FormatSpeed(double bytesPerSecond)
+        {
+            if (bytesPerSecond >= 1024.0 * 1024.0)
+                return (bytesPerSecond / (1024.0 * 1024.0)).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " MB/s";
+            return Math.Max(1, (int)Math.Round(bytesPerSecond / 1024.0)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " KB/s";
         }
 
         private static bool IsInstalledCopy()

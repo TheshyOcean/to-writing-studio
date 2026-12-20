@@ -104,7 +104,7 @@
 ## Downloads (`Beta V4.2.1`)
 
 - **Web App**: [Launch in Browser →](https://theshyocean.github.io/to-writing-studio/) (web-only welcome landing page; installed PWAs launch directly into the studio)
-- **Windows (x64)**: [Installer (`Setup.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r6-Setup.exe) · [Portable (`.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r6.exe) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-windows-beta) (signed in-app updates)
+- **Windows (x64)**: [Installer (`Setup.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r7-Setup.exe) · [Portable (`.exe`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r7.exe) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-windows-beta) (signed 6-thread parallel & fast web hot-updates)
 - **macOS (Apple Silicon)**: [Download DMG (`Beta V4.2.1`) →](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.1-beta/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg) · [Release Notes](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta)
 - **Android**: [Download APK (`Beta V4.2.1`, Singapore Mirror) →](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) · [GitHub Releases](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest)
 

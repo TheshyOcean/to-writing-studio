@@ -22,8 +22,10 @@ namespace ToWritingStudio
         [STAThread]
         private static void Main()
         {
-            // The Framework compiler's legacy defaults do not negotiate TLS 1.2 with To Account.
+            // The Framework compiler's legacy defaults do not negotiate TLS 1.2 with To Account,
+            // and cap concurrent HTTP connections per host at 2 (too slow for parallel update downloads).
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            ServicePointManager.DefaultConnectionLimit = 16;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try

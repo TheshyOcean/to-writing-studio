@@ -65,8 +65,8 @@ try {
         }
     }
     if ($WebOnly) {
-        if (!$previous -or $previous.nativeRevision -ne $info.nativeRevision -or $previous.version -ne $info.version -or $previous.assetBase -ne $info.assetBase) {
-            throw 'A web-only update must match the published Windows native revision, version and bundled assets.'
+        if (!$previous -or $previous.nativeRevision -ne $info.nativeRevision -or $previous.assetBase -ne $info.assetBase) {
+            throw 'A web-only update must match the published Windows native revision and bundled static assets.'
         }
         $installer = $previous.installer
         $portable = $previous.portable
