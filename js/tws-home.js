@@ -1290,7 +1290,7 @@
       if (kind === 'switch') {
         if (trackId !== activeTrack) switchTrack(trackId, em);
       } else if (kind === 'detail') {
-        openTrackDetailModal(trackId);
+        openTrackDetail(trackId);
       }
     });
 

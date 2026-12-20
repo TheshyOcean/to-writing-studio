@@ -16,8 +16,8 @@
 <p>
   <a href="https://theshyocean.github.io/to-writing-studio/"><img src="https://img.shields.io/badge/Web-Beta%20V4.2.1-7c6cf0?style=flat-square&logo=googlechrome&logoColor=white" alt="Web Beta V4.2.1" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.1-beta/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Beta%20V4.2.1-2b2938?style=flat-square&logo=apple&logoColor=white" alt="macOS Beta V4.2.1" /></a>
-  <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.2.0-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.2.0" /></a>
-  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.2.0-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.2.0" /></a>
+  <a href="#全平台下载"><img src="https://img.shields.io/badge/Windows-Beta%20V4.2.1-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows Beta V4.2.1" /></a>
+  <a href="https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk"><img src="https://img.shields.io/badge/Android-Beta%20V4.2.1-3d9970?style=flat-square&logo=android&logoColor=white" alt="Android Beta V4.2.1" /></a>
   <a href="https://github.com/TheshyOcean/to-writing-studio/stargazers"><img src="https://img.shields.io/github/stars/TheshyOcean/to-writing-studio?style=flat-square&color=d98236&label=Stars" alt="GitHub Stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6c7280?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Zero%20Build-Pure%20HTML%2FCSS%2FJS-4f46e5?style=flat-square" alt="Zero Build" />
@@ -209,9 +209,9 @@ flowchart LR
 | 平台 | 当前版本 | 获取方式 | 特性说明 |
 | :--- | :--- | :--- | :--- |
 | **Web 网页版** | `Beta V4.2.1` | [**打开在线工作台 →**](https://theshyocean.github.io/to-writing-studio/) | 专属欢迎落地页，零安装，支持 PWA 离线缓存（已安装 PWA 直达工作台） |
-| **Windows 客户端** | `Beta V4.2.0` | [**安装版（Setup）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3-Setup.exe) · [免安装版](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.0-Windows-x64-r3.exe) | Windows x64 原生 WebView2，已签名应用内更新（跳过欢迎页直达书桌）；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.0-windows-beta) |
+| **Windows 客户端** | `Beta V4.2.1` | [**安装版（Setup）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r6-Setup.exe) · [免安装版](https://github.com/TheshyOcean/to-writing-studio/releases/download/windows-latest/To-Writing-Studio-Beta-V4.2.1-Windows-x64-r6.exe) | Windows x64 原生 WebView2，已签名应用内更新（跳过欢迎页直达书桌）；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-windows-beta) |
 | **macOS 客户端** | `Beta V4.2.1` | [**下载 DMG（Apple 芯片）→**](https://github.com/TheshyOcean/to-writing-studio/releases/download/v4.2.1-beta/ToWritingStudio-Beta-V4.2.1-macOS-arm64.dmg) | 原生 WKWebView + Sparkle 框架（跳过欢迎页直达书桌），支持账号云备份；[发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta) |
-| **Android 客户端** | `Beta V4.2.0` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏，跳过欢迎页直达移动端工作台，支持应用内极速热更与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
+| **Android 客户端** | `Beta V4.2.1` | [**下载 APK（新加坡高速直链）→**](https://to-update-mirror-production.up.railway.app/android/files/ToWritingStudio-Android-latest.apk) | 适配 Android 7–15 与折叠屏，跳过欢迎页直达移动端工作台，支持应用内极速热更与断点续传；[GitHub 备用](https://github.com/TheshyOcean/to-writing-studio/releases/tag/android-latest) |
 
 ### 从哪里开始
 
@@ -260,9 +260,9 @@ flowchart LR
 
 > 目前所有版本均为 **Beta（测试版）**。更多安装包与校验信息见 [Releases](https://github.com/TheshyOcean/to-writing-studio/releases)。
 
-**Beta V4.2.1 · 2026-12-19（桌面网页、macOS）**
+**Beta V4.2.1 · 2026-12-20（全平台：Web、Windows、macOS、Android）**
 
-重塑首页三大创作模块为开放式无边框 Claude 极简动态 SVG 图标（专业作家 / 个人小说 / 学生论文），去除繁杂标签与限制感盒框；新增 Apple 风格悬停驻留原位展开、消失后沿原轨迹收回的毛玻璃模式简介弹层；全面优化对话滚动底部悬浮毛玻璃输入台与 7 级余弦边缘柔和渐隐，彻底消除「空气墙」截断感。Mac 支持从 4.2.0 应用内签名增量更新。[Mac 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta)
+重塑首页三大创作模块为开放式无边框 Claude 极简动态 SVG 图标（专业作家 / 个人小说 / 学生论文），去除繁杂标签与限制感盒框；新增 Apple 风格悬停驻留原位展开、消失后沿原轨迹收回的毛玻璃模式简介弹层；全面优化对话滚动底部悬浮毛玻璃输入台与 7 级余弦边缘柔和渐隐，彻底消除「空气墙」截断感；同步完成 Windows（含大体积原生更新防超时修复与签名应用内更新）、Android 与移动端网页版全量升级与折叠屏排版修复。Mac 支持从 4.2.0 应用内签名增量更新。[Mac 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-beta) · [Windows 发布说明](https://github.com/TheshyOcean/to-writing-studio/releases/tag/v4.2.1-windows-beta)
 
 **Beta V4.2.0 · 2026-12-14（全平台：Web、Windows、macOS、Android）**
 

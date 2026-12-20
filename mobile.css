@@ -480,9 +480,9 @@ html:root[data-device="phone"][data-shell] .m-quick-btn:active{background:var(--
 html:root[data-device="phone"][data-shell] .m-quick-btn svg{width:16px;height:16px;color:var(--ink)}
 html:root[data-device="phone"][data-shell] .m-quick-btn[hidden]{display:none!important}
 
-/* 回到底部按钮：跟着输入台走 */
+/* 回到底部按钮：跟着输入台与专业模式底栏走 */
 html:root[data-device="phone"][data-shell] .jump{
-  bottom:calc(var(--m-dock-total) + var(--m-comp,106px) + 22px)!important;
+  bottom:calc(var(--tws-dock-top, calc(var(--m-dock-total) + var(--m-comp,106px) + 8px)) + 14px)!important;
   right:14px!important;width:36px!important;height:36px!important;border-radius:18px!important;
   background:var(--m-glass-bg)!important;
   -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;

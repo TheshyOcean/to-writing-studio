@@ -10,7 +10,7 @@
   'use strict';
   var root = document.documentElement;
   if (root.dataset.device !== 'phone') return;
-  var MOBILE_VERSION = 'Beta V4.2.0';
+  var MOBILE_VERSION = 'Beta V4.2.1';
   var $ = function (id) { return document.getElementById(id); };
 
   var ICON = {

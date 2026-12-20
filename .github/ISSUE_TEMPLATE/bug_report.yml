@@ -8,8 +8,9 @@ body:
     attributes:
       label: 使用平台
       options:
-        - Android 客户端
+        - Windows 客户端
         - macOS 客户端
+        - Android 客户端
         - 电脑浏览器（Web）
         - 手机浏览器（Web）
     validations:
@@ -18,7 +19,7 @@ body:
     id: version
     attributes:
       label: 当前版本号
-      placeholder: 例如：Beta V4.2.0
+      placeholder: 例如：Beta V4.2.1
   - type: textarea
     id: description
     attributes:

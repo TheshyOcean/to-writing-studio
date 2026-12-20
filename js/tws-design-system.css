@@ -1162,6 +1162,19 @@ html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat > 
   width: auto !important;
   margin: 0 !important;
 }
+html:root:root[data-device="phone"][data-shell] #v-chat > .jump {
+  bottom: calc(var(--tws-dock-top) + 14px) !important;
+}
+@media (min-width: 560px) {
+  html:root:root[data-device="phone"][data-shell] #v-chat > .composer,
+  html:root:root[data-device="phone"][data-shell][data-tws-track="pro"] #v-chat > .tws-pro-bar {
+    left: 0 !important;
+    right: 0 !important;
+    width: min(680px, calc(100% - 32px)) !important;
+    max-width: 680px !important;
+    margin: 0 auto !important;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html:root[data-shell] #v-chat,
